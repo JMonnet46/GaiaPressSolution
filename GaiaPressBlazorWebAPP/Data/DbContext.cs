@@ -1,4 +1,5 @@
 ﻿using GaiaPressCoreV17.Models;
+using GaiaPressBlazorWebAPP.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace GaiaPressBlazorWebAPP.Data
@@ -12,7 +13,7 @@ namespace GaiaPressBlazorWebAPP.Data
         }
 
         public DbSet<ForageEntity> ForageDb { get; set; }
-        public DbSet<ConstructionSite> ConstructionSites { get; set; }
+        public DbSet<UnChantier> ChantierAssocie { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

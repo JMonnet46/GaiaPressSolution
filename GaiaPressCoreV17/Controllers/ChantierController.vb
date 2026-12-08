@@ -1,82 +1,85 @@
 ﻿Imports GaiaPressCoreV17.Models
 Imports GaiaPressCoreV17.Controllers
-Imports GaiaPressCoreV17.Data
 Imports GaiaPressCoreV17.Services
 Imports GaiaPressCoreV17.Logic
 Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
 Imports System.IO
 Imports System
+Imports GaiaPressCoreV17.Data
 
-Namespace GaiaPressCoreV17.Controllers
+Namespace Controllers
     <ApiController>
     <Route("api/[controller]")>
-    Public Class ConstructionSiteController
+    Public Class ChantierController
         Inherits ControllerBase
 
         ' Déclaration des dépendances avec injection de dépendances
-        Private ReadOnly _context As GaiaPressDbContext
-        Private ReadOnly _ConstructionSiteLogic As ConstructionSiteLogic
+        Private ReadOnly _context As GaiaPress_Db_Context
+        Private ReadOnly _ChantierLogic As ChantierLogic
 
         ' Constructeur avec injection de dépendances
-        Private ReadOnly _ConstructionSiteService As ConstructionSiteService
+        Private ReadOnly _ChantierAssocie As UnChantier
+        Private ReadOnly _ListeChantierAssocie As Liste_Chantier
 
         Private ReadOnly _dataService As DataService  ' Ajoutez cette ligne
         Private ReadOnly _pdfService As PdfService  ' ✅ Déclaration
 
-        Public Sub New(context As GaiaPressDbContext)
+        Public Sub New(context As GaiaPress_Db_Context)
             _context = context
             _dataService = New DataService(_context)  ' ✅ Passez _context à DataService
-            _ConstructionSiteService = New ConstructionSiteService(_dataService, _context)
+            _ChantierAssocie = New UnChantier()
+            '_ChantierAssocie = New Chantier(_dataService, _context)
         End Sub
 
-        ' Récupérer la liste des ConstructionSites
+        ' Récupérer la liste des Chantiers
         <HttpGet>
-        Public Function GetConstructionSites() As IActionResult
+        Public Function GetChantiers() As IActionResult
             Try
-                Dim ConstructionSites As List(Of ConstructionSite) = _ConstructionSiteService.GetAllConstructionSites()  ' ✅ Utilise l'instance
-                If ConstructionSites Is Nothing Then
-                    Return NotFound("Aucun ConstructionSite trouvé.")
+                ' Option 1: Utiliser directement le contexte pour récupérer les chantiers
+                Dim chantiers = _context.LesChantiersDb.ToList() ' Assurez-vous que _context.LesChantiersDb existe
+                If chantiers Is Nothing OrElse chantiers.Count = 0 Then
+                    Return NotFound("Aucun chantier trouvé.")
                 End If
-                Return Ok(ConstructionSites)
+                Return Ok(chantiers)
             Catch ex As Exception
-                Return StatusCode(500, $"Erreur lors de la récupération des ConstructionSites: {ex.Message}")
+                Return StatusCode(500, $"Erreur lors de la récupération des chantiers: {ex.Message}")
             End Try
         End Function
 
-        ' Récupérer un ConstructionSite par son ID
-        '<HttpGet("{id}")>
-        'Public Function GetConstructionSiteById(RefChantier As String) As IActionResult
-        '    Try
-        '        Dim ConstructionSite As ConstructionSite = _ConstructionSiteService.GetById(Integer.Parse(c))  ' ✅ Utilisez le paramètre `c` et la méthode `GetById`
-        '        If ConstructionSite Is Nothing Then
-        '            Return NotFound($"Le ConstructionSite avec l'ID {id} n'existe pas.")
-        '        End If
-        '        Return Ok(ConstructionSite)
-        '    Catch ex As Exception
-        '        Return StatusCode(500, $"Erreur lors de la récupération du ConstructionSite: {ex.Message}")
-        '    End Try
-        'End Function
+        ''Public Function GetAllChantiers() As IActionResult
+        ''    Try
+        ''        Dim ChantiersAssocies As List(Of Chantier) = _ListeChantierAssocie.GetAllChantier()  ' ✅ Utilise l'instance
+        ''        If ChantiersAssocies Is Nothing Then
+        ''            Return NotFound("Aucun Chantier trouvé.")
+        ''        End If
+        ''        Return Ok(ChantiersAssocies)
+        ''    Catch ex As Exception
+        ''        Return StatusCode(500, $"Erreur lors de la récupération des Chantiers: {ex.Message}")
+        ''    End Try
+        ''End Function
 
-        ' Générer un PDF pour un ConstructionSite
         <HttpGet("{id}/pdf")>
         Public Function GeneratePDF(RefChantier As String) As IActionResult
             Try
-                Dim ConstructionSite As ConstructionSite = _ConstructionSiteService.GetConstructionSite(RefChantier)
-                If ConstructionSite Is Nothing Then
-                    Return NotFound($"Le ConstructionSite avec l'ID {RefChantier} n'existe pas.")
+                ' Utiliser FirstOrDefault pour rechercher un chantier par RefChantier
+                Dim chantier = _context.LesChantiersDb.FirstOrDefault(Function(c) c.RefChantier = RefChantier)
+
+                If chantier Is Nothing Then
+                    Return NotFound($"Le chantier avec l'ID {RefChantier} n'existe pas.")
                 End If
 
-                Dim pdfBytes As Byte() = PdfService.GenerateConstructionSitePDF(ConstructionSite)
+                Dim pdfBytes = _pdfService.GenerateChantierPDF(chantier)
                 If pdfBytes Is Nothing OrElse pdfBytes.Length = 0 Then
                     Return BadRequest("Impossible de générer le PDF.")
                 End If
 
-                Return File(pdfBytes, "application/pdf", $"ConstructionSite_{RefChantier}.pdf")
+                Return File(pdfBytes, "application/pdf", $"Chantier_{RefChantier}.pdf")
             Catch ex As Exception
                 Return StatusCode(500, $"Erreur lors de la génération du PDF: {ex.Message}")
             End Try
         End Function
+
 
         ' Recevoir une capture d'écran du client
         <HttpPost("screenshot")>

@@ -8,7 +8,7 @@ Imports System.Threading.Tasks
 
 
 
-Namespace GaiaPressCoreV17.Controllers
+Namespace Controllers
 
     ''' <summary>
     ''' Contrôleur API pour la gestion des sols.
@@ -20,14 +20,14 @@ Namespace GaiaPressCoreV17.Controllers
         Inherits ControllerBase
 
         ' ✅ Déclarer les dépendances
-        PUBLIC ReadOnly _context As GaiaPressDbContext
-        Public ReadOnly _ConstructionSiteService As ConstructionSiteService
+        Public ReadOnly _context As GaiaPress_Db_Context
+        Public ReadOnly _ChantierService As ChantierService
 
         ''' <summary>
         ''' Constructeur avec injection de dépendances.
-        Public Sub New(context As GaiaPressDbContext, ConstructionSiteService As ConstructionSiteService)
+        Public Sub New(context As GaiaPress_Db_Context, ChantierService As ChantierService)
             _context = context
-            _ConstructionSiteService = ConstructionSiteService
+            _ChantierService = ChantierService
         End Sub
 
 
@@ -66,20 +66,20 @@ Namespace GaiaPressCoreV17.Controllers
 
         ' POST: api/Sol
         <HttpPost>
-        Public Async Function CreateSol(sol As Sol) As Task(Of IActionResult)
+        Public Async Function CreateSol(soil As Sol) As Task(Of IActionResult)
             Try
-                If sol Is Nothing Then
+                If soil Is Nothing Then
                     Return BadRequest("Le sol ne peut pas être null.")
                 End If
 
                 ' ✅ Correction : AnyAsync avec prédicat valide
-                If Await _context.ListeSolDb.AnyAsync(Function(s) s.RefSol = sol.RefSol) Then
-                    Return Conflict($"Un sol avec l'ID {sol.RefSol} existe déjà.")
+                If Await _context.ListeSolDb.AnyAsync(Function(s) s.RefSol = soil.RefSol) Then
+                    Return Conflict($"Un sol avec l'ID {soil.RefSol} existe déjà.")
                 End If
 
-                _context.ListeSolDb.Add(sol)
+                _context.ListeSolDb.Add(soil)
                 Await _context.SaveChangesAsync()
-                Return CreatedAtAction(NameOf(GetSolById), New With {.id = sol.RefSol}, sol)
+                Return CreatedAtAction(NameOf(GetSolById), New With {.id = soil.RefSol}, soil)
             Catch ex As Exception
                 Return StatusCode(500, $"Erreur lors de la création du sol: {ex.Message}")
             End Try
@@ -129,26 +129,26 @@ Namespace GaiaPressCoreV17.Controllers
         End Function
 
         ' ======================
-        ' GET: api/Sol/ByConstructionSite/{ConstructionSiteId}
+        ' GET: api/Sol/ByChantier/{ChantierId}
         ' ======================
         ''' <summary>
-        ''' Récupère tous les sols associés à un ConstructionSite.
+        ''' Récupère tous les sols associés à un Chantier.
         ''' </summary>
-        <HttpGet("ByConstructionSite/{ConstructionSiteId}")>
-        Public Async Function GetSolsByConstructionSite(ConstructionSiteId As String) As Task(Of IActionResult)
+        <HttpGet("ByChantier/{ChantierId}")>
+        Public Async Function GetSolsByChantier(ChantierId As String) As Task(Of IActionResult)
             Try
                 ' ✅ Syntaxe correcte pour votre modèle ( ListSols,  RefChantier)
-                Dim ConstructionSite = Await _context.ConstructionSitesDb _
+                Dim Chantier = Await _context.LesChantiersDb _
                 .Include(Function(c) c.ListSols) _
-                .FirstOrDefaultAsync(Function(c) c.RefChantier = ConstructionSiteId)
+                .FirstOrDefaultAsync(Function(c) c.RefChantier = ChantierId)
 
-                If ConstructionSite Is Nothing Then
-                    Return NotFound($"Le ConstructionSite avec l'ID {ConstructionSiteId} n'existe pas.")
+                If Chantier Is Nothing Then
+                    Return NotFound($"Le Chantier avec l'ID {ChantierId} n'existe pas.")
                 End If
 
-                Return Ok(ConstructionSite. ListSols)
+                Return Ok(Chantier. ListSols)
             Catch ex As Exception
-                Return StatusCode(500, $"Erreur lors de la récupération des sols du ConstructionSite: {ex.Message}")
+                Return StatusCode(500, $"Erreur lors de la récupération des sols du Chantier: {ex.Message}")
             End Try
         End Function
 

@@ -1,6 +1,6 @@
 ﻿Imports System.ComponentModel.DataAnnotations
 
-Namespace GaiaPressCoreV17.Models.Dto
+Namespace Models.Dto
 
     Public Class MesureExpansionDto
         ' Définition de la clef primaire de la Table LesMesureExpansion

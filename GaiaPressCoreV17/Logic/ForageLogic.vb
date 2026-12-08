@@ -3,11 +3,12 @@
 Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
 Imports GaiaPressCoreV17.Data
+Imports GaiaPressCoreV17.Models
 Imports System.Threading.Tasks
 Imports System.Linq
 Imports QuestPDF.Fluent
 
-Namespace GaiaPressCoreV17.Logic
+Namespace Logic
 
     ''' <summary>
     ''' Classe de logique métier pour la gestion des forages.
@@ -16,17 +17,17 @@ Namespace GaiaPressCoreV17.Logic
         Inherits ControllerBase
 
         ' ✅ Déclarer _dbContext avec le bon type
-        Public _dbContext As GaiaPressDbContext
-        Public _context As GaiaPressDbContext
+        Public _dbContext As GaiaPress_Db_Context
+        Public _context As GaiaPress_Db_Context
 
         ' Propriété pour stocker le forage actuel
-        Public Property MonForage As Forage
-        Public Property MyForage As Forage
+        Public Property MonForage As UnForage
+        Public Property MyForage As UnForage
 
         ''' <summary>
         ''' Définit le forage actuel.
         ''' </summary>
-        Public Sub SetMyForage(forage As Forage)
+        Public Sub SetMyForage(forage As UnForage)
             MyForage = forage
         End Sub
 
@@ -35,12 +36,13 @@ Namespace GaiaPressCoreV17.Logic
         ''' </summary>
         Public Sub New()
             ' Créer une instance de DbContextOptionsBuilder
-            Dim optionsBuilder As New DbContextOptionsBuilder()
+            Dim optionsBuilder As New DbContextOptionsBuilder(Of GaiaPress_Db_Context)()
+
             ' Configurer la connexion (exemple avec SQL Server)
             optionsBuilder.UseSqlServer("GaiaPress")
 
             ' Instancier _dbContext avec les options
-            _dbContext = New GaiaPressDbContext(optionsBuilder.Options)
+            _dbContext = New GaiaPress_Db_Context(optionsBuilder.Options)
             _context = _dbContext
         End Sub
 
@@ -87,13 +89,13 @@ Namespace GaiaPressCoreV17.Logic
         ''' <param name="refForage">Référence du forage à mettre à jour.</param>
         ''' <param name="forage">Données du forage mises à jour.</param>
         ''' <returns>Résultat de l'opération.</returns>
-        Public Async Function UpdateForage(refForage As String, forage As Forage) As Task(Of IActionResult)
+        Public Async Function UpdateForage(refForage As String, forage As UnForage) As Task(Of IActionResult)
 
             If forage Is Nothing Then
                 Return BadRequest("Les données du forage sont absentes.")
             End If
 
-            Dim existingForage = Await _dbContext.ListeForageDb.
+            Dim existingForage = Await _dbContext.LesForagesDb.
         FirstOrDefaultAsync(Function(f) f.RefForage = refForage)
 
             If existingForage Is Nothing Then
@@ -163,13 +165,13 @@ Namespace GaiaPressCoreV17.Logic
         ' ======================
 
         ''' <summary>
-        ''' Génère un rapport PDF pour un forage.
+        ''' Génère un rapport PDF pour un forage.h
         ''' </summary>
         ''' <param name="refForage">Référence du forage.</param>
         ''' <returns>Résultat d'action avec le PDF généré.</returns>
         Public Async Function GenerateRapportForage(refForage As String) As Task(Of IActionResult)
             ' Récupérer le forage
-            Dim forage = Await _dbContext.ListeForageDb.FirstOrDefaultAsync(Function(f) f.RefForage = refForage)
+            Dim forage = Await _dbContext.LesForagesDb.FirstOrDefaultAsync(Function(f) f.RefForage = refForage)
             If forage Is Nothing Then
                 Return NotFound()
             End If
@@ -202,8 +204,8 @@ Namespace GaiaPressCoreV17.Logic
                                                                            ' Espacement
                                                                            column.Item().PaddingVertical(5)
 
-                                                                           ' ConstructionSite associé
-                                                                           column.Item().Text("ConstructionSite : " & forage. RefChantier).
+                                                                           ' Chantier associé
+                                                                           column.Item().Text("Chantier : " & forage. RefChantier).
                                                                                FontSize(12)
 
                                                                            ' Espacement

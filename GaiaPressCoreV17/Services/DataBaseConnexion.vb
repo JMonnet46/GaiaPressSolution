@@ -1,7 +1,7 @@
 ﻿Imports System.Data
 Imports Microsoft.Data.SqlClient
 
-Namespace GaiaPressCoreV17.Services
+Namespace Services
     Public Class DatabaseConnection
 
         '=============================================================================

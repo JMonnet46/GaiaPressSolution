@@ -1,16 +1,18 @@
 ﻿Imports Microsoft.EntityFrameworkCore
 Imports Microsoft.EntityFrameworkCore.Design
+Imports GaiaPressCoreV17.Models
 
-Public Class DesignTimeDbContextFactory
-    Implements IDesignTimeDbContextFactory(Of GaiaPressDbContext)
+Namespace Data
 
-    Public Function CreateDbContext(args As String()) As GaiaPressDbContext _
-        Implements IDesignTimeDbContextFactory(Of GaiaPressDbContext).CreateDbContext
+    Public Class DesignTimeDbContextFactory
+        Implements IDesignTimeDbContextFactory(Of GaiaPress_Db_Context)
 
-        Dim optionsBuilder = New DbContextOptionsBuilder(Of GaiaPressDbContext)()
-        ' Utilise ta chaîne de connexion locale (LocalDB ou SQL Server)
-        optionsBuilder.UseSqlServer("Server=(localdb)\mssqllocaldb;Database=GaiaPressDb;Trusted_Connection=True;TrustServerCertificate=True")
+        Public Function CreateDbContext(args As String()) As GaiaPress_Db_Context Implements IDesignTimeDbContextFactory(Of GaiaPress_Db_Context).CreateDbContext
+            Dim optionsBuilder = New DbContextOptionsBuilder(Of GaiaPress_Db_Context)()
+            optionsBuilder.UseSqlServer("Server=(localdb)\mssqllocaldb;Database=GaiaPressDb;Trusted_Connection=True;")
 
-        Return New GaiaPressDbContext(optionsBuilder.Options)
-    End Function
-End Class
+            Return New GaiaPress_Db_Context(optionsBuilder.Options)
+        End Function
+    End Class
+
+End Namespace

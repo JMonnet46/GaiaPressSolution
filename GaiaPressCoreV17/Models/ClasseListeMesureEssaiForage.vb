@@ -1,14 +1,18 @@
-﻿Imports GaiaPressCoreV17.Services
-Imports GaiaPressCoreV17.Logic
-Public Class ClasseListeMesureEssaiForage
-    Public Property ListeMesureEssaiForageSession As New List(Of MesureEssaiForage)
+﻿Namespace Models
 
-    Private _items As List(Of MesureEssaiForage)
+    Public Class Liste_MesureEssaiForage
+        Public Property ListeMesureEssaiForageSession As New List(Of MesureEssaiForage)
+        Public Property RefEssai As String
+        Public Overridable Property Essai As Essai_Forage
 
-    ' =========================================================
-    ' Constructeur
-    '==========================================================
-    Public Sub New()
-        _items = New List(Of MesureEssaiForage)
-    End Sub
-End Class
+        Private _items As List(Of MesureEssaiForage)
+
+        ' =========================================================
+        ' Constructeur
+        '==========================================================
+        Public Sub New()
+            _items = New List(Of MesureEssaiForage)
+        End Sub
+    End Class
+End Namespace
+

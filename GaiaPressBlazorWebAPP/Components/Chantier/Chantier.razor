@@ -1,0 +1,463 @@
+﻿@* Components/Chantier/Chantier.razor *@
+@page "/Chantier"
+@page "/Chantier/{ChantierReference}"
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+@* @using GaiaPressCoreV17.Data *@
+@using ChantierModel = GaiaPressCoreV17.Models.UnChantier
+@using GaiaPressBlazorWebAPP.Services
+@using Microsoft.EntityFrameworkCore
+
+@using GaiaPressCoreV17.Services
+@using GaiaPressCoreV17.Models
+
+@using GaiaPressBlazorWebAPP.Components.Account.Shared
+@using GaiaPressBlazorWebAPP.Components.Forage
+@using GaiaPressBlazorWebAPP.Components.Test
+
+@inject GaiaPressCoreV17.Data.GaiaPress_Db_Context Db
+@inject FileService FileService
+@inject ConnectionService ConnectionService
+@inject LocalizationService Loc
+@inject NavigationManager Navigation
+@inject ChantierState ChantierState
+@implements IDisposable
+
+<div class="Chantier-container">
+    <div class="ConstructionsSite-header">
+        <h1>@Loc["Chantier"]</h1>
+        <LanguageSelector />
+    </div>
+
+    @if (isNewFile)
+    {
+        <div class="new-file-banner">Nouveau Chantier créé</div>
+    }
+
+    @if (isOpenMode && currentChantier == null && !isEditing)
+    {
+        <div class="Chantier-list">
+            <div class="section-header">
+                <h2>Chantiers existants</h2>
+                <button type="button" class="btn btn-primary" @onclick="CreateNewChantier">
+                    @Loc["NewChantier"]
+                </button>
+            </div>
+            @if (isLoadingChantiers)
+            {
+                <p class="no-data">Chargement des Chantiers...</p>
+            }
+            else if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <p class="no-data" role="alert">@errorMessage</p>
+            }
+            else if (Chantiers.Count == 0)
+            {
+                <p class="no-data">Aucun Chantier trouvé</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>@Loc["SiteReference"]</th>
+                            <th>@Loc["SiteName"]</th>
+                            <th>@Loc["SiteLocation"]</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var chantier in Chantiers)
+                        {
+                            <tr @onclick="() => OpenChantier(chantier.RefChantier)" style="cursor: pointer;">
+                                <td>@chantier.RefChantier</td>
+                                <td>@chantier.NomChantier</td>
+                                <td>@chantier.DescriptifChantier</td>
+                                <td>@chantier.DateChantier.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+    else if (currentChantier == null)
+    {
+        <div class="Chantier-form">
+            <h2>@(isEditing ? Loc["EditChantier"] : Loc["NewChantier"])</h2>
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <p class="alert alert-danger" role="alert">@errorMessage</p>
+            }
+            <EditForm Model="@newChantier" OnValidSubmit="SaveChantier">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="validation-summary" />
+                <fieldset class="form-section">
+                    <legend>@Loc["SiteProperties"]</legend>
+                    <div class="form-group">
+                        <label for="RefChantier">@Loc["SiteReference"] <span class="required">*</span></label>
+                        <InputText id="RefChantier" @bind-Value="newChantier.RefChantier" class="form-control" />
+                        <ValidationMessage For="@(() => newChantier.RefChantier)" />
+                    </div>
+                    <div class="form-group">
+                        <label for="NomChantier">@Loc["SiteName"] <span class="required">*</span></label>
+                        <InputText id="NomChantier" @bind-Value="newChantier.NomChantier" class="form-control" />
+                        <ValidationMessage For="@(() => newChantier.NomChantier)" />
+                    </div>
+                    <div class="form-group">
+                        <label for="DescriptifChantier">@Loc["SiteLocation"]</label>
+                        <InputTextArea id="DescriptifChantier" @bind-Value="newChantier.DescriptifChantier" class="form-control" rows="3" />
+                    </div>
+                    <div class="form-group">
+                        <label for="DateChantier">Date du Chantier</label>
+                        <InputDate id="DateChantier" @bind-Value="newChantier.DateChantier" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label for="RefClient">Référence client</label>
+                        <InputText id="RefClient" @bind-Value="newChantier.RefClient" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label for="Entreprise">Entreprise</label>
+                        <InputText id="Entreprise" @bind-Value="newChantier.Entreprise" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label for="Adresse">Adresse</label>
+                        <InputTextArea id="Adresse" @bind-Value="newChantier.Adresse" class="form-control" rows="2" />
+                    </div>
+                    <div class="form-group">
+                        <label for="Telephone">Téléphone</label>
+                        <InputText id="Telephone"
+                                   @bind-Value="newChantier.Telephone"
+                                   class="form-control" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Reference">Référence</label>
+                        <InputText id="Reference"
+                                   @bind-Value="newChantier.Reference"
+                                   class="form-control" />
+                    </div>
+                </fieldset>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">@(isEditing ? Loc["Save"] : Loc["CreateSite"])</button>
+                    <button type="button" class="btn btn-secondary" @onclick="CancelEdit">@Loc["Cancel"]</button>
+                </div>
+            </EditForm>
+        </div>
+    }
+    else
+    {
+        <div class="Chantier-details">
+            <div class="details-header">
+                <h2>@currentChantier!.NomChantier</h2>
+                <button type="button" class="btn btn-secondary" @onclick="EditChantier">
+                    @Loc["EditChantier"]
+                </button>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <p class="alert alert-danger" role="alert">@errorMessage</p>
+            }
+            <div class="detail-section">
+                <h3>@Loc["SiteProperties"]</h3>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="detail-label">@Loc["SiteReference"]</span><span class="detail-value">@currentChantier.RefChantier</span></div>
+                    <div class="detail-item"><span class="detail-label">@Loc["SiteName"]</span><span class="detail-value">@currentChantier.NomChantier</span></div>
+                    @if (!string.IsNullOrWhiteSpace(currentChantier.DescriptifChantier))
+                    {
+                        <div class="detail-item full-width"><span class="detail-label">@Loc["SiteLocation"]</span><span class="detail-value">@currentChantier.DescriptifChantier</span></div>
+                    }
+                    <div class="detail-item"><span class="detail-label">Référence client</span><span class="detail-value">@currentChantier.RefClient</span></div>
+                    <div class="detail-item"><span class="detail-label">Entreprise</span><span class="detail-value">@currentChantier.Entreprise</span></div>
+                </div>
+            </div>
+
+            <!-- Section Forages (Forage) -->
+            <!-- DEBUG TEMPORAIRE : retirer apres verification de RefChantier. -->
+            @* <p class="text-muted">DEBUG RefChantier = [@currentChantier?.RefChantier]</p> *@
+            @if (currentChantier != null && !string.IsNullOrWhiteSpace(currentChantier.RefChantier))
+            {
+                <div class="Forage-section mt-4">
+                    <ForageListe RefChantier="@currentChantier.RefChantier" @key="currentChantier.RefChantier" />
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mt-4">Enregistrez d'abord le chantier pour pouvoir ajouter des forages.</div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? ChantierReference { get; set; }
+
+    [SupplyParameterFromQuery(Name = "new")]
+    public string? IsNew { get; set; }
+
+    private bool isOpenMode;
+    private bool isLoadingChantiers;
+    private bool isEditing;
+    private bool isNewFile;
+    private List<ChantierModel> Chantiers = new();
+    private string? errorMessage;
+    private ChantierAssocie newChantier = new();
+    private ChantierModel? currentChantier;
+    private ChantierModel? editingChantier;
+    private string? lastProcessedUri;
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        FileService.OnFileStateChanged += OnFileStateChanged;
+        Loc.LanguageChanged += OnLanguageChanged;
+        ConnectionService.OnConnectionChanged += OnConnectionChanged;
+        await FileService.LoadStateAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var uri = Navigation.Uri;
+        if (string.Equals(lastProcessedUri, uri, StringComparison.Ordinal)) return;
+        lastProcessedUri = uri;
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(Navigation.ToAbsoluteUri(uri).Query);
+        isOpenMode = query.TryGetValue("mode", out var modeValues)
+            && string.Equals(modeValues.ToString(), "ouvrir", StringComparison.OrdinalIgnoreCase);
+        isNewFile = !isOpenMode && string.Equals(IsNew, "true", StringComparison.OrdinalIgnoreCase);
+        isEditing = false;
+        currentChantier = null;
+        errorMessage = null;
+
+        if (isOpenMode && string.IsNullOrWhiteSpace(ChantierReference))
+        {
+            await LoadChantiersAsync();
+        }
+        else if (!string.IsNullOrWhiteSpace(ChantierReference))
+        {
+            await LoadExistingChantier(ChantierReference);
+        }
+        else
+        {
+            newChantier = new ChantierAssocie();
+        }
+    }
+
+    private void ConfigureDatabaseConnection()
+    {
+        if (!ConnectionService.IsConnected || string.IsNullOrWhiteSpace(ConnectionService.ConnectionString))
+            throw new InvalidOperationException("Aucune connexion SQL validée pour cette session. Connectez-vous d'abord.");
+
+        Db.Database.SetConnectionString(ConnectionService.ConnectionString);
+    }
+
+    private async Task LoadChantiersAsync()
+    {
+        isLoadingChantiers = true;
+        errorMessage = null;
+        Chantiers.Clear();
+
+        try
+        {
+            ConfigureDatabaseConnection();
+
+            var connexion = Db.Database.GetDbConnection();
+            Console.WriteLine($"Serveur SQL : {connexion.DataSource}");
+            Console.WriteLine($"Base SQL : {connexion.Database}");
+            Console.WriteLine($"Délai de connexion : {connexion.ConnectionTimeout} secondes");
+
+            // Chantiers = await Db.LesChantiersDb.OrderBy(c => c.RefChantier).ToListAsync();
+            Chantiers = await Db.LesChantiersDb.ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message + (ex.InnerException == null ? "" : " | InnerException: " + ex.InnerException.Message);
+        }
+        finally
+        {
+            isLoadingChantiers = false;
+        }
+    }
+
+    private async Task LoadExistingChantier(string Reference)
+    {
+        errorMessage = null;
+        try
+        {
+            ConfigureDatabaseConnection();
+            currentChantier = await Db.LesChantiersDb.FirstOrDefaultAsync(c => c.RefChantier == Reference.Trim());
+            if (currentChantier == null)
+                errorMessage = "Le Chantier demandé est introuvable dans la base de données.";
+            else
+                newChantier.DateChantier = currentChantier.DateChantier;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message + (ex.InnerException == null ? "" : " | InnerException: " + ex.InnerException.Message);
+        }
+        ChantierState.SetChantier(currentChantier?.RefChantier);
+        StateHasChanged();
+    }
+
+    private void OpenChantier(string Reference)
+    {
+        Navigation.NavigateTo($"/Chantier/{Uri.EscapeDataString(Reference)}?mode=ouvrir");
+    }
+
+    private async Task SaveChantier()
+    {
+        errorMessage = null;
+        try
+        {
+            ConfigureDatabaseConnection();
+
+            var wasNew = !isEditing;
+            if (isEditing && editingChantier != null)
+            {
+                editingChantier.RefChantier = newChantier.RefChantier;
+                editingChantier.NomChantier = newChantier.NomChantier;
+                editingChantier.DescriptifChantier = newChantier.DescriptifChantier;
+                editingChantier.DateChantier = newChantier.DateChantier;
+                editingChantier.RefClient = newChantier.RefClient;
+                editingChantier.Entreprise = newChantier.Entreprise;
+                editingChantier.Adresse = newChantier.Adresse;
+                editingChantier.Telephone = newChantier.Telephone;
+                editingChantier.Reference = newChantier.Reference;
+                currentChantier = editingChantier;
+                editingChantier = null;
+            }
+            else
+            {
+                // Rechercher d'abord le Chantier pour éviter d'insérer une clé primaire déjà existante.
+                currentChantier = await Db.LesChantiersDb
+                    .FirstOrDefaultAsync(c => c.RefChantier == newChantier.RefChantier);
+
+                if (currentChantier == null)
+                {
+                    currentChantier = new ChantierModel
+                    {
+                        RefChantier = newChantier.RefChantier,
+                        NomChantier = newChantier.NomChantier,
+                        DescriptifChantier = newChantier.DescriptifChantier,
+                        DateChantier = newChantier.DateChantier,
+                        RefClient = newChantier.RefClient,
+                        Entreprise = newChantier.Entreprise,
+                        Adresse = newChantier.Adresse,
+                        Telephone = newChantier.Telephone,
+                        Reference = newChantier.Reference
+                    };
+                    Db.LesChantiersDb.Add(currentChantier);
+                }
+                else
+                {
+                    currentChantier.NomChantier = newChantier.NomChantier;
+                    currentChantier.DescriptifChantier = newChantier.DescriptifChantier;
+                    currentChantier.DateChantier = newChantier.DateChantier;
+                    currentChantier.RefClient = newChantier.RefClient;
+                    currentChantier.Entreprise = newChantier.Entreprise;
+                    currentChantier.Adresse = newChantier.Adresse;
+                    currentChantier.Telephone = newChantier.Telephone;
+                    currentChantier.Reference = newChantier.Reference;
+                }
+            }
+
+            await Db.SaveChangesAsync();
+            await FileService.MarkAsModifiedAsync();
+            isEditing = false;
+            isNewFile = wasNew;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message + (ex.InnerException == null ? "" : " | InnerException: " + ex.InnerException.Message);
+        }
+        ChantierState.SetChantier(currentChantier?.RefChantier);
+    }
+
+    private void EditChantier()
+    {
+        if (currentChantier == null) return;
+        newChantier = new ChantierAssocie
+        {
+            RefChantier = currentChantier.RefChantier,
+            NomChantier = currentChantier.NomChantier,
+            DescriptifChantier = currentChantier.DescriptifChantier,
+            DateChantier = currentChantier.DateChantier,
+            RefClient = currentChantier.RefClient,
+            Entreprise = currentChantier.Entreprise,
+            Adresse = currentChantier.Adresse,
+            Telephone = currentChantier.Telephone,
+            Reference = currentChantier.Reference
+        };
+        isEditing = true;
+        editingChantier = currentChantier;
+        currentChantier = null;
+    }
+
+    private async Task CancelEdit()
+    {
+        isEditing = false;
+        editingChantier = null;
+        if (!string.IsNullOrWhiteSpace(ChantierReference))
+        {
+            await LoadExistingChantier(ChantierReference);
+            Navigation.NavigateTo($"/Chantier/{Uri.EscapeDataString(ChantierReference)}{(isOpenMode ? "?mode=ouvrir" : "")}");
+        }
+        else if (isOpenMode)
+        {
+            Navigation.NavigateTo("/Chantier?mode=ouvrir");
+        }
+        else
+        {
+            Navigation.NavigateTo("/");
+        }
+    }
+
+    private void CreateNewChantier()
+    {
+        isOpenMode = false;
+        isEditing = false;
+        currentChantier = null;
+        newChantier = new ChantierAssocie();
+        Navigation.NavigateTo("/Chantier?new=true");
+    }
+
+    private void OnFileStateChanged() => InvokeAsync(StateHasChanged);
+    private void OnLanguageChanged() => InvokeAsync(StateHasChanged);
+
+    private void OnConnectionChanged() => InvokeAsync(async () =>
+    {
+        StateHasChanged();
+        if (!ConnectionService.IsConnected) return;
+
+        if (isOpenMode && string.IsNullOrWhiteSpace(ChantierReference))
+            await LoadChantiersAsync();
+        else if (!isEditing && !string.IsNullOrWhiteSpace(ChantierReference))
+            await LoadExistingChantier(ChantierReference);
+    });
+
+    public void Dispose()
+    {
+        FileService.OnFileStateChanged -= OnFileStateChanged;
+        Loc.LanguageChanged -= OnLanguageChanged;
+        ConnectionService.OnConnectionChanged -= OnConnectionChanged;
+    }
+
+    private sealed class ChantierAssocie
+    {
+        [Required(ErrorMessage = "La référence du Chantier est obligatoire")]
+        [StringLength(50)]
+        public string RefChantier { get; set; } = "";
+        [Required(ErrorMessage = "Le nom du Chantier est obligatoire")]
+        [StringLength(200)]
+        public string NomChantier { get; set; } = "";
+        [StringLength(2000)]
+        public string DescriptifChantier { get; set; } = "";
+        public DateTime DateChantier { get; set; } = DateTime.Today;
+        public string RefClient { get; set; } = "";
+        public string Entreprise { get; set; } = "";
+        public string Adresse { get; set; } = "";
+        public string Telephone { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+    }
+}

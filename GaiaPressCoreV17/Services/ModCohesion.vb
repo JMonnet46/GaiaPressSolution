@@ -2,8 +2,9 @@ Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
 Imports GaiaPressCoreV17
 Imports System.Threading
+Imports GaiaPressCoreV17.Models
 
-Namespace GaiaPressCoreV17.Services
+Namespace Services
 
     Module ModCohesion
 
@@ -85,8 +86,8 @@ Namespace GaiaPressCoreV17.Services
             Eelast = Essai. modElastique
             Nu = Essai. coefPoisson
             Nu = 0.343
-            '  Dext = Essai.MySonde.ds
-            Dext = Essai.MySonde.Ds
+            '  Dext = Essai.MaSonde.ds
+            Dext = Essai.MaSonde.Ds
 
             If HSonde >= Hnappe Then Sz = -(HSonde - Hnappe) * Gammadej - (Hnappe * Gamma)
             If HSonde < Hnappe Then Sz = -HSonde * Gamma
@@ -95,7 +96,7 @@ Namespace GaiaPressCoreV17.Services
             P0 = -K0 * Sz
 
 
-            'Ndp = _ConstructionSite. ListMesuresForage.count
+            'Ndp = _Chantier. ListMesuresForage.count
             Ndp = Essai. Mesures.Count
 
             k = -1

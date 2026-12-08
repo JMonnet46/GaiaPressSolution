@@ -1,27 +1,27 @@
-﻿Imports Microsoft.AspNetCore.Mvc
-Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17
-Imports System.Threading
+﻿'Imports Microsoft.EntityFrameworkCore.Query.Internal
+'Imports OpenTK.Graphics.ES11
+Imports GaiaPressCoreV17.Models
+Imports System.Math
 
-Namespace GaiaPressCoreV17.Services
+Namespace Services
 
     Module ModPresSondeNue
 
-        PUBLIC Const GammaW = 9.81
-        PUBLIC ReadOnly Pcap() As Single
-        PUBLIC Ndp As Integer
-        PUBLIC ReadOnly fin As Boolean
-        PUBLIC ReadOnly X1, X2 As Single
-        PUBLIC ReadOnly Erreur As Integer
-        PUBLIC ReadOnly A0I, A1I, A2I, A3I As Single
-        PUBLIC ReadOnly VIN As Single
-        PUBLIC ReadOnly DVCEL() As Object
-        PUBLIC ReadOnly PCEL() As Object
-        PUBLIC ReadOnly x As Single
-        PUBLIC ReadOnly Z(0 To 5) As Single
+        Private Const GammaW = 9.81
+        Private ReadOnly Pcap() As Single
+        Private Ndp As Integer
+        Private ReadOnly fin As Boolean
+        Private ReadOnly X1, X2 As Single
+        Private ReadOnly Erreur As Integer
+        Private ReadOnly A0I, A1I, A2I, A3I As Single
+        Private ReadOnly VIN As Single
+        Private ReadOnly DVCEL() As Object
+        Private ReadOnly PCEL() As Object
+        Private ReadOnly x As Single
+        Private ReadOnly Z(0 To 5) As Single
 
-        PUBLIC ReadOnly XArray(0 To 30) As Single
-        PUBLIC ReadOnly YArray(0 To 30) As Single
+        Private ReadOnly XArray(0 To 30) As Single
+        Private ReadOnly YArray(0 To 30) As Single
 
         '*********************************************
         'Module de calcul
@@ -29,7 +29,7 @@ Namespace GaiaPressCoreV17.Services
         'Procédure de la fonction PresSondeNue
         '********************************************
         Public Sub Correction(Essai As Essai_Forage)
-            If Essai.MySonde Is Nothing Then
+            If Essai.MaSonde Is Nothing Then
                 Select Case Lang
                     Case 0 : MsgBox("You must select a probe")
                         Exit Sub
@@ -37,11 +37,11 @@ Namespace GaiaPressCoreV17.Services
                         Exit Sub
                 End Select
             End If
-            With Essai.MySonde
+            With Essai.MaSonde
                 If .TypeDeformee = 0 Then ' Nue = 0
                     Call PresSondeNue(Essai)
                 End If
-                If .TypeDeformee = 1 Then ' Lanternee = 1
+                If .GetTypeDeformee = 1 Then ' Lanternee = 1
                     Call PresLanterne(Essai)
                 End If
                 Call PressionNF(Essai)
@@ -80,56 +80,54 @@ Namespace GaiaPressCoreV17.Services
             Dim TypeDefo, TypeCont As Integer
             Dim indice1 As Integer
             Dim Pmemb, Pdh, Peau, Coef1, Coef2, Coef3, Coef4, B As Single
-            Dim MesureCorrigee As MesureEssaiForage
-
+            Dim NouvelleMesure As MesureEssaiForage
             Dim Sonde As String
 
 
             'chargement des variables
-            Ndp = Essai. Mesures.Count
+            Ndp = Essai.Mesures.Count
             Lame = False
-            MesureCorrigee = New MesureEssaiForage
 
             'Pression de membrane d'eau
-            Pmemb = Essai.MySonde.GetPm
+            Pmemb = Essai.MaSonde.GetPm
 
             Dim Pcap, PCAPair As Single
 
             With Essai
                 ' Gestion des types dedéformée et de sonde
-                TypeDefo = .MySonde.GetTypeDeformee
-                TypeCont = .MySonde.GetTypeContrainte
+                TypeDefo = .MaSonde.GetTypeDeformee
+                TypeCont = .MaSonde.GetTypeContrainte
 
                 ' Dimensions de lasonde  (cm)
-                Lt = .MySonde.Getlt / 10
-                Lcel = .MySonde.Getlg / 10
-                Lmes = .MySonde.Getls / 10
+                Lt = .MaSonde.Getlt / 10
+                Lcel = .MaSonde.Getlg / 10
+                Lmes = .MaSonde.Getls / 10
                 Lcel = 2 * Lcel + Lmes
-                Rext0 = .MySonde.Getds / 20
+                Rext0 = .MaSonde.Getds / 20
 
                 ' Epaisseur des membranes (mm)
-                EpEau = .MySonde.GetEpMembraneMesure
-                EpAir = .MySonde.GetEpMembraneGarde
-                EpTotale0 = .MySonde.GetPrEpMembraneCentre
-                dPInert = . difPresEauAir
-                P0i = . presP0
-                Gamma = . poidsVol
-                Gammadej = . poidsVolDejauge
-                Nu = . coefPoisson
+                EpEau = .MaSonde.GetEpMembraneMesure
+                EpAir = .MaSonde.GetEpMembraneGarde
+                EpTotale0 = .MaSonde.GetPrEpMembraneCentre
+                dPInert = .difPresEauAir
+                P0i = .presP0
+                Gamma = .poidsVol
+                Gammadej = .poidsVolDejauge
+                Nu = .coefPoisson
                 Phimu = MySol.Phimu
-                Phi = . Frottement
+                Phi = .Frottement
                 If Phi < Phimu Then Phi = Phimu
-                Zc = . hauteurCpv
-                Zw = . profNappe
-                Zs = . profSonde
-                Vext0 = .MySonde.GetVs
-                Coef1 = .MaResistance.A0
-                Coef2 = .MaResistance.A1
-                Coef3 = .MaResistance.A2
-                Coef4 = .MaResistance.A3
+                Zc = .hauteurCpv
+                Zw = .profNappe
+                Zs = .profSonde
+                Vext0 = .MaSonde.GetVs
+                Coef1 = .MaResistance.GetA0
+                Coef2 = .MaResistance.GetA1
+                Coef3 = .MaResistance.GetA2
+                Coef4 = .MaResistance.GetA3
                 A = .MaExpansion.coefficientA
                 B = .MaExpansion.coefficientB
-                Sonde = .MySonde.GetRefSonde
+                Sonde = .MaSonde.GetRefSonde
             End With
             If CompMemb Then
                 ' EpTotale0 = MyExpansion.EpMembrane
@@ -142,8 +140,8 @@ Namespace GaiaPressCoreV17.Services
             ' Passage de l'épaisseur desmembranes en cm
             EpTotale = EpTotale / 10    ' Epaisseur de membrane en cm
 
-            R0p = Math.Sqrt(Vext0 / (Pi * Lmes))   ' Rayon externe de la sonde en cm
-            Vint0 = Pi * (R0p - EpTotale) ^ 2 * Lmes       ' Volume interne initial de la sonde en cm3
+            R0p = Math.Sqrt(Vext0 / (PI * Lmes))   ' Rayon externe de la sonde en cm
+            Vint0 = PI * (R0p - EpTotale) ^ 2 * Lmes       ' Volume interne initial de la sonde en cm3
 
             If Coef1 * Coef2 * Coef3 * Coef4 = 0 Then
                 Select Case Lang
@@ -155,7 +153,7 @@ Namespace GaiaPressCoreV17.Services
                 Exit Sub
             End If
 
-            'A = Essai.GetMyEssaiForageCalib(EssaiCalib.Expansion).GetCoefficientA
+            A = Essai.MaExpansion.coefficientA
 
             If A = 0 Then
                 Select Case Lang
@@ -175,20 +173,14 @@ Namespace GaiaPressCoreV17.Services
             For indice1 = 0 To Ndp - 1
 
                 '  Mesures( Colonne, Ligne, valeur)
-                Pres = Essai. Mesures(indice1).Pression
-                V60 = Essai. Mesures(indice1).Volume60
-                MesureCorrigee.RefEssai = Essai. Mesures(indice1).RefEssai
-                MesureCorrigee.IndiceMesure = indice1
-                MesureCorrigee.Pression = Essai. Mesures(indice1).Pression
-                MesureCorrigee.Volume15 = Essai. Mesures(indice1).Volume15
-                MesureCorrigee.Volume30 = Essai. Mesures(indice1).Volume30
-                MesureCorrigee.Volume60 = Essai. Mesures(indice1).Volume60
+                Pres = Essai.Mesures(indice1).Pression
+                V60 = Essai.Mesures(indice1).Volume60
 
                 ' Prise en compte de la compression des membranes
                 'EpTotale = EpEau + EpAir + B * Pres
 
-                EpEau = Essai.MySonde.GetEpMembraneMesure
-                EpAir = Essai.MySonde.GetEpMembraneGarde
+                EpEau = Essai.MaSonde.GetEpMembraneMesure
+                EpAir = Essai.MaSonde.GetEpMembraneGarde
                 EpTotale0 = EpEau + EpAir
 
                 If CompMemb Then
@@ -269,11 +261,11 @@ Namespace GaiaPressCoreV17.Services
                     dVTheo = VolumeG(Vext0, RextMax, Lt, Lmes, R0p, EpTotale)
 
                     Precision = 0.1
-                    If MyEssaiForage. ClassPrecis = 0 Then
+                    If MyEssaiForage.ClassPrecis = 0 Then
                         Precision = 5
-                    ElseIf MyEssaiForage. ClassPrecis = 1 Then
+                    ElseIf MyEssaiForage.ClassPrecis = 1 Then
                         Precision = 1
-                    ElseIf MyEssaiForage. ClassPrecis = 2 Then
+                    ElseIf MyEssaiForage.ClassPrecis = 2 Then
                         Precision = 0.1
                     End If
 
@@ -302,7 +294,6 @@ Namespace GaiaPressCoreV17.Services
 
                     ' rayon moyen
                     DRsol = (Rsol - R0p) / R0p
-                    MesureCorrigee.deformation = DRsol
 
                     PrEps = Math.Sqrt(1 / R0p ^ 2 * PrDiam ^ 2 / 4 + (1 / R0p + (Rsol - R0p) / R0p ^ 2) ^ 2 * PrDiam ^ 2 / 4)
                     'Calcul de la surface de mesure au contact du sol, p.22 manuscrit
@@ -323,7 +314,6 @@ Namespace GaiaPressCoreV17.Services
                     ElseIf Zw < 0 Then
                         Sz = Zs * Gammadej
                     End If
-                    MesureCorrigee.contrainteVerticale = Sz
 
                     'Calcul du K0
                     K0 = Nu / (1 - Nu)
@@ -394,10 +384,8 @@ Namespace GaiaPressCoreV17.Services
                     PSolMaxElast = PsolMax
                     Psol = PressionSondeGSolMoy(Lt, Lmes, PsolMax)
 
-
                     ' Limitation de PSol à PNF.Cep
                     If Psol > Peau * (R0p - EpTotale) / R0p Then Psol = Peau * (R0p - EpTotale) / R0p
-                    MesureCorrigee.contrainteRadiale = Psol
 
                 End If '(TypeDefo='NUE')
 
@@ -411,17 +399,17 @@ Namespace GaiaPressCoreV17.Services
                 ' suppression des déformations négatives
                 'If DRsol < 0 Then DRsol = 0
 
-                ''Mémorisation de la pression moyenne sur la cellule de mesure
-                '' SetMesures( Ligne, Colonne, Valeur)
-                'Call Essai.SetMesures(indice1, 7, Math.Round(Psol, 1))
-                ''Mémorisation de la déformation moyenne sur la cellule de mesure
-                'Call Essai.SetMesures(indice1, 9, Math.Round(DRsol, 7))
-                ''Mémorisation de la contrainte verticale sur la cellule de mesure
+                'Mémorisation de la pression moyenne sur la cellule de mesure
+                ' SetMesures( Ligne, Colonne, Valeur)
+                NouvelleMesure = Essai.Mesures(indice1)
+                Essai.Mesures(indice1).ContrainteRadiale = Math.Round(Psol, 1)
+                'Mémorisation de la déformation moyenne sur la cellule de mesure
+                Essai.Mesures(indice1).Deformation = Math.Round(DRsol, 7)
+                'Mémorisation de la contrainte verticale sur la cellule de mesure
                 'Call Essai.SetMesures(indice1, 8, Math.Round(Sz, 1))
                 'Call MyEssaiForage.SetMesures(indice1, 7, Math.Round(Psol, 1))
                 'Call MyEssaiForage.SetMesures(indice1, 9, Math.Round(DRsol, 7))
                 'Call MyEssaiForage.SetMesures(indice1, 8, Math.Round(Sz, 1))
-                Essai.UpdateMesureEssaiForage(indice1, MesureCorrigee)
 
             Next indice1
 
@@ -806,7 +794,6 @@ Namespace GaiaPressCoreV17.Services
             VolumeG = Coef2 * Rmax ^ 2 + Coef1 * Rmax + Coef0
         End Function
 
-
-
     End Module
+
 End Namespace

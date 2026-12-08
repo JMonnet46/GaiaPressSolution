@@ -1,11 +1,11 @@
 ﻿Imports System.Data
 Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17
+Imports GaiaPressCoreV17.Models
 Imports System.Threading
 
 
-Namespace GaiaPressCoreV17.Services
+Namespace Services
 
     Public Class SondeService
 
@@ -137,15 +137,15 @@ Namespace GaiaPressCoreV17.Services
         ' Gestion des EssaisExpansion
         '**************************************************************************
         ' Méthodes pour manipuler les DataTables de  ObjetDataEssaisExpansionPropre
-        Public Sub AddEssaiExpansion(NouvelEssai As EssaiExpansion)
+        Public Sub AddEssaiExpansion(NouvelEssai As Essai_Expansion)
             Dim row As DataRow = ObjetDataLesEssaisExpansionPropre.NewRow()
             row("refEssai") = NouvelEssai.RefEssai
             row("refSonde") = NouvelEssai.RefSonde
             row("ClassPrecis") = NouvelEssai.ClassPrecis
             row("nomEssai") = NouvelEssai.nomEssai
             row("dateEssai") = NouvelEssai.dateEssai
-            row("difPresEauAir") = NouvelEssai.DifPresEauAir
-            row("hauteurCpv") = NouvelEssai.HauteurCpv
+            row("difPresEauAir") = NouvelEssai.difPresEauAir
+            row("hauteurCpv") = NouvelEssai.hauteurCpv
             row("Di") = NouvelEssai.Di
             row("Vc") = NouvelEssai.Vc
             row("Vs") = NouvelEssai.Vs
@@ -164,7 +164,7 @@ Namespace GaiaPressCoreV17.Services
 
         '' Récupère une sonde par sa référence depuis ObjetDataListeSonde.
         ''' </summary>
-        Public Function GetEssaiExpansionByRef(refEssai As String) As EssaiExpansion
+        Public Function GetEssaiExpansionByRef(refEssai As String) As Essai_Expansion
 
             ' Filtrer les lignes correspondantes dans ObjetDataListeSonde
             Dim rows() As DataRow = ObjetDataLesEssaisExpansionPropre.Select($"refEssai = '{refEssai}'")
@@ -175,7 +175,7 @@ Namespace GaiaPressCoreV17.Services
             End If
 
             ' Créer et retourner un nouvel objet Probe avec les valeurs de la DataRow
-            Return New EssaiExpansion With {
+            Return New Essai_Expansion With {
             .RefSonde = If(rows(0)("refSonde") Is DBNull.Value, String.Empty, rows(0)("refSonde").ToString()),
             .ClassPrecis = If(rows(0)("ClassPrecis") Is DBNull.Value, 0, CInt(rows(0)("ClassPrecis"))),
             .nomEssai = If(rows(0)("nomEssai") Is DBNull.Value, 0, CInt(rows(0)("nomEssai"))),
@@ -198,7 +198,7 @@ Namespace GaiaPressCoreV17.Services
         }
         End Function
 
-        Public Sub UpdateEssaiExpansion(NouvelEssai As EssaiExpansion)
+        Public Sub UpdateEssaiExpansion(NouvelEssai As Essai_Expansion)
             For Each row As DataRow In ObjetDataListeSonde.Rows
                 If row("refSonde").ToString() = NouvelEssai.RefSonde Then
                     row("refEssai") = NouvelEssai.RefEssai
@@ -206,8 +206,8 @@ Namespace GaiaPressCoreV17.Services
                     row("ClassPrecis") = NouvelEssai.ClassPrecis
                     row("nomEssai") = NouvelEssai.nomEssai
                     row("dateEssai") = NouvelEssai.dateEssai
-                    row("difPresEauAir") = NouvelEssai.DifPresEauAir
-                    row("hauteurCpv") = NouvelEssai.HauteurCpv
+                    row("difPresEauAir") = NouvelEssai.difPresEauAir
+                    row("hauteurCpv") = NouvelEssai.hauteurCpv
                     row("Di") = NouvelEssai.Di
                     row("Vc") = NouvelEssai.Vc
                     row("Vs") = NouvelEssai.Vs
@@ -231,10 +231,10 @@ Namespace GaiaPressCoreV17.Services
         ' Gestion des EssaisResistanceDb
         '**************************************************************************
         ' Méthodes pour manipuler les DataTables de  ObjetDataEssaisResistanceDbPropre
-        Public Sub AddEssaiResistance(NouvelEssai As EssaiResistance)
+        Public Sub AddEssaiResistance(NouvelEssai As Essai_Resistance)
             Dim row As DataRow = ObjetDataLesEssaisResistanceDbPropre.NewRow()
-            row("refEssai") = NouvelEssai.refEssai
-            row("refSonde") = NouvelEssai.refSonde
+            row("refEssai") = NouvelEssai.RefEssai
+            row("refSonde") = NouvelEssai.RefSonde
             row("ClassPrecis") = NouvelEssai.ClassPrecis
             row("nomEssai") = NouvelEssai.nomEssai
             row("dateEssai") = NouvelEssai.dateEssai
@@ -246,7 +246,7 @@ Namespace GaiaPressCoreV17.Services
             row("A3") = NouvelEssai.A3
             row("Pel") = NouvelEssai.Pel
             row("Pe") = NouvelEssai.Pe
-            row("MySondeResistance") = NouvelEssai.MySondeResistance
+            row("MySondeResistance") = NouvelEssai.MaSondeResistance
             'row("Mesures") = NouvelEssai. Mesure
             ObjetDataLesEssaisResistanceDbPropre.Rows.Add(row)
         End Sub
@@ -254,7 +254,7 @@ Namespace GaiaPressCoreV17.Services
         ''' <summary>
         ''' Récupère un essai de résistance par sa référence depuis ObjetDataEssaiResistancePropre.
         ' Exemple de méthode modifiée pour accepter une Probe
-        Public Function GetEssaiResistanceByRef(refEssai As String, probe As Probe) As EssaiResistance
+        Public Function GetEssaiResistanceByRef(refEssai As String, probe As Probe) As Essai_Resistance
             Try
 
                 ' ✅ Accéder à ObjetDataEssaiResistancePropre via l'instance de Probe
@@ -276,7 +276,7 @@ Namespace GaiaPressCoreV17.Services
                 End If
 
                 ' Créer et retourner un nouvel objet EssaiResistance
-                Return New EssaiResistance With {
+                Return New Essai_Resistance With {
             .RefEssai = If(rows(0).IsNull("refEssai"), String.Empty, rows(0).Field(Of String)("refEssai")),
             .RefSonde = If(rows(0).IsNull("refSonde"), String.Empty, rows(0).Field(Of String)("refSonde")),
             .EventsSuspendus = If(rows(0).IsNull("EventsSuspendus"), False, rows(0).Field(Of Boolean)("EventsSuspendus"))
@@ -289,7 +289,7 @@ Namespace GaiaPressCoreV17.Services
 
 
 
-        Public Sub UpdateEssaiResistance(NouvelEssai As EssaiResistance)
+        Public Sub UpdateEssaiResistance(NouvelEssai As Essai_Resistance)
             For Each row As DataRow In ObjetDataLesEssaisResistanceDbPropre.Rows
                 If row("refEssai").ToString() = NouvelEssai.RefEssai Then
                     row("refEssai") = NouvelEssai.RefEssai
@@ -305,7 +305,7 @@ Namespace GaiaPressCoreV17.Services
                     row("A3") = NouvelEssai.A3
                     row("Pel") = NouvelEssai.Pel
                     row("Pe") = NouvelEssai.Pe
-                    row("MySondeResistance") = NouvelEssai.MySondeResistance
+                    row("MySondeResistance") = NouvelEssai.MaSondeResistance
                     Exit For
                 End If
             Next

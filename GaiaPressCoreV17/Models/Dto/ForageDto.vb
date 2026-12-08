@@ -1,4 +1,4 @@
-﻿Namespace GaiaPressCoreV17.Models.Dto
+﻿Namespace Models.Dto
 
     Public Class ForagesDto
         Public Property RefForage As String
@@ -33,7 +33,7 @@
         'Public  EventsSuspendus As Boolean
         'Public  IsSaved As Boolean
         'Public Event  HasBeenModified()
-        'Public  FichierConstructionSite As String
+        'Public  FichierChantier As String
 
     End Class
 

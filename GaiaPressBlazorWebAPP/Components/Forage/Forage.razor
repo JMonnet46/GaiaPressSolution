@@ -1,0 +1,261 @@
+﻿@page "/Forage"
+@page "/Forage/{RefChantier?}"
+@using GaiaPressCoreV17.Services
+@using GaiaPressCoreV17.Models
+@using GaiaPressBlazorWebAPP.Components.Forage
+@using GaiaPressBlazorWebAPP.Services
+@using ForageModel = GaiaPressCoreV17.Models.UnForage
+@using GaiaPressBlazorWebAPP.Interfaces
+@implements IDisposable
+
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@inject LocalizationService Loc
+@inject GaiaPressBlazorWebAPP.Interfaces.IForageService ForageService
+@inject ChantierState ChantierState
+
+<PageTitle>@Loc["Forage"]</PageTitle>
+
+<div class="container-fluid mt-3">
+    @if (isInitializing)
+    {
+        <p><em>@Loc["Loading"]</em></p>
+    }
+    else if (isCreating)
+    {
+        @if (string.IsNullOrWhiteSpace(RefChantier))
+        {
+            <div class="alert alert-warning" role="alert">
+                Sélectionnez d'abord un chantier pour créer ou modifier un forage.
+                <div class="mt-3">
+                    <a href="/Chantier" class="btn btn-secondary">@Loc["GoToChantier"]</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <ForageForm RefChantier="@RefChantier" RefForage="@refForage" OnSaved="OnForageSaved" />
+        }
+    }
+    else if (selectedForage == null)
+    {
+        <div class="alert alert-info" role="alert">
+            <strong>@Loc["NoForageSelected"]</strong><br />
+            @Loc["SelectForageFirst"]
+            <div class="mt-3">
+                <a href="/Chantier" class="btn btn-secondary me-2">@Loc["GoToChantier"]</a>
+                @if (!string.IsNullOrWhiteSpace(RefChantier))
+                {
+                    <a href="/ForageListe/@RefChantier" class="btn btn-secondary me-2">@Loc["ForagesList"]</a>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <h3>@Loc["Forage"]: @selectedForage.RefForage</h3>
+
+        <div class="mb-3">
+            <button type="button" class="btn btn-warning" @onclick="EditForage">@Loc["Modify"]</button>
+        </div>
+
+        @* ListeEssaiExpansion des onglets *@
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><button type="button" class="nav-link @(activeTab == "Forage" ? "active" : "")" @onclick='() => SetTab("Forage")'>@Loc["Forage"]</button></li>
+            <li class="nav-item"><button type="button" class="nav-link @(activeTab == "Test" ? "active" : "")" @onclick='() => SetTab("Test")'>@Loc["Test"]</button></li>
+            <li class="nav-item"><button type="button" class="nav-link @(activeTab == "Probe" ? "active" : "")" @onclick='() => SetTab("Probe")'>@Loc["Probe"]</button></li>
+            <li class="nav-item"><button type="button" class="nav-link @(activeTab == "Soil" ? "active" : "")" @onclick='() => SetTab("Soil")'>@Loc["Soil"]</button></li>
+        </ul>
+
+        <div class="tab-content">
+            @if (activeTab == "Forage")
+            {
+                <ForageDetails Forage="selectedForage" />
+            }
+            else if (activeTab == "Test")
+            {
+                <TestList ForageRef="@selectedForage?.RefForage" />
+            }
+            else if (activeTab == "Probe")
+            {
+                <ProbeList ForageId="selectedForage.RefForage" />
+            }
+            else if (activeTab == "Soil")
+            {
+                <SoilList ForageId="selectedForage.RefForage" />
+            }
+        </div>
+
+        <div class="d-flex gap-2 mt-3">
+            @if (selectedForage != null)
+            {
+                <button type="button" class="btn btn-secondary" @onclick="NavigateToTestList">Test List</button>
+            }
+            else
+            {
+                <a href="/ForageListe/@RefChantier" class="btn btn-secondary">@Loc["ForagesList"]</a>
+            }
+            <button type="button" class="btn btn-secondary" @onclick="Close">@Loc["Close"]</button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <div class="alert @(isError ? "alert-danger" : "alert-success") mt-2" role="alert">@message</div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? RefChantier { get; set; }
+
+    private ForageModel? selectedForage;
+    private string? refForage;
+    private bool isCreating;
+    private bool isInitializing = true;
+    private string activeTab = "Forage";
+    private bool isError;
+    private string message = "";
+
+    protected override void OnInitialized()
+    {
+        ChantierState.OnChange += HandleChantierChanged;
+        if (!string.IsNullOrWhiteSpace(RefChantier))
+            ChantierState.SetChantier(RefChantier);
+        else
+            RefChantier = ChantierState.RefChantier;
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrWhiteSpace(RefChantier))
+            ChantierState.SetChantier(RefChantier);
+        else
+            RefChantier = ChantierState.RefChantier;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        var forageJson = await JSRuntime.InvokeAsync<string?>("localStorage.getItem", "selectedForage");
+        if (!string.IsNullOrWhiteSpace(forageJson))
+        {
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(forageJson);
+                var refForage = doc.RootElement.GetProperty("RefForage").GetString();
+                if (!string.IsNullOrWhiteSpace(refForage))
+                {
+                    selectedForage = await ForageService.GetForageByRefAsync(refForage);
+                }
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                selectedForage = null;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(RefChantier))
+        {
+            var storedChantier = await JSRuntime.InvokeAsync<string?>("localStorage.getItem", "selectedChantier");
+            RefChantier = ExtractRefChantier(storedChantier) ?? selectedForage?.RefChantier ?? ChantierState.RefChantier;
+            if (!string.IsNullOrWhiteSpace(RefChantier))
+                ChantierState.SetChantier(RefChantier);
+        }
+
+        isInitializing = false;
+
+        // Si aucun forage n'est sélectionné, on affiche la liste des forages du chantier
+        if (selectedForage == null && !string.IsNullOrWhiteSpace(RefChantier))
+        {
+            Navigation.NavigateTo($"/ForageListe/{RefChantier}");
+            return;
+        }
+
+        StateHasChanged();
+    }
+
+    private static string? ExtractRefChantier(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        try
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(value);
+            var root = document.RootElement;
+
+            if (root.ValueKind == System.Text.Json.JsonValueKind.String)
+                return root.GetString();
+
+            if (root.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                foreach (var property in root.EnumerateObject())
+                {
+                    if (string.Equals(property.Name, "RefChantier", StringComparison.OrdinalIgnoreCase)
+                        && property.Value.ValueKind == System.Text.Json.JsonValueKind.String)
+                    {
+                        return property.Value.GetString();
+                    }
+                }
+            }
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // Si la valeur est une chaîne simple, la retourner telle quelle
+            return value.Trim();
+        }
+
+        return null;
+    }
+
+    private void NavigateToTestList()
+    {
+        Console.WriteLine($"NavigateToTestList : RefForage = '{selectedForage?.RefForage}'");
+        if (selectedForage != null && !string.IsNullOrEmpty(selectedForage.RefForage))
+        {
+            Navigation.NavigateTo($"/Test/{selectedForage.RefForage}");
+        }
+    }
+
+    private void HandleChantierChanged()
+    {
+        if (string.IsNullOrWhiteSpace(RefChantier))
+            RefChantier = ChantierState.RefChantier;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void CreateForage()
+    {
+        isCreating = true;
+        refForage = null;
+        selectedForage = null;
+    }
+
+    private void EditForage()
+    {
+        isCreating = true;
+        refForage = selectedForage?.RefForage;
+        RefChantier ??= selectedForage?.RefChantier;
+    }
+
+    private async Task OnForageSaved(ForageModel savedForage)
+    {
+        selectedForage = savedForage;
+        isCreating = false;
+        message = "Forage enregistré avec succès.";
+        isError = false;
+
+        var selection = new { savedForage.RefForage, savedForage.RefChantier };
+        await JSRuntime.InvokeVoidAsync("localStorage.setItem", "selectedForage",
+            System.Text.Json.JsonSerializer.Serialize(selection));
+    }
+
+    private void SetTab(string tab) => activeTab = tab;
+
+    private void Close() => Navigation.NavigateTo("/Chantier");
+
+    public void Dispose() => ChantierState.OnChange -= HandleChantierChanged;
+}

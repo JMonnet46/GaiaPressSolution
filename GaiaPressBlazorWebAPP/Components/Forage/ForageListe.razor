@@ -1,0 +1,154 @@
+﻿@* Components/Forage/ForageListe.razor *@
+@page "/ForageListe/{RefChantier?}"
+@using GaiaPressBlazorWebAPP.Interfaces
+@using GaiaPressCoreV17.Models
+@using GaiaPressCoreV17.Services
+@using ForageModel = GaiaPressCoreV17.Models.UnForage
+@inject NavigationManager Navigation
+@inject LocalizationService Loc
+@inject GaiaPressBlazorWebAPP.Interfaces.IForageService ForageService
+@inject ChantierState ChantierState
+@inject IJSRuntime JSRuntime
+
+<PageTitle>@Loc["ForagesList"]</PageTitle>
+
+<div class="container-fluid mt-3">
+    @if (isLoadingForages)
+    {
+        <p><em>@Loc["Loading"]</em></p>
+    }
+    else if (forages == null || !forages.Any())
+    {
+        <div class="alert alert-info" role="alert">
+            @if (string.IsNullOrWhiteSpace(RefChantier))
+            {
+                <strong>Sélectionnez d'abord un chantier.</strong>
+            }
+            else
+            {
+                <strong>@Loc["NoForageFound"]</strong>
+            }
+            <div class="mt-3">
+                <a href="/Chantier" class="btn btn-secondary">@Loc["GoToChantier"]</a>
+                @if (!string.IsNullOrWhiteSpace(RefChantier))
+                {
+                    <button type="button" class="btn btn-primary" @onclick="CreateForage">@Loc["AddForage"]</button>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <h3>@Loc["ForagesList"]</h3>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>@Loc["ForageReference"]</th>
+                    <th>@Loc["ForageName"]</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var forage in forages)
+                {
+                    <tr>
+                        <td>@forage.RefForage</td>
+                        <td>@forage.NomForage</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-primary"
+                                    @onclick="() => SelectForage(forage)">
+                                @Loc["View"]
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="mt-3">
+            <button type="button" class="btn btn-primary" @onclick="CreateForage">@Loc["AddForage"]</button>
+            <button type="button" class="btn btn-secondary" @onclick="Close">@Loc["Close"]</button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? RefChantier { get; set; }
+
+    private List<ForageModel>? forages;
+    private bool isLoadingForages = true;
+
+    private async Task SelectForage(UnForage forage)
+    {
+        ForageService.CurrentForage = forage;
+        GaiaPressCoreV17.Services.ModBibliotheque.MyForage = forage;
+
+        var selection = new
+        {
+            forage.RefForage,
+            forage.RefChantier,
+            forage.NomForage,
+            forage.numeroForage
+        };
+
+        await JSRuntime.InvokeVoidAsync("localStorage.setItem", "selectedForage",
+            System.Text.Json.JsonSerializer.Serialize(selection));
+
+        Navigation.NavigateTo($"/Forage/{forage.RefForage}");
+    }
+
+    protected override void OnInitialized()
+    {
+        if (!string.IsNullOrWhiteSpace(RefChantier))
+        {
+            ChantierState.SetChantier(RefChantier);
+        }
+        else
+        {
+            RefChantier = ChantierState.RefChantier;
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(RefChantier))
+        {
+            await LoadForagesAsync();
+        }
+        else
+        {
+            Console.WriteLine("Erreur : RefChantier est null ou vide.");
+            forages = null;
+            isLoadingForages = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadForagesAsync()
+    {
+        isLoadingForages = true;
+        try
+        {
+            forages = await ForageService.GetForagesByChantierAsync(RefChantier!);
+            Console.WriteLine($"Nombre de forages chargés : {forages?.Count}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur lors du chargement des forages: {ex.Message}");
+            forages = null;
+        }
+        finally
+        {
+            isLoadingForages = false;
+            StateHasChanged();
+        }
+    }
+
+    private void CreateForage()
+    {
+        Navigation.NavigateTo($"/Forage?RefChantier={RefChantier}");
+    }
+
+    private void Close() => Navigation.NavigateTo("/Chantier");
+}

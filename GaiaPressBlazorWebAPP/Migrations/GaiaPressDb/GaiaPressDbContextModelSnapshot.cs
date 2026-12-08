@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 {
-    [DbContext(typeof(GaiaPressDbContext))]
+    [DbContext(typeof(GaiaPress_Db_Context))]
     partial class GaiaPressDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
@@ -22,18 +22,18 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("GaiaPressCoreV17.Models.ConstructionSite", b =>
+            modelBuilder.Entity("GaiaPressCoreV17.Models.Chantier", b =>
                 {
-                    b.Property<string>("RefConstructionSite")
+                    b.Property<string>("RefChantier")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Adresse")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("DateConstructionSite")
+                    b.Property<DateTime>("DateChantier")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("DescriptifConstructionSite")
+                    b.Property<string>("DescriptifChantier")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Entreprise")
@@ -51,7 +51,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     b.Property<bool>("IsSaved")
                         .HasColumnType("bit");
 
-                    b.Property<string>("NameConstructionSite")
+                    b.Property<string>("NameChantier")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("RefClient")
@@ -63,9 +63,9 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     b.Property<string>("Telephone")
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("RefConstructionSite");
+                    b.HasKey("RefChantier");
 
-                    b.ToTable("LesConstructionSitesDb");
+                    b.ToTable("LesChantiersDb");
                 });
 
             modelBuilder.Entity("GaiaPressCoreV17.Models.TestExpansion", b =>
@@ -204,7 +204,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     b.Property<string>("RefTest")
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("ConstructionSiteRefConstructionSite")
+                    b.Property<string>("RefChantier")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("ClassPrecis")
@@ -219,7 +219,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     b.Property<bool>("EventsSuspendus")
                         .HasColumnType("bit");
 
-                    b.Property<string>("ForageRefForage")
+                    b.Property<string>("RefForage")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<float>("Frottement")
@@ -240,7 +240,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     b.Property<string>("MonTestRefTest")
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("MySolRefSol")
+                    b.Property<string>("MySol.RefSol")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Operateur")
@@ -258,7 +258,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     b.Property<float>("PrecisVolume")
                         .HasColumnType("real");
 
-                    b.Property<string>("RefConstructionSite")
+                    b.Property<string>("RefChantier")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RefForage")
@@ -347,9 +347,9 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 
                     b.HasKey("RefTest");
 
-                    b.HasIndex("ConstructionSiteRefConstructionSite");
+                    b.HasIndex("RefChantier");
 
-                    b.HasIndex("ForageRefForage");
+                    b.HasIndex("RefForage");
 
                     b.HasIndex("MaExpansionRefTest");
 
@@ -357,7 +357,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 
                     b.HasIndex("MonTestRefTest");
 
-                    b.HasIndex("MySolRefSol");
+                    b.HasIndex("MySol.RefSol");
 
                     b.HasIndex("refSonde");
 
@@ -369,12 +369,12 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     b.Property<string>("RefForage")
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("ConstructionSiteRefConstructionSite")
+                    b.Property<string>("RefChantier")
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("RefForage");
 
-                    b.HasIndex("ConstructionSiteRefConstructionSite");
+                    b.HasIndex("RefChantier");
 
                     b.ToTable("Forages", (string)null);
                 });
@@ -387,7 +387,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Ind"));
 
-                    b.Property<string>("ConstructionSiteRefConstructionSite")
+                    b.Property<string>("RefChantier")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<float?>("ContrainteRadiale")
@@ -438,7 +438,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 
                     b.HasKey("Ind");
 
-                    b.HasIndex("ConstructionSiteRefConstructionSite");
+                    b.HasIndex("RefChantier");
 
                     b.HasIndex("RefTest");
 
@@ -511,7 +511,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     b.Property<string>("RefSonde")
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("ConstructionSiteRefConstructionSite")
+                    b.Property<string>("RefChantier")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("NomSonde")
@@ -519,7 +519,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 
                     b.HasKey("RefSonde");
 
-                    b.HasIndex("ConstructionSiteRefConstructionSite");
+                    b.HasIndex("RefChantier");
 
                     b.ToTable("ListeSondeDb");
                 });
@@ -529,7 +529,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     b.Property<string>("RefSol")
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("ConstructionSiteRefConstructionSite")
+                    b.Property<string>("RefChantier")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("ClasseDuSol")
@@ -582,7 +582,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 
                     b.HasKey("RefSol");
 
-                    b.HasIndex("ConstructionSiteRefConstructionSite");
+                    b.HasIndex("RefChantier");
 
                     b.ToTable("ListeSolDb");
                 });
@@ -613,13 +613,13 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 
             modelBuilder.Entity("GaiaPressCoreV17.Models.Test_Forage", b =>
                 {
-                    b.HasOne("GaiaPressCoreV17.Models.ConstructionSite", null)
+                    b.HasOne("GaiaPressCoreV17.Models.Chantier", null)
                         .WithMany("ListTestForages")
-                        .HasForeignKey("ConstructionSiteRefConstructionSite");
+                        .HasForeignKey("RefChantier");
 
                     b.HasOne("GaiaPressCoreV17.Models.Forage", null)
                         .WithMany("ListTests")
-                        .HasForeignKey("ForageRefForage");
+                        .HasForeignKey("RefForage");
 
                     b.HasOne("GaiaPressCoreV17.Models.TestExpansion", "MaExpansion")
                         .WithMany()
@@ -635,7 +635,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 
                     b.HasOne("GaiaPressCoreV17.Models.Sol", "MySol")
                         .WithMany()
-                        .HasForeignKey("MySolRefSol");
+                        .HasForeignKey("MySol.RefSol");
 
                     b.HasOne("GaiaPressCoreV17.Models.Probe", "MySonde")
                         .WithMany()
@@ -654,18 +654,18 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 
             modelBuilder.Entity("GaiaPressCoreV17.Models.Forage", b =>
                 {
-                    b.HasOne("GaiaPressCoreV17.Models.ConstructionSite", "ConstructionSite")
+                    b.HasOne("GaiaPressCoreV17.Models.Chantier", "Chantier")
                         .WithMany("ListForages")
-                        .HasForeignKey("ConstructionSiteRefConstructionSite");
+                        .HasForeignKey("RefChantier");
 
-                    b.Navigation("ConstructionSite");
+                    b.Navigation("Chantier");
                 });
 
             modelBuilder.Entity("GaiaPressCoreV17.Models.MesureTestForage", b =>
                 {
-                    b.HasOne("GaiaPressCoreV17.Models.ConstructionSite", null)
+                    b.HasOne("GaiaPressCoreV17.Models.Chantier", null)
                         .WithMany("ListMesuresForage")
-                        .HasForeignKey("ConstructionSiteRefConstructionSite");
+                        .HasForeignKey("RefChantier");
 
                     b.HasOne("GaiaPressCoreV17.Models.Test_Forage", "Test_Forage")
                         .WithMany("Mesures")
@@ -704,19 +704,19 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
 
             modelBuilder.Entity("GaiaPressCoreV17.Models.Probe", b =>
                 {
-                    b.HasOne("GaiaPressCoreV17.Models.ConstructionSite", null)
+                    b.HasOne("GaiaPressCoreV17.Models.Chantier", null)
                         .WithMany("ListSondes")
-                        .HasForeignKey("ConstructionSiteRefConstructionSite");
+                        .HasForeignKey("RefChantier");
                 });
 
             modelBuilder.Entity("GaiaPressCoreV17.Models.Sol", b =>
                 {
-                    b.HasOne("GaiaPressCoreV17.Models.ConstructionSite", null)
+                    b.HasOne("GaiaPressCoreV17.Models.Chantier", null)
                         .WithMany("ListSols")
-                        .HasForeignKey("ConstructionSiteRefConstructionSite");
+                        .HasForeignKey("RefChantier");
                 });
 
-            modelBuilder.Entity("GaiaPressCoreV17.Models.ConstructionSite", b =>
+            modelBuilder.Entity("GaiaPressCoreV17.Models.Chantier", b =>
                 {
                     b.Navigation("ListTestForages");
 

@@ -1,12 +1,13 @@
 ﻿Imports System.Threading
-Imports GaiaPressCoreV17
-Imports GaiaPressCoreV17.Data
+'Imports GaiaPressCoreV17
+Imports GaiaPressCoreV17.Models
 Imports GaiaPressCoreV17.Services
+Imports GaiaPressCoreV17.Data
 Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
 Imports QuestPDF.Fluent
 
-Namespace GaiaPressCoreV17.Logic
+Namespace Logic
 
     ''' <summary>
     ''' Logique métier pour la gestion des essais d'expansion.
@@ -15,7 +16,7 @@ Namespace GaiaPressCoreV17.Logic
         Inherits ControllerBase
 
         Private ReadOnly _essaisExpansionService As EssaiExpansionService
-        Private ReadOnly _dbContext As GaiaPressDbContext
+        Private ReadOnly _dbContext As GaiaPress_Db_Context
 
         ''' <summary>
         ''' Initialise une nouvelle instance de EssaiExpansionLogic.
@@ -23,7 +24,7 @@ Namespace GaiaPressCoreV17.Logic
         ''' <param name="essaisExpansionService">Service pour les essais d'expansion.</param>
         ''' <param name="dbContext">Contexte Debase de données.</param>
         Public Sub New(essaisExpansionService As EssaiExpansionService,
-               dbContext As GaiaPressDbContext)
+               dbContext As GaiaPress_Db_Context)
 
             _essaisExpansionService = essaisExpansionService
             _dbContext = dbContext
@@ -64,7 +65,7 @@ Namespace GaiaPressCoreV17.Logic
         ''' </summary>
         ''' <param name="essai">Essai d'expansion à ajouter.</param>
         ''' <returns>Essai d'expansion ajouté ou BadRequest en cas d'erreur.</returns>
-        Public Async Function AddEssaiExpansion(essai As EssaiExpansion) As Task(Of IActionResult)
+        Public Async Function AddEssaiExpansion(essai As Essai_Expansion) As Task(Of IActionResult)
             Try
                 ' Logique métier spécifique avant l'ajout
                 If String.IsNullOrEmpty(essai.RefEssai) Then
@@ -88,7 +89,7 @@ Namespace GaiaPressCoreV17.Logic
         ''' <param name="refEssai">Référence de l'essai à mettre à jour.</param>
         ''' <param name="essai">Essai d'expansion avec les nouvelles valeurs.</param>
         ''' <returns>Ok si la mise à jour a réussi, NotFound ou BadRequest sinon.</returns>
-        Public Async Function UpdateEssaiExpansion(refEssai As String, essai As EssaiExpansion) As Task(Of IActionResult)
+        Public Async Function UpdateEssaiExpansion(refEssai As String, essai As Essai_Expansion) As Task(Of IActionResult)
             Try
                 ' Logique métier spécifique avant la mise à jour
                 If String.IsNullOrEmpty(essai.nomEssai) Then
@@ -137,10 +138,10 @@ Namespace GaiaPressCoreV17.Logic
         End Function
 
         ''' <summary>
-        ''' Récupère les essais d'expansion par référence de ConstructionSite avec une logique métier spécifique.
+        ''' Récupère les essais d'expansion par référence de Chantier avec une logique métier spécifique.
         ''' </summary>
-        ''' <param name="RefChantier">Référence du ConstructionSite.</param>
-        ''' <returns>Liste des essais d'expansion pour le ConstructionSite spécifié.</returns>
+        ''' <param name="RefChantier">Référence du Chantier.</param>
+        ''' <returns>Liste des essais d'expansion pour le Chantier spécifié.</returns>
         Public Async Function GetEssaisExpansionByrefSonde(refSonde As String) As Task(Of IActionResult)
             Try
                 Dim essais = Await _essaisExpansionService.GetEssaiExpansionByRef(refSonde)

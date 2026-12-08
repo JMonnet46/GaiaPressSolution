@@ -1,9 +1,7 @@
 ﻿Imports System.ComponentModel.DataAnnotations
 Imports System.ComponentModel.DataAnnotations.Schema
-Imports GaiaPressCoreV17.Services
-Imports GaiaPressCoreV17.Logic
 
-Namespace GaiaPressCoreV17.Models
+Namespace Models
 
     Public Class MesureExpansion
 
@@ -23,6 +21,6 @@ Namespace GaiaPressCoreV17.Models
 
         ' === NAVIGATION VERS L'ESSAI PARENT ===
         <ForeignKey("RefEssai")>
-        Public Overridable Property EssaiExpansion As EssaiExpansion
+        Public Overridable Property EssaiExpansion As Essai_Expansion
     End Class
 End Namespace

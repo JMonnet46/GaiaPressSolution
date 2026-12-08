@@ -1,41 +1,42 @@
 ﻿Imports GaiaPressCoreV17.Services
-Imports GaiaPressCoreV17.Logic
 
-Public Class ClasseListeConstructionSite
-    Public Property ListeConstructionSiteSession As New List(Of ConstructionSite)
+Namespace Models
 
-    ' =========================================================
-    ' Constructeur
-    '==========================================================
-    Public Sub New()
-        '_items = New List(Of ConstructionSite)
-        ' ✅ Correction : Suppression de la référence à _items
-        ' Initialisation déjà faite par la déclaration de la propriété
-    End Sub
+    Public Class Liste_Chantier
+        Public Property ListeChantierSession As New List(Of UnChantier)
 
-    Public Function IsRefChantierUnique(ByVal ref As String) As Boolean
-        ' Vérification de l'unicité d'une référence
-        ' Donne une référence unique au nouveau forage
-        Dim i As Integer
-        Dim unique As Boolean
+        ' =========================================================
+        ' Constructeur
+        '==========================================================
+        Public Sub New()
+            '_items = New List(Of Chantier)
+            ' ✅ Correction : Suppression de la référence à _items
+            ' Initialisation déjà faite par la déclaration de la propriété
+        End Sub
 
-        unique = True
+        Public Function IsRefChantierUnique(ByVal ref As String) As Boolean
+            ' Vérification de l'unicité d'une référence
+            ' Donne une référence unique au nouveau forage
+            Dim i As Integer
+            Dim unique As Boolean
 
-        ' i est le Numéro du Forage à vérifier
-        Do While (i < ListeConstructionSiteSession.Count) And unique
-            unique = (ListeConstructionSiteSession(i).RefChantier <> ref)
-            If unique Then Exit Do
-            i = i + 1
-        Loop
+            unique = True
 
-        If MyConstructionSite Is Nothing Then
-            MyConstructionSite = New ConstructionSite
-        End If
+            ' i est le Numéro du Forage à vérifierh
+            Do While (i < ListeChantierSession.Count) And unique
+                unique = (ListeChantierSession(i).RefChantier <> ref)
+                If unique Then Exit Do
+                i = i + 1
+            Loop
 
-        If unique Then MyConstructionSite = ListeConstructionSiteSession(i)
+            If MyChantier Is Nothing Then
+                MyChantier = New UnChantier
+            End If
 
-        IsRefChantierUnique = unique
-    End Function
+            If unique Then MyChantier = ListeChantierSession(i)
 
+            IsRefChantierUnique = unique
+        End Function
 
-End Class
+    End Class
+End Namespace

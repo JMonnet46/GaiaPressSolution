@@ -1,8 +1,6 @@
 ﻿Imports System.ComponentModel.DataAnnotations
-Imports GaiaPressCoreV17.Services
-Imports GaiaPressCoreV17.Logic
 
-Namespace GaiaPressCoreV17.Models
+Namespace Models
 
     Public Class Sol
 

@@ -1,7 +1,7 @@
 ﻿
 Imports System.ComponentModel.DataAnnotations.Schema
 
-Namespace GaiaPressCoreV17.Models.Dto
+Namespace Models.Dto
     Public Class EssaiForageDto
 
         Public Property RefEssai As String

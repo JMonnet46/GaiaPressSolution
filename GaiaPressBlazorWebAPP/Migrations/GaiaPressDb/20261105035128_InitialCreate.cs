@@ -12,13 +12,13 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "LesConstructionSitesDb",
+                name: "LesChantiersDb",
                 columns: table => new
                 {
-                    RefConstructionSite = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    NameConstructionSite = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DescriptifConstructionSite = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DateConstructionSite = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    RefChantier = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    NameChantier = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DescriptifChantier = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DateChantier = table.Column<DateTime>(type: "datetime2", nullable: false),
                     RefClient = table.Column<int>(type: "int", nullable: true),
                     Entreprise = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Adresse = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -31,7 +31,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_LesConstructionSitesDb", x => x.RefConstructionSite);
+                    table.PrimaryKey("PK_LesChantiersDb", x => x.RefChantier);
                 });
 
             migrationBuilder.CreateTable(
@@ -39,16 +39,16 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                 columns: table => new
                 {
                     RefForage = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    ConstructionSiteRefConstructionSite = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                    RefChantier = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Forages", x => x.RefForage);
                     table.ForeignKey(
-                        name: "FK_Forages_LesConstructionSitesDb_ConstructionSiteRefConstructionSite",
-                        column: x => x.ConstructionSiteRefConstructionSite,
-                        principalTable: "LesConstructionSitesDb",
-                        principalColumn: "RefConstructionSite");
+                        name: "FK_Forages_LesChantiersDb_RefChantier",
+                        column: x => x.RefChantier,
+                        principalTable: "LesChantiersDb",
+                        principalColumn: "RefChantier");
                 });
 
             migrationBuilder.CreateTable(
@@ -72,16 +72,16 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     Ip = table.Column<float>(type: "real", nullable: false),
                     Es = table.Column<float>(type: "real", nullable: false),
                     Phimu = table.Column<float>(type: "real", nullable: false),
-                    ConstructionSiteRefConstructionSite = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                    RefChantier = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ListeSolDb", x => x.RefSol);
                     table.ForeignKey(
-                        name: "FK_ListeSolDb_LesConstructionSitesDb_ConstructionSiteRefConstructionSite",
-                        column: x => x.ConstructionSiteRefConstructionSite,
-                        principalTable: "LesConstructionSitesDb",
-                        principalColumn: "RefConstructionSite");
+                        name: "FK_ListeSolDb_LesChantiersDb_RefChantier",
+                        column: x => x.RefChantier,
+                        principalTable: "LesChantiersDb",
+                        principalColumn: "RefChantier");
                 });
 
             migrationBuilder.CreateTable(
@@ -90,16 +90,16 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                 {
                     RefSonde = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     NomSonde = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ConstructionSiteRefConstructionSite = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                    RefChantier = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ListeSondeDb", x => x.RefSonde);
                     table.ForeignKey(
-                        name: "FK_ListeSondeDb_LesConstructionSitesDb_ConstructionSiteRefConstructionSite",
-                        column: x => x.ConstructionSiteRefConstructionSite,
-                        principalTable: "LesConstructionSitesDb",
-                        principalColumn: "RefConstructionSite");
+                        name: "FK_ListeSondeDb_LesChantiersDb_RefChantier",
+                        column: x => x.RefChantier,
+                        principalTable: "LesChantiersDb",
+                        principalColumn: "RefChantier");
                 });
 
             migrationBuilder.CreateTable(
@@ -201,9 +201,9 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                 columns: table => new
                 {
                     RefTest = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    RefConstructionSite = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    RefChantier = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     RefForage = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    MySolRefSol = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    RefSol = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     MaResistanceRefTest = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     MaExpansionRefTest = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     MonTestRefTest = table.Column<string>(type: "nvarchar(450)", nullable: true),
@@ -211,7 +211,6 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     refTestResistancePropre = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     refTestExpansionPropre = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     refTestPerteDeCharge = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    RefSol = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     nomTest = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     dateTest = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     heureTest = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -246,22 +245,20 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     EventsSuspendus = table.Column<bool>(type: "bit", nullable: false),
                     Pe = table.Column<float>(type: "real", nullable: false),
                     Ie = table.Column<int>(type: "int", nullable: false),
-                    ConstructionSiteRefConstructionSite = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    ForageRefForage = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ListeTestForageDb", x => x.RefTest);
                     table.ForeignKey(
-                        name: "FK_ListeTestForageDb_Forages_ForageRefForage",
-                        column: x => x.ForageRefForage,
+                        name: "FK_ListeTestForageDb_Forages_RefForage",
+                        column: x => x.RefForage,
                         principalTable: "Forages",
                         principalColumn: "RefForage");
                     table.ForeignKey(
-                        name: "FK_ListeTestForageDb_LesConstructionSitesDb_ConstructionSiteRefConstructionSite",
-                        column: x => x.ConstructionSiteRefConstructionSite,
-                        principalTable: "LesConstructionSitesDb",
-                        principalColumn: "RefConstructionSite");
+                        name: "FK_ListeTestForageDb_LesChantiersDb_RefChantier",
+                        column: x => x.RefChantier,
+                        principalTable: "LesChantiersDb",
+                        principalColumn: "RefChantier");
                     table.ForeignKey(
                         name: "FK_ListeTestForageDb_ListeTestExpansionsDb_MaExpansionRefTest",
                         column: x => x.MaExpansionRefTest,
@@ -278,8 +275,8 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                         principalTable: "ListeTestResistancesDb",
                         principalColumn: "RefTest");
                     table.ForeignKey(
-                        name: "FK_ListeTestForageDb_ListeSolDb_MySolRefSol",
-                        column: x => x.MySolRefSol,
+                        name: "FK_ListeTestForageDb_ListeSolDb_MySol.RefSol",
+                        column: x => x.RefSol,
                         principalTable: "ListeSolDb",
                         principalColumn: "RefSol");
                     table.ForeignKey(
@@ -338,16 +335,16 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                     Pi = table.Column<float>(type: "real", nullable: true),
                     Qp = table.Column<float>(type: "real", nullable: true),
                     Pp = table.Column<float>(type: "real", nullable: true),
-                    ConstructionSiteRefConstructionSite = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                    RefChantier = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ListeMesureTestForageDb", x => x.Ind);
                     table.ForeignKey(
-                        name: "FK_ListeMesureTestForageDb_LesConstructionSitesDb_ConstructionSiteRefConstructionSite",
-                        column: x => x.ConstructionSiteRefConstructionSite,
-                        principalTable: "LesConstructionSitesDb",
-                        principalColumn: "RefConstructionSite");
+                        name: "FK_ListeMesureTestForageDb_LesChantiersDb_RefChantier",
+                        column: x => x.RefChantier,
+                        principalTable: "LesChantiersDb",
+                        principalColumn: "RefChantier");
                     table.ForeignKey(
                         name: "FK_ListeMesureTestForageDb_ListeTestForageDb_RefTest",
                         column: x => x.RefTest,
@@ -357,9 +354,9 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Forages_ConstructionSiteRefConstructionSite",
+                name: "IX_Forages_RefChantier",
                 table: "Forages",
-                column: "ConstructionSiteRefConstructionSite");
+                column: "RefChantier");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ListeTestExpansionsDb_RefSonde",
@@ -367,14 +364,14 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                 column: "RefSonde");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ListeTestForageDb_ConstructionSiteRefConstructionSite",
+                name: "IX_ListeTestForageDb_RefChantier",
                 table: "ListeTestForageDb",
-                column: "ConstructionSiteRefConstructionSite");
+                column: "RefChantier");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ListeTestForageDb_ForageRefForage",
+                name: "IX_ListeTestForageDb_RefForage",
                 table: "ListeTestForageDb",
-                column: "ForageRefForage");
+                column: "RefForage");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ListeTestForageDb_MaExpansionRefTest",
@@ -392,9 +389,9 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                 column: "MonTestRefTest");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ListeTestForageDb_MySolRefSol",
+                name: "IX_ListeTestForageDb_MySol.RefSol",
                 table: "ListeTestForageDb",
-                column: "MySolRefSol");
+                column: "MySol.RefSol");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ListeTestForageDb_refSonde",
@@ -412,9 +409,9 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                 column: "RefSonde");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ListeMesureTestForageDb_ConstructionSiteRefConstructionSite",
+                name: "IX_ListeMesureTestForageDb_RefChantier",
                 table: "ListeMesureTestForageDb",
-                column: "ConstructionSiteRefConstructionSite");
+                column: "RefChantier");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ListeMesureTestForageDb_RefTest",
@@ -437,14 +434,14 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                 column: "RefTest");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ListeSolDb_ConstructionSiteRefConstructionSite",
+                name: "IX_ListeSolDb_RefChantier",
                 table: "ListeSolDb",
-                column: "ConstructionSiteRefConstructionSite");
+                column: "RefChantier");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ListeSondeDb_ConstructionSiteRefConstructionSite",
+                name: "IX_ListeSondeDb_RefChantier",
                 table: "ListeSondeDb",
-                column: "ConstructionSiteRefConstructionSite");
+                column: "RefChantier");
         }
 
         /// <inheritdoc />
@@ -478,7 +475,7 @@ namespace GaiaPressBlazorWebAPP.Migrations.GaiaPressDb
                 name: "ListeSondeDb");
 
             migrationBuilder.DropTable(
-                name: "LesConstructionSitesDb");
+                name: "LesChantiersDb");
         }
     }
 }

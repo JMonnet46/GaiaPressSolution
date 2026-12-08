@@ -1,7 +1,6 @@
 @* Components/Test/CreepCurve.razor *@
 @page "/courbe-fluage"
 
-@using GaiaPressCoreV17.Models
 @using ChartJs.Blazor
 @using ChartJs.Blazor.Common
 @using ChartJs.Blazor.Common.Axes
@@ -22,8 +21,8 @@
     [Parameter] public int[] BorderDash { get; set; } = new int[] { 0 };
     [Parameter] public int BorderWidth { get; set; } = 1;
 
-    private Chart lineChart;
-    private LineConfig lineConfig;
+    private Chart? lineChart;
+    private LineConfig lineConfig = new();
 
     protected override void OnInitialized()
     {
@@ -54,10 +53,16 @@
             }
         };
 
-        var dataset = new LineDataset<double>(YValues)
+        // Remplir les données en place (Data est en lecture seule)
+        foreach (var x in XValues)
+        {
+            lineConfig.Data.Labels.Add(x.ToString());
+        }
+
+        lineConfig.Data.Datasets.Add(new LineDataset<double>(YValues)
         {
             Label = Title,
-            Fill = false,
+            Fill = FillingMode.Disabled,
             BorderColor = "#3e95cd",
             BackgroundColor = "rgba(62, 149, 205, 0.1)",
             BorderWidth = BorderWidth,
@@ -65,11 +70,6 @@
             PointRadius = 3,
             PointHoverRadius = 5,
             LineTension = 0.1
-        };
-
-        foreach (var x in XValues)
-            lineConfig.Data.Labels.Add(x.ToString());
-
-        lineConfig.Data.Datasets.Add(dataset);
+        });
     }
 }

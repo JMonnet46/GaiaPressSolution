@@ -1,13 +1,16 @@
 ﻿@inherits LayoutComponentBase
 @implements IDisposable
-@inject LocalizationService Loc
-@inject AuthService AuthService
+
 @using GaiaPressBlazorWebAPP.Components
 @using GaiaPressBlazorWebAPP.Components.Layout
 @using GaiaPressBlazorWebAPP.Services
+@using Microsoft.AspNetCore.Components.Web
+
+@inject IJSRuntime JSRuntime
+@inject LocalizationService Loc
+@inject AuthService AuthService
 
 @* Menu principal en haut de l'écran *@
-
 <div class="page">
     <div class="sidebar">
         <NavMenu />
@@ -20,7 +23,7 @@
 
         <div class="menu-onglets">
             <FileMenu />
-            <NavLink href="/Borehole">@Loc["Borehole"]</NavLink>
+            <NavLink href="/Forage">@Loc["Forage"]</NavLink>
             <NavLink href="/Test">@Loc["Test"]</NavLink>
             <NavLink href="/Probe">@Loc["Probe"]</NavLink>
             <NavLink href="/Soil">@Loc["Soil"]</NavLink>

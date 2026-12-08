@@ -1,0 +1,283 @@
+﻿@page "/NewTest/{RefForage}/{RefEssai}"
+@page "/NewTest/{RefEssai}"
+@page "/NewTest"
+@using GaiaPressBlazorWebAPP.Models
+@using GaiaPressBlazorWebAPP.Interfaces
+@using GaiaPressCoreV17.Models
+@using Microsoft.Extensions.Localization
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject ITestService TestService
+@inject IStringLocalizer<NewTest> L
+
+<PageTitle>@L["PageTitle"] - @test.Reference</PageTitle>
+
+<div class="container-fluid mt-3">
+    <h4>@L["DetailEssai"] : @test.Reference</h4>
+
+    <div class="row">
+        <!-- ================= COLONNE GAUCHE ================= -->
+        <div class="col-md-6">
+
+            <fieldset class="border p-3 mb-3">
+                <legend class="float-none w-auto px-2 fs-6">@L["IdentificationEssai"]</legend>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["RefEssaiLabel"]</label>
+                    <div class="col-7">
+                        <input class="form-control" @bind="test.Reference" placeholder="@L["RefEssaiPlaceholder"]" />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["NomEssaiLabel"]</label>
+                    <div class="col-7">
+                        <input class="form-control" @bind="test.NomEssai" placeholder="@L["NomEssaiPlaceholder"]" />
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="border p-3 mb-3">
+                <legend class="float-none w-auto px-2 fs-6">@L["RealisationEssai"]</legend>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["DateEssaiLabel"]</label>
+                    <div class="col-7"><input type="date" class="form-control" @bind="test.DateEssai" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["HeureEssaiLabel"]</label>
+                    <div class="col-7"><input type="time" step="1" class="form-control" @bind="test.HeureEssai" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["DiffPressionLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.DiffPression" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["HauteurControleurLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.HauteurControleur" /></div>
+                </div>
+            </fieldset>
+
+            <fieldset class="border p-3 mb-3">
+                <legend class="float-none w-auto px-2 fs-6">@L["ConditionsGeoLabel"]</legend>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["P0Label"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.P0" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["ProfondeurNappeLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.ProfondeurNappe" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["ProfondeurSondeLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.ProfondeurSonde" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["PoidsVolumiqueLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PoidsVolumique" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["PoidsVolumiqueDejaugeLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PoidsVolumiqueDejauge" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["CoefficientPoissonLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.CoefficientPoisson" /></div>
+                </div>
+            </fieldset>
+        </div>
+
+        <!-- ================= COLONNE DROITE ================= -->
+        <div class="col-md-6">
+
+            <fieldset class="border p-3 mb-3">
+                <legend class="float-none w-auto px-2 fs-6">@L["EnregistreurOperateurLabel"]</legend>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["EnregistreurLabel"]</label>
+                    <div class="col-7"><input class="form-control" @bind="test.Enregistreur" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["OperateurLabel"]</label>
+                    <div class="col-7"><input class="form-control" @bind="test.Operateur" /></div>
+                </div>
+            </fieldset>
+
+            <fieldset class="border p-3 mb-3">
+                <legend class="float-none w-auto px-2 fs-6">@L["PrecisionLabel"]</legend>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["ClassePrecisionLabel"]</label>
+                    <div class="col-7">
+                        <select class="form-select" @bind="test.ClassePrecision">
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["PrecisionLongueurLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionLongueur" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["PrecisionDiametreLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionDiametre" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["PrecisionPressionLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionPression" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["PrecisionEpaisseurLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionEpaisseur" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["PrecisionVolumeLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionVolume" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["PrecisionPoidsVolLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionPoidsVol" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["PrecisionProfondeurLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionProfondeur" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@L["PrecisionTempsLabel"]</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionTemps" /></div>
+                </div>
+            </fieldset>
+        </div>
+    </div>
+
+    <!-- ================= BOUTONS ================= -->
+    <div class="mb-3">
+        <button class="btn btn-danger me-2" @onclick="Supprimer">@L["SupprimerButton"]</button>
+        <button class="btn btn-primary me-2" @onclick="Modifier">@L["ModifierButton"]</button>
+        <button class="btn btn-success me-2" @onclick="Valider">@L["SubmitButton"]</button>
+        <button class="btn btn-secondary" @onclick="Annuler">@L["AnnulerButton"]</button>
+    </div>
+
+    <!-- ================= PIED DE PAGE ================= -->
+    <hr />
+    <div class="row">
+        <div class="col-4">@L["NomChantierLabel"] : <strong>@_refChantier</strong></div>
+        <div class="col-4">@L["NomForageLabel"] : <strong>@_nomForage</strong></div>
+        <div class="col-4 text-end">
+            <button class="btn btn-outline-primary me-2" @onclick="Enregistrer">@L["EnregistrerButton"]</button>
+            <button class="btn btn-outline-secondary me-2" @onclick="Imprimer">@L["ImprimerButton"]</button>
+            <button class="btn btn-outline-dark" @onclick="Fermer">@L["FermerButton"]</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? RefForage { get; set; }
+    [Parameter] public string? RefEssai { get; set; }
+
+    private TestDetailModel test = new();
+    private string _nomForage = "SP1";
+    private string? _refChantier;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Un essai existant est chargé s'il est trouvé ; sinon on prépare un nouvel essai.
+        if (!string.IsNullOrWhiteSpace(RefEssai))
+        {
+            var essaiExistant = await TestService.GetEssaiByRefAsync(RefEssai);
+
+            if (essaiExistant != null)
+            {
+                ChargerModele(essaiExistant);
+                return;
+            }
+        }
+
+        // Nouvel essai : RefForage vient de la route.
+        _nomForage = RefForage ?? _nomForage;
+        test = new TestDetailModel
+        {
+            Reference = string.Empty,
+            NomEssai = RefEssai ?? "SP1_1",
+            DateEssai = DateTime.Today,
+            HeureEssai = DateTime.Now,
+            ClassePrecision = "B"
+        };
+    }
+
+    private void ChargerModele(Essai_Forage essai)
+    {
+        _nomForage = essai.RefForage ?? _nomForage;
+        _refChantier = essai.RefChantier;
+
+        test.Reference = essai.RefEssai ?? string.Empty;
+        test.NomEssai = essai.nomEssai ?? string.Empty;
+        test.DateEssai = essai.dateEssai ?? DateTime.Today;
+        test.HeureEssai = essai.heureEssai.HasValue
+            ? DateTime.Today.Add(essai.heureEssai.Value)
+            : DateTime.Now;
+
+        test.DiffPression = essai.difPresEauAir;
+        test.HauteurControleur = essai.hauteurCpv;
+        test.P0 = essai.presP0;
+
+        test.ProfondeurNappe = essai.profNappe.HasValue ? (double)essai.profNappe.Value : 0;
+        test.ProfondeurSonde = essai.profSonde.HasValue ? (double)essai.profSonde.Value : 0;
+        test.PoidsVolumique = essai.poidsVol.HasValue ? (double)essai.poidsVol.Value : 0;
+        test.PoidsVolumiqueDejauge = essai.poidsVolDejauge.HasValue ? (double)essai.poidsVolDejauge.Value : 0;
+        test.CoefficientPoisson = essai.coefPoisson.HasValue ? (double)essai.coefPoisson.Value : 0;
+
+        test.Enregistreur = essai.Enregistreur ?? string.Empty;
+        test.Operateur = essai.Operateur ?? string.Empty;
+        test.ClassePrecision = essai.ClassPrecis.ToString();
+
+        test.PrecisionVolume = essai.PrecisVolume.HasValue ? (double)essai.PrecisVolume.Value : 0;
+        test.PrecisionPression = essai.PrecisPression.HasValue ? (double)essai.PrecisPression.Value : 0;
+    }
+
+    private void Valider() => Console.WriteLine($"[NewTest] Validation de {test.Reference}");
+    private void Annuler() => Navigation.NavigateTo("/Borehole");
+    private void Modifier() => Console.WriteLine("[NewTest] Mode modification");
+    private void Supprimer() => Console.WriteLine("[NewTest] Suppression demandée");
+
+    private Task Enregistrer() => HandleValidSubmit();
+
+    private async Task HandleValidSubmit()
+    {
+        var refForage = RefForage ?? string.Empty;
+        var refEssai = test.Reference;
+        if (string.IsNullOrWhiteSpace(refEssai))
+            refEssai = $"{refForage}_{DateTime.Now:yyyyMMddHHmmss}";
+
+        var essai = new Essai_Forage
+        {
+            RefEssai = refEssai,
+            nomEssai = test.NomEssai,
+            RefForage = refForage,
+            RefChantier = _refChantier ?? string.Empty,
+            dateEssai = test.DateEssai,
+            heureEssai = test.HeureEssai.TimeOfDay,
+            presP0 = (float)test.P0,
+            profNappe = (float?)test.ProfondeurNappe,
+            profSonde = (float?)test.ProfondeurSonde,
+            poidsVol = (float?)test.PoidsVolumique,
+            poidsVolDejauge = (float?)test.PoidsVolumiqueDejauge,
+            coefPoisson = (float?)test.CoefficientPoisson,
+            PrecisVolume = (float?)test.PrecisionVolume,
+            PrecisPression = (float?)test.PrecisionPression,
+            difPresEauAir = (float)test.DiffPression,
+            hauteurCpv = (float)test.HauteurControleur,
+            Enregistreur = test.Enregistreur,
+            Operateur = test.Operateur,
+            ClassPrecis = int.TryParse(test.ClassePrecision, out var c) ? c : 0
+        };
+
+        var existing = await TestService.GetEssaiByRefAsync(refEssai);
+        if (existing == null)
+            await TestService.AddEssaiAsync(essai);
+        else
+            await TestService.UpdateEssaiAsync(essai);
+
+        Navigation.NavigateTo("/Borehole");
+    }
+
+    private void Imprimer() => Console.WriteLine("[NewTest] Impression");
+    private void Fermer() => Navigation.NavigateTo("/Borehole");
+}

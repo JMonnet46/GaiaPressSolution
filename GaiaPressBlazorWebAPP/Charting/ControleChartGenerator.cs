@@ -1,7 +1,9 @@
-﻿using System;
+﻿using GaiaPressBlazorWebAPP.Components.Test;
+using GaiaPressCoreV17.Models;
+using GaiaPressCoreV17.Services;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using GaiaPressCoreV17.Models;
 
 namespace GaiaPressBlazorWebAPP.Charting
 {
@@ -29,7 +31,7 @@ namespace GaiaPressBlazorWebAPP.Charting
                 CurrentTest.presLimite
             });
 
-            data.Add("Volume (mÂ³)", new List<double> {
+            data.Add("Volume (cm3)", new List<double> {
                 CurrentTest.VolSonde,
                 CurrentTest.VolSonde * 1.2,
                 CurrentTest.VolSonde * 1.5

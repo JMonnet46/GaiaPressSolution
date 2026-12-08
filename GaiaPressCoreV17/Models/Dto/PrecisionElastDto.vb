@@ -1,6 +1,6 @@
 ﻿Imports System.ComponentModel
 
-Namespace GaiaPressCoreV17.Models.Dto
+Namespace Models.Dto
 
     ''' <summary>
     ''' DTO pour les variables de précision dans les calculs élastiques

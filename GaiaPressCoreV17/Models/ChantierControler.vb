@@ -1,8 +1,10 @@
 ﻿Imports System.Drawing
 Imports System.Drawing.Imaging
-Imports GaiaPress.core.V17.Data
-Imports GaiaPress.core.V17.Models
-Imports GaiaPress.core.V17.Services  ' Remplacez par le namespace correct de vos services
+'Imports GaiaPressCoreV17.Data
+Imports GaiaPressCoreV17.Logic
+Imports GaiaPressCoreV17.Models
+Imports GaiaPressCoreV17.Data
+Imports GaiaPressCoreV17.Services  ' Remplacez par le namespace correct de vos services
 
 Imports Microsoft.AspNetCore.Mvc
 
@@ -12,28 +14,30 @@ Imports Microsoft.AspNetCore.Mvc
 <Route("api/[controller]")>
 Public Class ChantierController
     Inherits ControllerBase
-    Private ReadOnly _context As GaiaPressDbContext
+    Private ReadOnly _context As GaiaPress_Db_Context
     Private ReadOnly _chantierLogic As ChantierLogic
+    Private ReadOnly _chantierService As ChantierService   ' ← nouveau
 
-    Public Sub New(context As GaiaPressDbContext)
+    Public Sub New(context As GaiaPress_Db_Context, chantierService As ChantierService)
         _context = context
-        '_chantierLogic = New GaiaPress.core.V17.Services.ChantierLogic(context)
-        ' ✅ Utilisez le nom complet et vérifiez que context est bien un GaiaPressDbContext
-        _chantierLogic = New GaiaPress.core.V17.Services.ChantierLogic()
+        _chantierService = chantierService
+        _chantierLogic = New GaiaPressCoreV17.Logic.ChantierLogic(_context)
     End Sub
 
     ' Récupérer la liste des chantiers
     <HttpGet>
     Public Function GetChantiers(refChantier As String) As IActionResult
         'Dim refChantier As String = "VOTRE_REFERENCE"  ' Remplacez par la référence du chantier
-        Dim Chantier As LesChantiers = ChantierService.GetChantierByRef(refChantier)
+        'Dim Chantier As UnChantier = ChantierService.GetChantierbyRef(refChantier)
+        Dim Chantier As UnChantier = _chantierService.GetChantierbyRef(refChantier)
         Return Ok(Chantier)
     End Function
 
     ' Générer un PDF pour un chantier
     <HttpGet("{id}/pdf")>
     Public Function GeneratePDF(refChantier As String) As IActionResult
-        Dim chantier As LesChantiers = ChantierService.GetChantierByRef(refChantier)
+        'Dim chantier As UnChantier = ChantierService.GetChantierbyRef(refChantier)
+        Dim chantier As UnChantier = _chantierService.GetChantierbyRef(refChantier)
         Dim pdfBytes As Byte() = PdfService.GenerateChantierPDF(chantier)
         Return File(pdfBytes, "application/pdf", $"Chantier_{refChantier}.pdf")
     End Function

@@ -1,13 +1,14 @@
-﻿Imports GaiaPressCoreV17.Data
+﻿'Imports GaiaPressCoreV17.
 Imports GaiaPressCoreV17.Models
 Imports GaiaPressCoreV17.Services
+Imports GaiaPressCoreV17.Data
 Imports GaiaPressCoreV17.Models.Dto
 Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
 Imports System.Threading.Tasks
 Imports System.Linq  ' Pour les méthodes LINQ
 
-Namespace GaiaPressCoreV17.Controllers
+Namespace Controllers
 
     <ApiController>
     <Route("api/[controller]")>
@@ -15,16 +16,16 @@ Namespace GaiaPressCoreV17.Controllers
         Inherits ControllerBase
 
         ' ✅ Déclarer les dépendances
-        Public ReadOnly _context As GaiaPressDbContext
-        PUBLIC ReadOnly _ConstructionSiteService As ConstructionSiteService
+        Public ReadOnly _context As GaiaPress_Db_Context
+        PUBLIC ReadOnly _ChantierService As ChantierService
 
 
         ''' <summary>
         ''' Constructeur avec injection de dépendances.
         ''' </summary>
-        Public Sub New(context As GaiaPressDbContext, ConstructionSiteService As ConstructionSiteService)
+        Public Sub New(context As GaiaPress_Db_Context, ChantierService As ChantierService)
             _context = context
-            _ConstructionSiteService = ConstructionSiteService
+            _ChantierService = ChantierService
         End Sub
 
         ' ======================
@@ -134,31 +135,25 @@ Namespace GaiaPressCoreV17.Controllers
         End Function
 
         ' ================================================
-        ' GET: api/Sonde/ByConstructionSite/{ConstructionSiteId}
+        ' GET: api/Sonde/ByChantier/{ChantierId}
         ' ================================================
         ''' <summary>
-        ''' Récupère toutes les sondes associées à un ConstructionSite.
+        ''' Récupère toutes les sondes associées à un Chantier.
         ''' </summary>
-        <HttpGet("ByConstructionSite/{ConstructionSiteId}")>
-        Public Async Function GetSondesByConstructionSite(ConstructionSiteId As String) As Task(Of IActionResult)
+        ' Ajoutez "Async" à la déclaration de la méthode
+        <HttpGet>
+        Public Async Function GetSondes() As Task(Of IActionResult)
             Try
-                'Dim ConstructionSite = Await _context.ConstructionSitesDbs
-                '.Include(Function(c) c. ListSondes)
-                '.FirstOrDefaultAsync(Function(c) c. RefChantier = ConstructionSiteId)
-                Dim ConstructionSite = Await _context.ConstructionSitesDb _
-                .Include(Function(c) c.ListSondes) _
-                .FirstOrDefaultAsync(Function(c) c.RefChantier = ConstructionSiteId)
-
-                If ConstructionSite Is Nothing Then
-                    Return NotFound($"Le ConstructionSite avec l'ID {ConstructionSiteId} n'existe pas.")
+                ' Utilisez FirstOrDefaultAsync au lieu de FirstOrDefault
+                Dim sondes = Await _context.ListeSondeDb.ToListAsync()
+                If sondes Is Nothing OrElse sondes.Count = 0 Then
+                    Return NotFound("Aucune sonde trouvée.")
                 End If
-
-                Return Ok(ConstructionSite.ListSondes)
+                Return Ok(sondes)
             Catch ex As Exception
-                Return StatusCode(500, $"Erreur lors de la récupération des sondes du ConstructionSite: {ex.Message}")
+                Return StatusCode(500, $"Erreur: {ex.Message}")
             End Try
         End Function
-
         ' ═════════════════════════════════════════════════════════════
         ' ✅ NOUVELLES MÉTHODES : ESSAIS D'EXPANSION
         ' ═════════════════════════════════════════════════════════════
@@ -222,7 +217,7 @@ Namespace GaiaPressCoreV17.Controllers
                 End If
 
                 ' Charger les essais de résistance associés
-                Dim essais = Await _context.ListeEssaiResistancesDb _
+                Dim essais = Await _context.ListeEssaiResistanceDb _
                 .Where(Function(e) e.RefSonde = id) _
                 .Select(Function(e) New EssaiResistanceDto With {
                         .RefEssai = e.RefEssai,
@@ -279,7 +274,7 @@ Namespace GaiaPressCoreV17.Controllers
         <HttpGet("{id}/resistance/{essaiId}")>
         Public Async Function GetEssaiResistanceById(id As String, essaiId As String) As Task(Of IActionResult)
             Try
-                Dim essai = Await _context.ListeEssaiResistancesDb _
+                Dim essai = Await _context.ListeEssaiResistanceDb _
                 .Where(Function(e) e.RefSonde = id And e.RefEssai = essaiId) _
                 .FirstOrDefaultAsync()
 

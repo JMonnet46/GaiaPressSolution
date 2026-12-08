@@ -3,6 +3,9 @@
 @using GaiaPressBlazorWebAPP.Services
 @using GaiaPressBlazorWebAPP.Components.Account.Shared
 
+@using GaiaPressBlazorWebAPP.Components.Forage
+@using GaiaPressBlazorWebAPP.Components.Test
+
 @inject AuthService AuthService
 @inject NavigationManager NavigationManager
 
@@ -29,9 +32,17 @@
                 <ValidationMessage For="() => Input.UserName" class="text-danger" />
             </div>
 
-            <div class="form-floating mb-3">
-                <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="mot de passe" />
+            <div class="form-floating mb-3 password-wrapper">
+                <InputText type="@(showPassword ? "text" : "password")"
+                           @bind-Value="Input.Password"
+                           class="form-control"
+                           autocomplete="current-password"
+                           aria-required="true"
+                           placeholder="mot de passe" />
                 <label for="password">Mot de passe</label>
+                <span class="eye-toggle" @onclick="TogglePassword" title="Afficher / masquer le mot de passe">
+                    @(showPassword ? "🙈" : "👁")
+                </span>
                 <ValidationMessage For="() => Input.Password" class="text-danger" />
             </div>
 
@@ -66,12 +77,15 @@
 
 @code {
     private string? errorMessage;
+    private bool showPassword = false;
 
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = new();
 
     [SupplyParameterFromQuery]
     private string? ReturnUrl { get; set; }
+
+    private void TogglePassword() => showPassword = !showPassword;
 
     public async Task LoginUser()
     {
@@ -81,7 +95,7 @@
             // 1. Connexion à l'application (session)
             await AuthService.LoginAsync(Input.UserName, Input.RememberMe);
 
-            // 2. CONNEXION AUTOMATIQUE À LA BASE DE DONNÉES (NOUVEAU)
+            // 2. CONNEXION AUTOMATIQUE À LA BASE DE DONNÉES
             try
             {
                 var connStr = Configuration.GetConnectionString("DefaultConnection");

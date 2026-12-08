@@ -8,15 +8,15 @@
 @implements IDisposable
 
 <div class="file-menu">
-    <button class="file-menu-btn" @onclick="Toggle">@Loc["ConstructionSite"] ▾</button>
+    <button class="file-menu-btn" @onclick="Toggle">@Loc["Chantier"] ▾</button>
     <span class="connection-status" role="status">
         @(ConnectionService.IsConnected ? "● " + Loc["ConnectedToDatabase"] : "○ " + Loc["DisconnectedFromDatabase"])
     </span>
     @if (_open)
     {
         <div class="file-menu-dropdown" @onclick="Close">
-            <button @onclick="OpenFile">@Loc["OpenConstructionSite"]</button>
-            <button @onclick="NewFile">@Loc["NewConstructionSite"]</button>
+            <button @onclick="OpenFile">@Loc["OpenChantier"]</button>
+            <button @onclick="NewFile">@Loc["NewChantier"]</button>
             <button @onclick="ConnectAction" disabled="@ConnectionService.IsConnected">@Loc["ConnectToDatabase"]</button>
             <button @onclick="Disconnect" disabled="@(!ConnectionService.IsConnected)">@Loc["DisconnectFromDatabase"]</button>
         </div>
@@ -159,7 +159,7 @@
         Close();
         if (ConnectionService.IsConnected)
         {
-            Navigation.NavigateTo("/ConstructionSite?mode=ouvrir");
+            Navigation.NavigateTo("/Chantier?mode=ouvrir");
             return;
         }
         _pendingAction = "ouvrir";
@@ -183,7 +183,7 @@
             return;
         }
         await ResetApplicationState();
-        Navigation.NavigateTo("/ConstructionSite?new=true");
+        Navigation.NavigateTo("/Chantier?new=true");
     }
 
     private void ConnectAction()
@@ -279,11 +279,11 @@
         if (string.Equals(action, "nouveau", StringComparison.Ordinal))
         {
             await ResetApplicationState();
-            Navigation.NavigateTo("/ConstructionSite?new=true");
+            Navigation.NavigateTo("/Chantier?new=true");
         }
         else
         {
-            Navigation.NavigateTo("/ConstructionSite?mode=ouvrir");
+            Navigation.NavigateTo("/Chantier?mode=ouvrir");
         }
     }
 
@@ -298,7 +298,7 @@
     {
         await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "gaiaPress_currentFile");
         await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "gaiaPress_hasUnsavedChanges");
-        await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "gaiaPress_currentConstructionSite");
+        await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "gaiaPress_currentChantier");
         await JSRuntime.InvokeVoidAsync("localStorage.removeItem", "gaiaPress_currentForage");
     }
 

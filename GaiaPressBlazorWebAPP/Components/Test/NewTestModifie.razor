@@ -1,0 +1,198 @@
+﻿@page "/NewTest/{RefForage}/{RefEssai?}"
+@rendermode RenderMode.InteractiveServer
+@implements IDisposable
+@using GaiaPressBlazorWebAPP.Models
+@using GaiaPressBlazorWebAPP.Services
+@using GaiaPressBlazorWebAPP.Interfaces
+@using GaiaPressCoreV17.Models
+@inject NavigationManager Navigation
+@inject LocalizationService Loc
+@inject ITestService TestService
+@inject IForageService ForageService
+
+@* ===== TEST MINIMAL : si ce texte ne s'affiche pas, le problème est dans la page, pas dans le balisage ===== *@
+<h3>Test NewTest : @RefForage / @RefEssai</h3>
+<p>Message : @MessageErreur</p>
+<p>Nom essai : @test.NomEssai</p>
+
+@* ... remettre ici le balisage d'origine, bloc par bloc ... *@
+
+@code {
+    [Parameter] public string RefForage { get; set; } = "";
+    [Parameter] public string? RefEssai { get; set; }
+
+    private string ChantierAssocie { get; set; } = "";
+    private bool EstNouvel => string.IsNullOrWhiteSpace(RefEssai);
+    private TestDetailModel test = new();
+
+    private string? MessageErreur;
+    private string? MessageSucces;
+
+    private bool EstFrancais => Loc.CurrentLanguage == "fr-FR" || Loc.CurrentLanguage == "fr";
+    private void OnLanguageChanged() => _ = InvokeAsync(StateHasChanged);
+
+    protected override void OnInitialized() => Loc.LanguageChanged += OnLanguageChanged;
+
+    public void Dispose() => Loc.LanguageChanged -= OnLanguageChanged;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        Console.WriteLine($"[DEBUG] NewTest : RefForage={RefForage}, RefEssai={RefEssai}");
+        try
+        {
+            MessageErreur = null;
+            MessageSucces = null;
+
+            if (EstNouvel)
+            {
+                var forage = await ForageService.GetForageByRefAsync(RefForage);
+                Console.WriteLine($"[DEBUG] Forage trouvé : {forage?.RefChantier ?? "null"}");
+                ChantierAssocie = forage?.RefChantier ?? "";
+                test = new TestDetailModel { NomEssai = "", DateEssai = DateTime.Today, HeureEssai = DateTime.Now, ClassePrecision = "B" };
+            }
+            else
+            {
+                var essai = await TestService.GetEssaiByRefAsync(RefEssai!);
+                Console.WriteLine($"[DEBUG] Essai trouvé : {(essai is null ? "NULL" : essai.RefEssai)}");
+                if (essai is not null)
+                {
+                    ChantierAssocie = essai.RefChantier ?? "";
+                    test = MapVersModel(essai);
+                }
+                else
+                {
+                    MessageErreur = $"Essai {RefEssai} introuvable.";
+                }
+            }
+
+            Recalculer();
+            Console.WriteLine("[DEBUG] Chargement terminé sans exception");
+        }
+        catch (Exception ex)
+        {
+            MessageErreur = $"Erreur de chargement : {ex.Message}";
+            Console.WriteLine($"[DEBUG] EXCEPTION : {ex}");
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+
+    private static TestDetailModel MapVersModel(Essai_Forage e) => new()
+    {
+        Reference = e.RefEssai,
+        NomEssai = e.nomEssai,
+        DateEssai = e.dateEssai ?? DateTime.Today,
+        HeureEssai = DateTime.Today + (e.heureEssai ?? DateTime.Now.TimeOfDay),
+        Enregistreur = e.Enregistreur,
+        Operateur = e.Operateur,
+        DiffPression = e.difPresEauAir,
+        HauteurControleur = e.hauteurCpv,
+        ProfondeurNappe = e.profNappe ?? 0,
+        ProfondeurSonde = e.profSonde ?? 0,
+        PoidsVolumique = e.poidsVol ?? 0,
+        PoidsVolumiqueDejauge = e.poidsVolDejauge ?? 0,
+        CoefficientPoisson = e.coefPoisson ?? 0,
+        PrecisionVolume = e.PrecisVolume ?? 0,
+        PrecisionPression = e.PrecisPression ?? 0,
+        ClassePrecision = e.ClassPrecis switch { 1 => "A", 2 => "B", _ => "C" }
+    };
+
+    private void Recalculer()
+    {
+        double Z = test.ProfondeurSonde;
+        double Zw = test.ProfondeurNappe;
+        double Gamma = test.PoidsVolumique;
+        double GammaP = test.PoidsVolumiqueDejauge;
+        double Nu = test.CoefficientPoisson;
+
+        double sigmaz = Zw >= Z ? Gamma * Z : Gamma * Zw + GammaP * (Z - Zw);
+
+        if (sigmaz <= 0)
+        {
+            MessageErreur = EstFrancais
+                ? "La contrainte verticale est négative ou nulle"
+                : "The vertical stress is null or negative";
+            test.P0 = 0;
+            return;
+        }
+        if (Nu >= 1)
+        {
+            MessageErreur = EstFrancais
+                ? "Le coefficient de Poisson doit être inférieur à 1"
+                : "Poisson's ratio must be less than 1";
+            test.P0 = 0;
+            return;
+        }
+
+        MessageErreur = null;
+        test.P0 = (float)Math.Round(Nu / (1 - Nu) * sigmaz, 0);
+    }
+
+    private async Task Enregistrer()
+    {
+        MessageErreur = null;
+        MessageSucces = null;
+
+        if (string.IsNullOrWhiteSpace(test.Reference))
+        {
+            MessageErreur = "La référence de l'essai est obligatoire.";
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(test.NomEssai))
+        {
+            MessageErreur = "Le nom de l'essai est obligatoire.";
+            return;
+        }
+
+        try
+        {
+            var essai = new Essai_Forage
+            {
+                RefEssai = test.Reference,
+                RefChantier = ChantierAssocie,
+                RefForage = RefForage,
+                nomEssai = test.NomEssai,
+                dateEssai = test.DateEssai.Date,
+                heureEssai = test.HeureEssai.TimeOfDay,
+                Enregistreur = test.Enregistreur,
+                Operateur = test.Operateur,
+                ClassPrecis = test.ClassePrecision switch { "A" => 1, "B" => 2, _ => 3 },
+                difPresEauAir = (float)test.DiffPression,
+                hauteurCpv = (float)test.HauteurControleur,
+                presP0 = (float)test.P0,
+                profNappe = (float)test.ProfondeurNappe,
+                profSonde = (float)test.ProfondeurSonde,
+                poidsVol = (float)test.PoidsVolumique,
+                poidsVolDejauge = (float)test.PoidsVolumiqueDejauge,
+                coefPoisson = (float)test.CoefficientPoisson,
+                PrecisVolume = (float)test.PrecisionVolume,
+                PrecisPression = (float)test.PrecisionPression
+            };
+            essai.InitialiserDepuisContexte();
+
+            if (EstNouvel)
+            {
+                await TestService.AddEssaiAsync(essai);
+                MessageSucces = $"Essai {test.Reference} créé.";
+            }
+            else
+            {
+                await TestService.UpdateEssaiAsync(essai);
+                MessageSucces = $"Essai {test.Reference} modifié.";
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageErreur = $"Échec de l'enregistrement : {ex.Message}";
+        }
+    }
+
+    private void Annuler() => Navigation.NavigateTo("/Test?refForage=" + RefForage);
+    private void Fermer() => Navigation.NavigateTo("/Test?refForage=" + RefForage);
+    private void Modifier() { }
+    private void Supprimer() { }
+    private void Imprimer() { }
+    private Task Valider() => Enregistrer();
+}

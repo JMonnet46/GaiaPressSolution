@@ -18,7 +18,7 @@ namespace GaiaPressBlazorWebAPP.Charting  // ← Vérifier la casse exacte (APP 
             var data = new Dictionary<string, List<double>>();
 
             // Série Pression (bar ou kPa selon l'unité de l'Test)
-            data.Add("Pression (bar)", new List<double>
+            data.Add("Pression (kPa)", new List<double>
             {
                 Test.presP0,        // Pression initiale
                 Test.presFluage,    // Pression de fluage
@@ -26,11 +26,10 @@ namespace GaiaPressBlazorWebAPP.Charting  // ← Vérifier la casse exacte (APP 
             });
 
             // Série Volume (cm³ ou m³ selon l'unité)
-            data.Add("Volume (cm³)", new List<double>
-            {
-                Test.VolSonde,           // Volume initial sonde
-                Test.VolSonde * 1.2,     // Volume à 20% de plus (exemple)
-                Test.VolSonde * 1.5      // Volume à 50% de plus (exemple)
+            data.Add("Volume (cm³)", new List<double> {
+                Test.VolSonde,
+                Test.VolSonde * 1.2,
+                Test.VolSonde * 1.5
             });
 
             return data;

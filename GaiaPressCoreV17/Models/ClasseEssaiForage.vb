@@ -1,36 +1,26 @@
 ﻿Imports System.ComponentModel.DataAnnotations
 Imports System.ComponentModel.DataAnnotations.Schema
-Imports GaiaPressCoreV17.Services
-Imports GaiaPressCoreV17.Logic
 Imports System.Data
+Imports GaiaPressCoreV17.Services
+Imports GaiaPressCoreV17.Data
 
-Namespace GaiaPressCoreV17.Models
+Namespace Models
     Public Class Essai_Forage
 
-        '===============================================================
-        ' Propriétés de base
-        '===============================================================
-
-        ' Définition de la clef primaire de la Table LesEssaiForage
         <Key>
         Public Property RefEssai As String
+
+        ' Propriétés simples (colonnes existantes dans la table SQL)
         Public Property RefChantier As String
         Public Property RefForage As String
-        Public Overridable Property MySol As Sol
-        <ForeignKey(" refSonde")>
-        Public Overridable Property MySonde As Probe
-        Public Property MaResistance As EssaiResistance
-        Public Property MaExpansion As EssaiExpansion
-        Public Property MonEssai As Essai_Forage
-        'Public Property MyEssaiForage As Essai_Forage
         Public Property refSonde As String
         Public Property refEssaiResistancePropre As String
         Public Property refEssaiExpansionPropre As String
         Public Property refEssaiPerteDeCharge As String
         Public Property RefSol As String
         Public Property nomEssai As String
-        Public Property dateEssai As String
-        Public Property heureEssai As String
+        Public Property dateEssai As DateTime?
+        Public Property heureEssai As TimeSpan?
         Public Property Enregistreur As String
         Public Property Operateur As String
         Public Property VolSonde As Single
@@ -41,98 +31,70 @@ Namespace GaiaPressCoreV17.Models
         Public Property presP0 As Single
         Public Property presFluage As Single
         Public Property presLimite As Single
-        Public Property presLimiteNF As Single
-        Public Property presLimiteTheo As Single
-        Public Property PrecisVolume As Single
-        Public Property PrecisPression As Single
-        Public Property poidsVol As Single
-        Public Property poidsVolDejauge As Single
-        Public Property coefPoisson As Single
-        Public Property modPressio As Single
-        Public Property modPressioNf As Single
-        Public Property modElastique As Single
-        Public Property modElastiqueNf As Single
-        Public Property Cohesion As Single
-        Public Property Frottement As Single
-        Public Property FrottementIntergranulaire As Single
-        Public Property U0 As Single
-        Public Property profNappe As Single
-        Public Property profSonde As Single
-        Public Property coteZeroGeomeca As Single
+        Public Property presLimiteNF As Single?
+        Public Property presLimiteTheo As Single?
+        Public Property PrecisVolume As Single?
+        Public Property PrecisPression As Single?
+        Public Property poidsVol As Single?
+        Public Property poidsVolDejauge As Single?
+        Public Property coefPoisson As Single?
+        Public Property modPressio As Single?
+        Public Property modPressioNf As Single?
+        Public Property modElastique As Single?
+        Public Property modElastiqueNf As Single?
+        Public Property Cohesion As Single?
+        Public Property Frottement As Single?
+        Public Property FrottementIntergranulaire As Single?
+        Public Property U0 As Single?
+        Public Property profNappe As Single?
+        Public Property profSonde As Single?
+        Public Property coteZeroGeomeca As Single?
 
-        ' ======= Propriétés de Liste ===========
-        Public Property Mesures As List(Of MesureEssaiForage)
+        ' Propriétés de navigation (à ignorer si non utilisées)
+        Public Overridable Property Chantier As UnChantier
+        Public Overridable Property Forage As UnForage
+        Public Overridable Property MonSol As Sol
+        Public Overridable Property MaSonde As Probe
 
-        ' ======= Propriété de modification ===========
+        ' Liste des mesures (si nécessaire)
+        Public Overridable Property Mesures As List(Of MesureEssaiForage)
+
+        ' Propriétés de navigation pour les essais de résistance et d'expansion
+        Public Overridable Property MaResistance As Essai_Resistance
+        Public Overridable Property MaExpansion As Essai_Expansion
+
+        ' Autres propriétés
         Public Property EventsSuspendus As Boolean
-
-        '========= Propriétés supplémentaires =======================
-        Public Property Pe As Single
-
+        Public Property IsSaved As Boolean
+        Public Property Ds As Single?
+        Public Property Pe As Single?
         Public Property Ie As Integer
-        Public IsSaved As Boolean
+
+        ' Événement
         Public Event HasBeenModified()
-
-
-        ' === PROPRIÉTÉS DE NAVIGATION ===
-        '<InverseProperty("Essai_Forage")>
-
-        'Public Overridable Property  Mesures As ICollection(Of MesureEssaiForage) = New List(Of MesureEssaiForage)
 
         ' === CONSTRUCTEURS ===
         Public Sub New()
-            RefChantier = MyConstructionSite.GetRefChantier
-            RefForage = MyForage.GetRefForage
-            MySol = New Sol
-            MySonde = New Probe
-            MySonde = New Probe
-            MaResistance = MySonde.MaResistance
-            MaExpansion = MySonde.MaExpansion
-            refSonde = MySonde.RefSonde
-            RefEssai = MyForage.GiveMeANewRefEssai()
-            nomEssai = MyForage.GiveMeANewNomEssai()
-            dateEssai = Date.Today.ToString("yyyy-MM-dd")
-            heureEssai = DateTime.Now.ToString("HH:mm:ss")
             Mesures = New List(Of MesureEssaiForage)
-            MonEssai = New Essai_Forage
-            refEssaiResistancePropre = ""
-            refEssaiExpansionPropre = ""
-            refEssaiPerteDeCharge = Nothing
-            RefSol = Nothing
-            nomEssai = ""
-            dateEssai = Now
-            heureEssai = Now.ToLocalTime
+            dateEssai = Date.Today
+            heureEssai = DateTime.Now.TimeOfDay
             Enregistreur = ""
             Operateur = ""
-            VolSonde = 0
-            ClassPrecis = 0
-            PrecisVolSonde = 0
-            difPresEauAir = 0
-            hauteurCpv = 0
-            presP0 = 0
-            presFluage = 0
-            presLimite = 0
-            presLimiteNF = 0
-            presLimiteTheo = 0
-            PrecisVolume = 0
-            PrecisPression = 0
-            poidsVol = 0
-            poidsVolDejauge = 0
-            coefPoisson = 0
-            modPressio = 0
-            modPressioNf = 0
-            modElastique = 0
-            modElastiqueNf = 0
-            Cohesion = 0
-            Frottement = 0
-            FrottementIntergranulaire = 0
-            U0 = 0
-            profNappe = 0
-            profSonde = 0
-            coteZeroGeomeca = 0
-
+            Ds = 60
         End Sub
 
+        Public Sub InitialiserDepuisContexte()
+            RefChantier = MyChantier.GetRefChantier
+            RefForage = MyForage.GetRefForage
+            RefEssai = MyForage.GiveMeANewRefEssai()
+            nomEssai = MyForage.GiveMeANewNomEssai()
+
+            MySonde = New Probe()
+            refSonde = MySonde.RefSonde
+            MaSonde = MySonde
+            MaResistance = MySonde.MaResistance
+            MaExpansion = MySonde.MaExpansion
+        End Sub
         Public Function IsRefUnique(ByVal ref As String) As Boolean
             ' Vérification de l'unicité d'une référence
             ' Donne une référence unique au nouveau forage
@@ -152,7 +114,7 @@ Namespace GaiaPressCoreV17.Models
             If MyEssaiForage Is Nothing Then
                 MyEssaiForage = New Essai_Forage
                 'ReDim Preserve MyEssaiForage. ListEssais(i)
-                MyEssaiForage = MyConstructionSite.ListEssaiForages(i)
+                MyEssaiForage = MyChantier.ListEssaiForages(i)
             End If
 
             IsRefUnique = unique
@@ -177,7 +139,7 @@ Namespace GaiaPressCoreV17.Models
             If MyEssaiForage Is Nothing Then
                 MyEssaiForage = New Essai_Forage
                 'ReDim Preserve MyEssaiForage. ListEssais(i)
-                MyEssaiForage = MyConstructionSite.ListEssaiForages(i)
+                MyEssaiForage = MyChantier.ListEssaiForages(i)
             End If
 
             IsNomUnique = unique
@@ -371,7 +333,7 @@ Namespace GaiaPressCoreV17.Models
             GetEssai = 0
             Select Case typeEssai
                 Case EssaiCalib.Resistance
-                    GetEssai = New EssaiResistance
+                    GetEssai = New Essai_Resistance
                     result = GetIndexEssai(ref, typeEssai)
                     If result > -1 Then
                         With MaListeSonde.Tables("LesEssaisResistancePropre")
@@ -395,7 +357,7 @@ Namespace GaiaPressCoreV17.Models
                         End With
                     End If
                 Case EssaiCalib.Expansion
-                    GetEssai = New EssaiExpansion
+                    GetEssai = New Essai_Expansion
                     result = GetIndexEssai(ref, typeEssai)
                     If result > -1 Then
                         With MaListeSonde.Tables("LesEssaisExpansionPropre")
@@ -432,7 +394,7 @@ Namespace GaiaPressCoreV17.Models
 
         '' ******************************************************************************************************************
         '' Chargement dans Resistance ou Expansion des essais de Probe
-        '' Recherche d'un EssaiResistance ou EssaiExpansion dans ListeExpansion ou ListeResistance par RefSonde
+        '' Recherche d'un EssaiResistance ou EssaiExpansion dans ListeEssaiExpansionsDb ou ListeResistance par RefSonde
         '' Construction de la Liste des Resistance ou de la Liste des Expansions d'une Sonde
         '' ******************************************************************************************************************
         'Public Sub SetListeResistanceExpansionParRefSonde(ByVal RefSonde As String, ByVal typeEssai As Integer)
@@ -484,7 +446,7 @@ Namespace GaiaPressCoreV17.Models
         ' ******************************************************************************************************************
         ' Recherche dans les listes MySonde.Resistance() ou Expansion() de Probe de l'essai de rang Index
         ' ******************************************************************************************************************
-        Public Function GetEssaiResistanceParIndex(ByVal Index As Integer, ByVal typeEssai As Integer) As EssaiResistance
+        Public Function GetEssaiResistanceParIndex(ByVal Index As Integer, ByVal typeEssai As Integer) As Essai_Resistance
 
             ' Recherche de l'essai par son numéro d'index
             ' Index = 0 correspond au premier essai de rang 1
@@ -503,7 +465,7 @@ Namespace GaiaPressCoreV17.Models
         End Function
 
         ' Recherche dans les listes Resistance() ou Expansion() de Me de l'essai de rang Index
-        Public Function GetEssaiExpansionParIndex(ByVal Index As Integer, ByVal typeEssai As Integer) As EssaiExpansion
+        Public Function GetEssaiExpansionParIndex(ByVal Index As Integer, ByVal typeEssai As Integer) As Essai_Expansion
 
             ' Recherche de l'essai par son numéro d'index
             ' Index = 0 correspond au premier essai de rang 1
@@ -522,7 +484,7 @@ Namespace GaiaPressCoreV17.Models
         End Function
 
         ' Recherche dans les listes Resistance() ou Expansion() de Me de l'essai de rang Index
-        Public Function GetEssaiExpansionParRef(ByVal Ref As String, ByVal typeEssai As Integer) As EssaiExpansion
+        Public Function GetEssaiExpansionParRef(ByVal Ref As String, ByVal typeEssai As Integer) As Essai_Expansion
             Dim i As Integer
 
             ' Recherche de l'essai par son numéro d'index
@@ -559,7 +521,7 @@ Namespace GaiaPressCoreV17.Models
         End Function
 
         ' Recherche dans les listes Resistance() ou Expansion() de Me de l'essai de rang Index
-        Public Function GetEssaiResistanceParRef(ByVal Ref As String, ByVal typeEssai As Integer) As EssaiResistance
+        Public Function GetEssaiResistanceParRef(ByVal Ref As String, ByVal typeEssai As Integer) As Essai_Resistance
             Dim i As Integer
 
             ' Recherche de l'essai par son numéro d'index
@@ -592,7 +554,7 @@ Namespace GaiaPressCoreV17.Models
 
             Select Case typeEssai
                 Case EssaiCalib.Resistance
-                    GetEssaiParRef = New EssaiResistance
+                    GetEssaiParRef = New Essai_Resistance
                     Nb = MaListeSonde.Tables("LesEssaisResistancePropre").Rows.Count
                     If Not (MaListeSonde.Tables("LesEssaisResistancePropre") Is Nothing) Then
                         For index = 0 To Nb - 1
@@ -628,7 +590,7 @@ Namespace GaiaPressCoreV17.Models
                         GetEssaiParRef = Nothing
                     End If
                 Case EssaiCalib.Expansion
-                    GetEssaiParRef = New EssaiExpansion
+                    GetEssaiParRef = New Essai_Expansion
                     Nb = MaListeSonde.Tables("LesEssaisExpansionPropre").Rows.Count
                     If Not (MaListeSonde.Tables("LesEssaisExpansionPropre") Is Nothing) Then
                         For index = 0 To Nb - 1
@@ -1062,7 +1024,7 @@ Namespace GaiaPressCoreV17.Models
                 Next i
                 If i < .Rows.Count Then
                     ' On a trouvé le premier essai d'expansion
-                    MyExpansion = New EssaiExpansion
+                    MyExpansion = New Essai_Expansion
                     MyExpansion.RefSonde = .Rows(i).Item("RefSonde").ToString
                     MyExpansion.RefEssai = .Rows(i).Item("refEssai").ToString
                     MyExpansion.nomEssai = .Rows(i).Item("nomEssai").ToString
@@ -1094,7 +1056,7 @@ Namespace GaiaPressCoreV17.Models
                 Next i
                 If i < .Rows.Count Then
                     ' On a trouvé le premier essai d'expansion
-                    MyResistance = New EssaiResistance
+                    MyResistance = New Essai_Resistance
                     MyResistance.RefSonde = .Rows(i).Item("RefSonde").ToString
                     MyResistance.RefEssai = .Rows(i).Item("refEssai").ToString
                     MyResistance.ClassPrecis = Valeurs(.Rows(i).Item("ClassPrecis").ToString)
@@ -1262,7 +1224,7 @@ Namespace GaiaPressCoreV17.Models
             Select Case typeEssai
                 Case EssaiCalib.Resistance
                     ' Créer un nouvel essai de résistance
-                    Dim essaiResistance As New EssaiResistance()
+                    Dim essaiResistance As New Essai_Resistance()
 
                     ' Attribution d'une référence unique à l'essai
                     essaiResistance.SetRefEssai(GiveMeANewRefEssai(typeEssai))
@@ -1278,7 +1240,7 @@ Namespace GaiaPressCoreV17.Models
 
                     ' Mettre à jour la liste de la sonde
                     If MySonde.Resistance Is Nothing Then
-                        MySonde.Resistance = New List(Of EssaiResistance)()
+                        MySonde.Resistance = New List(Of Essai_Resistance)()
                     End If
                     MySonde.Resistance.Add(essaiResistance)
 
@@ -1286,7 +1248,7 @@ Namespace GaiaPressCoreV17.Models
 
                 Case EssaiCalib.Expansion
                     ' Créer un nouvel essai d'expansion
-                    Dim essaiExpansion As New EssaiExpansion()
+                    Dim essaiExpansion As New Essai_Expansion()
 
                     ' Attribution d'une référence unique à l'essai
                     essaiExpansion.SetRefEssai(GiveMeANewRefEssai(typeEssai))
@@ -1302,7 +1264,7 @@ Namespace GaiaPressCoreV17.Models
 
                     ' Mettre à jour la liste de la sonde
                     If MySonde.Expansion Is Nothing Then
-                        MySonde.Expansion = New List(Of EssaiExpansion)()
+                        MySonde.Expansion = New List(Of Essai_Expansion)()
                     End If
                     MySonde.Expansion.Add(essaiExpansion)
 
@@ -1378,7 +1340,7 @@ Namespace GaiaPressCoreV17.Models
             End Select
 
             ' Recherche d'une nouvelle référence d'essai qui soit unique dans la liste des EssaisResistanceDb ou des EssaisExpansion
-            Dim listeEssais As New ClasseListeEssaiForage()
+            Dim listeEssais As New ListeEssaiForage()
             listeEssais.ListeEssaiForageSession = MyListeEssaiForageSession
 
             Do While Not listeEssais.IsRefEssaiUnique(ref & " " & k)
@@ -1404,7 +1366,7 @@ Namespace GaiaPressCoreV17.Models
             End Select
 
             ' Recherche d'une nouvelle référence d'essai qui soit unique dans la liste des EssaisResistanceDb ou des EssaisExpansion
-            Dim listeEssais As New ClasseListeEssaiForage()
+            Dim listeEssais As New ListeEssaiForage()
             listeEssais.ListeEssaiForageSession = MyListeEssaiForageSession
 
             Do While Not listeEssais.IsNomEssaiUnique(Nom & " " & k)
@@ -1428,7 +1390,7 @@ Namespace GaiaPressCoreV17.Models
 
         Public Sub CalculeVolNF()
             Dim E, Di, Vs, Vc As Single
-            Dim EssaiExpansion As EssaiExpansion
+            Dim EssaiExpansion As Essai_Expansion
 
             If MySonde.TypeDeformee = TypeDeDeformee.BallonRugby Then
                 E = 0
@@ -1472,21 +1434,5 @@ Namespace GaiaPressCoreV17.Models
             End If
         End Sub
 
-        'Public Function GetMyEssaiForageCalibExpansion(Essai As EssaiCalib) As Object
-        '    ' Exemple : Récupérer l'essai de forage calibré en fonction du type (Resistance, Expansion, etc.)
-        '    ' À adapter selon votre logique métier
-        '    Select Case typeEssai
-        '        Case 0 ' expansion
-        '            GetMyEssaiForageCalib = MaExpansion
-        '        Case 1 ' resistance
-        '            GetMyEssaiForageCalib = MaResistance
-        '    End Select
-        '    For Each essai In Me.ListeEssaiCalib
-        '            If essai.TypeEssai = typeEssai Then
-        '                Return essai
-        '            End If
-        '        Next
-        '        Return Nothing
-        'End Function
     End Class
 End Namespace

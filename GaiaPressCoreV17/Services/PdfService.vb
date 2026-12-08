@@ -4,32 +4,32 @@ Imports iText.Layout ' ✅ Pour Document
 Imports iText.Layout.Element ' ✅ Pour Paragraph
 Imports Microsoft.EntityFrameworkCore
 Imports Microsoft.AspNetCore.Mvc
-Imports GaiaPressCoreV17
+Imports GaiaPressCoreV17.Models
 Imports System.Threading
 
-Namespace GaiaPressCoreV17.Services
+Namespace Services
     Public Class PdfService
         Inherits DbContext
 
-        ' Méthode pour générer un PDF pour un ConstructionSite
-        Public Shared Function GenerateConstructionSitePDF(ConstructionSite As ConstructionSite) As Byte()
+        ' Méthode pour générer un PDF pour un Chantier
+        Public Shared Function GenerateChantierPDF(ChantierAssocie As UnChantier) As Byte()
             Using stream = New MemoryStream()
                 Dim writer = New PdfWriter(stream)
                 Dim pdf = New PdfDocument(writer)
                 Dim document = New Document(pdf)
 
                 ' Add un titre
-                document.Add(New Paragraph("Fiche du ConstructionSite").SetFontSize(18).SetBold())
+                document.Add(New Paragraph("Fiche du Chantier").SetFontSize(18).SetBold())
 
-                ' Add les détails du ConstructionSite (exemple)
-                document.Add(New Paragraph($"Nom : {ConstructionSite.NameConstructionSite}"))
-                document.Add(New Paragraph($"RefChantier. : {ConstructionSite.RefChantier}"))
-                document.Add(New Paragraph($"Descriptif : {ConstructionSite.DescriptionConstructionSite}"))
-                document.Add(New Paragraph($"RefClient : {ConstructionSite.RefClient}"))
-                document.Add(New Paragraph($"Entreprise : {ConstructionSite.Entreprise}"))
-                document.Add(New Paragraph($"Adresse : {ConstructionSite.Adresse}"))
-                document.Add(New Paragraph($"Telephone : {ConstructionSite.Telephone}"))
-                document.Add(New Paragraph($"Reference : {ConstructionSite.Reference}"))
+                ' Add les détails du Chantier (exemple)
+                document.Add(New Paragraph($"Nom : {ChantierAssocie.NomChantier}"))
+                document.Add(New Paragraph($"RefChantier. : {ChantierAssocie.RefChantier}"))
+                document.Add(New Paragraph($"Descriptif : {ChantierAssocie.DescriptifChantier}"))
+                document.Add(New Paragraph($"RefClient : {ChantierAssocie.RefClient}"))
+                document.Add(New Paragraph($"Entreprise : {ChantierAssocie.Entreprise}"))
+                document.Add(New Paragraph($"Adresse : {ChantierAssocie.Adresse}"))
+                document.Add(New Paragraph($"Telephone : {ChantierAssocie.Telephone}"))
+                document.Add(New Paragraph($"Reference : {ChantierAssocie.Reference}"))
 
                 ' Fermer le document
                 document.Close()

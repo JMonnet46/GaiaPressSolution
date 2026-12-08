@@ -1,21 +1,19 @@
 ﻿Imports System.Collections.Generic
 Imports System.Linq
-Imports GaiaPressCoreV17.Models
-Imports GaiaPressCoreV17.Services
-Imports GaiaPressCoreV17.Logic
 Imports Microsoft.Build.Evaluation
 Imports Microsoft.EntityFrameworkCore
+Imports GaiaPressCoreV17.Data
 
-Namespace GaiaPressCoreV17.Models
+Namespace Models
 
-    Public Class ClasseListeEssaiForage
+    Public Class ListeEssaiForage
 
         ' ======= Propriétés de Liste ===========
         ' ⚠️ Collection en mémoire pour manipulation temporaire
         Public Property ListeEssaiForageSession As List(Of Essai_Forage)
 
         ' ⚠️ Méthode pour charger les essais depuis la base de données
-        Public Function LoadEssaiForage(context As GaiaPressDbContext) As List(Of Essai_Forage)
+        Public Function LoadEssaiForage(context As GaiaPress_Db_Context) As List(Of Essai_Forage)
             ListeEssaiForageSession = context.ListeEssaiForageDb.ToList()
             Return ListeEssaiForageSession
         End Function
@@ -23,8 +21,8 @@ Namespace GaiaPressCoreV17.Models
         ' ⚠️ Ajoutez cette ligne :
         'Public Property ListeEssaiForageDb As DbSet(Of Essai_Forage)
 
-        Public FichierListeExpansion As String
-        'Public MyListeExpansion As FrmExpansion
+        Public FichierListeEssaiExpansionsDb As String
+        'Public MyListeEssaiExpansionsDb As FrmExpansion
         Public EventsSuspendus As Boolean
 
         Public IsSaved As Boolean
@@ -41,7 +39,7 @@ Namespace GaiaPressCoreV17.Models
         ' ================================================================================
 
         ' ⚠️ Méthode pour ajouter un essai (via le DbContext)
-        Public Function AddEssai(context As GaiaPressDbContext, essai As Essai_Forage) As Boolean
+        Public Function AddEssai(context As GaiaPress_Db_Context, essai As Essai_Forage) As Boolean
             Try
                 context.ListeEssaiForageDb.Add(essai)
                 context.SaveChanges()
@@ -52,8 +50,8 @@ Namespace GaiaPressCoreV17.Models
         End Function
 
         ' ⚠️ Méthode pour trouver un essai par RefEssai
-        Public Function GetEssaiForageByRef(context As GaiaPressDbContext, refEssai As String) As Essai_Forage
-            Return context.ListeEssaiForageDb.FirstOrDefault(Function(e) e.refEssai = refEssai)
+        Public Function GetEssaiForageByRef(context As GaiaPress_Db_Context, refEssai As String) As Essai_Forage
+            Return context.ListeEssaiForageDb.FirstOrDefault(Function(e) e.RefEssai = refEssai)
         End Function
 
         Public Function GetEssaiCount() As Integer
@@ -61,7 +59,7 @@ Namespace GaiaPressCoreV17.Models
         End Function
 
         ' Delete un Essai par référence
-        Public Sub DeleteEssaiForage(context As GaiaPressDbContext, refEssai As String)
+        Public Sub DeleteEssaiForage(context As GaiaPress_Db_Context, refEssai As String)
             Dim EssaiADelete As Essai_Forage = GetEssaiForageByRef(context, refEssai)
             If EssaiADelete IsNot Nothing Then
                 Me.ListeEssaiForageSession.Remove(EssaiADelete)
@@ -69,7 +67,7 @@ Namespace GaiaPressCoreV17.Models
         End Sub
 
         ' ⚠️ Méthode pour modifier un essai
-        Public Function ModifyEssaiForage(context As GaiaPressDbContext, essai As Essai_Forage) As Boolean
+        Public Function ModifyEssaiForage(context As GaiaPress_Db_Context, essai As Essai_Forage) As Boolean
             Try
                 context.ListeEssaiForageDb.Update(essai)
                 context.SaveChanges()
@@ -94,7 +92,7 @@ Namespace GaiaPressCoreV17.Models
 
         ' ******************************************************************************************************************
         ' Chargement dans Resistance ou Expansion des essais de Probe
-        ' Recherche d'un EssaiResistance ou EssaiExpansion dans ListeExpansion ou ListeResistance par RefSonde
+        ' Recherche d'un EssaiResistance ou EssaiExpansion dans ListeEssaiExpansionsDb ou ListeResistance par RefSonde
         ' Construction de la Liste des Resistance ou de la Liste des Expansions d'une Sonde
         ' ******************************************************************************************************************
         'Public Sub SetListeResistanceExpansionParRefSonde(ByVal RefSonde As String, ByVal typeEssai As Integer)
@@ -162,11 +160,11 @@ Namespace GaiaPressCoreV17.Models
         '    End Select
         'End Sub
 
-        '         'Public Shared Sub InitializeListeExpansion()
+        '         'Public Shared Sub InitializeListeEssaiExpansionsDb()
         '    If Not MyListeEssaiExpansion.IsSaved Then
-        '        ListeExpansion.IsSaved = True
-        '        If MyListeExpansion Is Nothing Then
-        '            MyListeExpansion = New ListeExpansion
+        '        ListeEssaiExpansionsDb.IsSaved = True
+        '        If MyListeEssaiExpansionsDb Is Nothing Then
+        '            MyListeEssaiExpansionsDb = New ListeEssaiExpansionsDb
         '        End If
         '        IsInitializingExpansion = False
         '    End If
@@ -175,31 +173,31 @@ Namespace GaiaPressCoreV17.Models
         'Public Sub New()
 
         '    ' Création de la feuille de liste
-        '    'If MyListeExpansion Is Nothing Then
-        '    '    InitializeListeExpansion()
+        '    'If MyListeEssaiExpansionsDb Is Nothing Then
+        '    '    InitializeListeEssaiExpansionsDb()
         '    'End If
 
         '    '' Enregistrement de la référence de la liste Sol auprès de sa feuille
-        '    'Call MyListeExpansion.GiveMeANewRefSol()
+        '    'Call MyListeEssaiExpansionsDb.GiveMeANewRefSol()
 
         '    ' -----------------------------------------------------------------
         '    Dim Index As Integer
 
         '    ' Création de la feuille de liste
-        '    If MyListeExpansion Is Nothing Then
+        '    If MyListeEssaiExpansionsDb Is Nothing Then
         '        Index = 0
-        '        MyListeExpansion = Me
+        '        MyListeEssaiExpansionsDb = Me
         '        ' Initialize other properties or perform other setup tasks here
         '    Else
         '        If MySol Is Nothing Then
-        '            MyListeExpansion = Nothing
+        '            MyListeEssaiExpansionsDb = Nothing
         '            Exit Sub
         '        End If
         '        Index = GetIndexSol(MySol.GetNomSol)
-        '        If Index >= 0 Then Call MyListeExpansion.SetSol(MySol, Index)
+        '        If Index >= 0 Then Call MyListeEssaiExpansionsDb.SetSol(MySol, Index)
         '    End If
 
-        '    ' Enregistrement de la référence du ConstructionSite auprès de sa feuille
+        '    ' Enregistrement de la référence du Chantier auprès de sa feuille
         '    ' Call MyListeSonde.SetSonde(MySonde, Index)
         '    ' -----------------------------------------------------
 
@@ -209,12 +207,12 @@ Namespace GaiaPressCoreV17.Models
         Public Sub CloseListeEssaiForage()
 
             ' fermeture de la Liste des Sondes (fermeture de sa fenêtre)
-            'Call MyListeSonde.CloseConstructionSite()
+            'Call MyListeSonde.CloseChantier()
 
-            ' Extinction des menus liés au ConstructionSite
+            ' Extinction des menus liés au Chantier
             'Call ActivationMenus(False)
 
-            ' Effacement de la référence vers le ConstructionSite
+            ' Effacement de la référence vers le Chantier
             ListeEssaiForageSession = Nothing
 
             ' Nettoyage de l'arborescence
@@ -227,7 +225,7 @@ Namespace GaiaPressCoreV17.Models
 
         Public Function IsRefEssaiUnique(ByVal ref As String) As Boolean
             For Each essai In ListeEssaiForageSession
-                If essai.refEssai = ref Then
+                If essai.RefEssai = ref Then
                     Return False
                 End If
             Next

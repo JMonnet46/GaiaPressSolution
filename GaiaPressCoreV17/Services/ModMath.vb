@@ -1,6 +1,6 @@
 ﻿Imports System.Math
 
-Namespace GaiaPressCoreV17.Services
+Namespace Services
     Module ModMath
 
         '**********************************************

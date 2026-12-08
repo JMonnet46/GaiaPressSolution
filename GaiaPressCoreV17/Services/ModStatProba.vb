@@ -1,15 +1,12 @@
-﻿'Imports Microsoft.AspNetCore.Mvc
-Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17
-Imports System.Threading
+﻿'Imports Microsoft.Office.Interop
 
-Namespace GaiaPressCoreV17.Services
+Namespace Services
     Module ModStatProba
 
         'Dim XlApp As Excel.Application
 
         'Degrés de liberté maximum pour ProbFisher (permet une précision d'au moins 4 chiffres sur p)
-        PUBLIC Const gclMaxDF As Long = 16384
+        Private Const gclMaxDF As Long = 16384
 
         ' Type retourné par la fonction RegLinDom [Calcul de la droite de régression y = f(x)]
         Public Structure tRegLin
@@ -236,9 +233,9 @@ Namespace GaiaPressCoreV17.Services
         '    End Function
 
         ' Vérifie sommairement les paramètres de la fonction de statistiques
-        PUBLIC Function IsStatDomErr(sMsgErr As String, sNomFunc As String,
-                                      sDomaine As String, sExpression1 As String,
-                                      Optional sExpression2 As String = vbNullString) As Boolean
+        Private Function IsStatDomErr(sMsgErr As String, sNomFunc As String,
+                                  sDomaine As String, sExpression1 As String,
+                                  Optional sExpression2 As String = vbNullString) As Boolean
             IsStatDomErr = False
             sMsgErr = vbNullString
             If Len(Trim$(sDomaine)) = 0 Then
@@ -253,7 +250,7 @@ Namespace GaiaPressCoreV17.Services
         End Function
 
         ' Vérifie sommairement les expressions
-        PUBLIC Function StatExpressionErr(sNomFunc As String, sExpression As String) As String
+        Private Function StatExpressionErr(sNomFunc As String, sExpression As String) As String
             StatExpressionErr = ""
             If Len(sExpression) = 0 Then
                 StatExpressionErr = "<Expression> ne peut être vide..."
@@ -270,8 +267,8 @@ Namespace GaiaPressCoreV17.Services
         ' Permet de calculer indirectement la probabilité de la loi t, normale et Khi2
         ' Remarque : - Code légèrement modifié par moi (PB) pour éviter une erreur de calcul (voir source)
         Public Function ProbFisher(ByVal dFRatio As Double,
-                                    ByVal lDF1 As Long,
-                                    ByVal lDF2 As Long) As Single
+                                ByVal lDF1 As Long,
+                                ByVal lDF2 As Long) As Single
 
             ' From : Egon Dorrer, "Algorithm 322: F-Distribution [S14]", Communications of the
             '        Association for Computing Machinery 11:2:116-117 (1968).
@@ -289,8 +286,8 @@ Namespace GaiaPressCoreV17.Services
             If lDF1 > gclMaxDF Then lDF1 = gclMaxDF 'clMaxDF ~ infini
             If lDF2 > gclMaxDF Then lDF2 = gclMaxDF
 
-            dInvPi = 1 / (4 * Math.Atan(1)) ' 1 / Pi
-            dInvPi = 1 / Pi
+            dInvPi = 1 / (4 * Math.Atan(1)) ' 1 / math.Pi
+            dInvPi = 1 / Math.PI
 
             a = IIf(lDF1 Mod 2 = 0, 2, 1)
             b = IIf(lDF2 Mod 2 = 0, 2, 1)
@@ -475,5 +472,4 @@ errortag:
             ProbKhi2 = IIf(lDF > 0, ProbFisher(dKhi2 / lDF, lDF, gclMaxDF), -1)
         End Function
     End Module
-
 End Namespace

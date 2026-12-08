@@ -1,9 +1,5 @@
-﻿Imports Microsoft.AspNetCore.Mvc
-Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17
-Imports System.Threading
+﻿Namespace Services
 
-Namespace GaiaPressCoreV17.Services
     Module ModDilatance
         Public Function Dilatance(ByVal Phi As Single, ByVal Phimu As Single, ByVal TypeDilatance As Integer) As Single
             Dim R, Sinus As Single
@@ -42,4 +38,5 @@ Namespace GaiaPressCoreV17.Services
 
 
     End Module
+
 End Namespace

@@ -1,12 +1,14 @@
-﻿Imports GaiaPressCoreV17.Data
+﻿'Imports GaiaPressCoreV17.Data
 Imports Microsoft.AspNetCore.Mvc
 Imports QuestPDF.Fluent
 Imports Microsoft.EntityFrameworkCore
 Imports GaiaPressCoreV17.Services
 Imports GaiaPressCoreV17.Logic
+Imports GaiaPressCoreV17.Models
+Imports GaiaPressCoreV17.Data
 Imports System.Threading
 
-Namespace GaiaPressCoreV17.Logic
+Namespace Logic
 
     ''' <summary>
     ''' Logique métier pour la gestion des essais d'Resistance.
@@ -15,14 +17,14 @@ Namespace GaiaPressCoreV17.Logic
         Inherits Controller
 
         Private ReadOnly _EssaisResistanceDbService As EssaisResistanceDbService
-        Private ReadOnly _dbContext As GaiaPressDbContext
+        Private ReadOnly _dbContext As GaiaPress_Db_Context
 
         ''' <summary>
         ''' Initialise une nouvelle instance de EssaiResistanceLogic.
         ''' </summary>
         ''' <param name="EssaisResistanceDbService">Service pour les essais d'Resistance.</param>
         ''' <param name="dbContext">Contexte Debase de données.</param>
-        Public Sub New(EssaisResistanceDbService As EssaisResistanceDbService, dbContext As GaiaPressDbContext)
+        Public Sub New(EssaisResistanceDbService As EssaisResistanceDbService, dbContext As GaiaPress_Db_Context)
             _EssaisResistanceDbService = EssaisResistanceDbService
             _dbContext = dbContext
         End Sub
@@ -62,7 +64,7 @@ Namespace GaiaPressCoreV17.Logic
         ''' </summary>
         ''' <param name="essai">Essai d'Resistance à ajouter.</param>
         ''' <returns>Essai d'Resistance ajouté ou BadRequest en cas d'erreur.</returns>
-        Public Async Function AddEssaiResistance(essai As EssaiResistance) As Task(Of IActionResult)
+        Public Async Function AddEssaiResistance(essai As Essai_Resistance) As Task(Of IActionResult)
             Try
                 ' Logique métier spécifique avant l'ajout
                 If String.IsNullOrEmpty(essai.RefEssai) Then
@@ -86,7 +88,7 @@ Namespace GaiaPressCoreV17.Logic
         ''' <param name="refEssai">Référence de l'essai à mettre à jour.</param>
         ''' <param name="essai">Essai d'Resistance avec les nouvelles valeurs.</param>
         ''' <returns>Ok si la mise à jour a réussi, NotFound ou BadRequest sinon.</returns>
-        Public Async Function UpdateEssaiResistance(refEssai As String, essai As EssaiResistance) As Task(Of IActionResult)
+        Public Async Function UpdateEssaiResistance(refEssai As String, essai As Essai_Resistance) As Task(Of IActionResult)
             Try
                 ' Logique métier spécifique avant la mise à jour
                 If String.IsNullOrEmpty(essai.nomEssai) Then
@@ -135,10 +137,10 @@ Namespace GaiaPressCoreV17.Logic
         End Function
 
         ''' <summary>
-        ''' Récupère les essais d'Resistance par référence de ConstructionSite avec une logique métier spécifique.
+        ''' Récupère les essais d'Resistance par référence de Chantier avec une logique métier spécifique.
         ''' </summary>
-        ''' <param name="RefChantier">Référence du ConstructionSite.</param>
-        ''' <returns>Liste des essais d'Resistance pour le ConstructionSite spécifié.</returns>
+        ''' <param name="RefChantier">Référence du Chantier.</param>
+        ''' <returns>Liste des essais d'Resistance pour le Chantier spécifié.</returns>
         Public Async Function GetEssaisResistanceDbByrefSonde(refSonde As String) As Task(Of IActionResult)
             Try
                 Dim essais = Await _EssaisResistanceDbService.GetEssaisResistanceDbByRefSonde(refSonde)

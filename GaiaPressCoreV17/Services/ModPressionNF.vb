@@ -1,13 +1,9 @@
-﻿Imports Microsoft.AspNetCore.Mvc
-Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17
-Imports System.Threading
+﻿Imports GaiaPressCoreV17.Models
 
-Namespace GaiaPressCoreV17.Services
-
+Namespace Services
     Module ModPressionNF
         'Dim ObjExcel As excel.
-        Public Sub PressionNF(essai As Essai_Forage)
+        Public Sub PressionNF(Essai As Essai_Forage)
 
             '***************************************************
             ' Calcul de la pression normalisée
@@ -23,22 +19,20 @@ Namespace GaiaPressCoreV17.Services
             Dim Pres, V60, PmembMax, PresNF, VolNF As Single
             Dim Zc, Zs, Ph, NormePh As Single
             Dim Coef1, Coef2, Coef3, Coef4, A, dPInert As Single
-            Dim MesureCorrigee As MesureEssaiForage
 
-            MesureCorrigee = New MesureEssaiForage
             Erreur = False
             Const GammaW = 9.81
-            With essai
-                Zc = . hauteurCpv
-                Zs = . profSonde
-                dPInert = . difPresEauAir
+            With Essai
+                Zc = .hauteurCpv
+                Zs = .profSonde
+                dPInert = .difPresEauAir
             End With
 
             Ph = GammaW * (Zc + Zs)
             NormePh = Ph
 
             'Prendre les coeffcients d'inertie
-            With essai.GetEssaiResistanceParRef(essai.refEssai, EssaiCalib.Resistance)
+            With Essai.MaResistance
                 Coef1 = .GetA0
                 Coef2 = .GetA1
                 Coef3 = .GetA2
@@ -55,7 +49,7 @@ Namespace GaiaPressCoreV17.Services
                 Exit Sub
             End If
 
-            A = essai.GetEssaiExpansionParRef(essai.refEssai, EssaiCalib.Expansion).GetCoefficientA
+            A = Essai.MaExpansion.GetCoefficientA
 
             If A = 0 Then
                 Select Case Lang
@@ -67,26 +61,19 @@ Namespace GaiaPressCoreV17.Services
                 Exit Sub
             End If
 
-            Ndp = essai. Mesures.Count
+            Ndp = Essai.GetMesureCount
 
             result = PresMembMax(Coef1, Coef2, Coef3, Coef4)
             PmembMax = result.PresInertie
 
 
             'Calcul de la pression NF corrigée
-            If essai. Mesures Is Nothing Then Exit Sub
+            If Essai.Mesures Is Nothing Then Exit Sub
             For i = 0 To Ndp - 1
 
                 ' GetMesures( Ligne, Colonne, Valeur)
-                Pres = essai. Mesures(i).Pression
-                V60 = essai. Mesures(i).Volume60
-                MesureCorrigee.RefEssai = essai. Mesures(i).RefEssai
-                MesureCorrigee.IndiceMesure = i
-                MesureCorrigee.Pression = essai. Mesures(i).Pression
-                MesureCorrigee.Volume15 = essai. Mesures(i).Volume15
-                MesureCorrigee.Volume30 = essai. Mesures(i).Volume30
-                MesureCorrigee.Volume60 = essai. Mesures(i).Volume60
-
+                Pres = Essai.Mesures(i).Pression
+                V60 = Essai.Mesures(i).Volume60
                 'Calcul de la résistance propre
                 result = PresMembrane(Coef1, Coef2, Coef3, Coef4, PmembMax, V60)
                 If Not (result.Erreur) Then
@@ -94,7 +81,6 @@ Namespace GaiaPressCoreV17.Services
                 Else
                     Erreur = True
                 End If
-
 
                 'calcul de la correction due à l'expansion propre
                 VolNF = V60 - A * Pres
@@ -108,18 +94,13 @@ Namespace GaiaPressCoreV17.Services
                 If Not (Erreur) Then
                     If PresNF < 0 Then PresNF = 0
                     If VolNF < 0 Then VolNF = 0
-                    MesureCorrigee.PNF = PresNF
-                    MesureCorrigee.VNF = VolNF
                     ' SetMesures( Ligne, Colonne, Valeur)
-                    'Call essai.SetMesures(i, 10, Math.Round(PresNF, 1))
-                    'Call essai.SetMesures(i, 11, Math.Round(VolNF, 1))
-                    'Call MyEssaiForage.SetMesures(i, 10, Math.Round(PresNF, 1))
-                    'Call MyEssaiForage.SetMesures(i, 11, Math.Round(VolNF, 1))
-                    essai.UpdateMesureEssaiForage(i, MesureCorrigee)
+                    Essai.Mesures(i).PNF = Math.Round(PresNF, 1)
+                    Essai.Mesures(i).VNF = Math.Round(VolNF, 1)
                 End If
             Next
         End Sub
 
-
     End Module
+
 End Namespace

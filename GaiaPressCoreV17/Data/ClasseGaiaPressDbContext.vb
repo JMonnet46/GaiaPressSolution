@@ -1,80 +1,67 @@
-﻿Imports GaiaPressCoreV17.Models
-Imports Microsoft.EntityFrameworkCore
+﻿Imports Microsoft.EntityFrameworkCore
+Imports GaiaPressCoreV17.Models
+Imports GaiaPressCoreV17.Data
 
-Namespace GaiaPressCoreV17.Data
+Namespace Data
 
-    Public Class GaiaPressDbContext
+    Public Class GaiaPress_Db_Context
         Inherits DbContext
-        Public Property LesChantiers As DbSet(Of Chantier)
-        Public Property ListeForageDb As DbSet(Of Forage)
+
+        'Public Property Essais As DbSet(Of Essai_Forage)
+        Public Property LesForagesDb As DbSet(Of UnForage)
+        Public Property LesChantiersDb As DbSet(Of UnChantier)
         Public Property ListeEssaiForageDb As DbSet(Of Essai_Forage)
         Public Property ListeMesureEssaiForageDb As DbSet(Of MesureEssaiForage)
-        Public Property ListeEssaiResistancesDb As DbSet(Of EssaiResistance)
-        Public Property ListeMesureResistanceDb As DbSet(Of MesureResistance)
-        Public Property ListeEssaiExpansionsDb As DbSet(Of EssaiExpansion)
-        Public Property ListeMesureExpansionsDb As DbSet(Of MesureExpansion)
+        Public Property ListeEssaiExpansionsDb As DbSet(Of Essai_Expansion)
+        Public Property ListeMesureEssaiExpansionsDb As DbSet(Of MesureExpansion)
+        Public Property ListeEssaiResistanceDb As DbSet(Of Essai_Resistance)
+        Public Property ListeMesureEssaiResistanceDb As DbSet(Of MesureResistance)
         Public Property ListeSolDb As DbSet(Of Sol)
         Public Property ListeSondeDb As DbSet(Of Probe)
 
-        '---------------------------------------------------------------------------------------------------------------------------------
-        '  Mapping des entités variable associées aux tables de la base de donnée
-        '  Seules les clefs sont définies ici
-        '  les autres propriétés ou variables ou champs sont définies comme identiques aux colonnes de la table de BD correspondante
-        ' ---------------------------------------------------------------------------------------------------------------------------------
-        Public Sub New(options As DbContextOptions(Of GaiaPressDbContext))
+        Public Sub New(options As DbContextOptions(Of GaiaPress_Db_Context))
             MyBase.New(options)
         End Sub
 
         Protected Overrides Sub OnModelCreating(modelBuilder As ModelBuilder)
             MyBase.OnModelCreating(modelBuilder)
 
-            modelBuilder.Entity(Of MesureExpansion)().
-                ToTable("LesMesuresExpansionPropre").
-                HasKey(Function(m) m.Ind)
+            ' Relation UnForage -> UnChantier via la FK RefChantier
+            modelBuilder.Entity(Of UnForage)(Sub(forage)
+                                                 forage.HasOne(Function(f) f.Chantier) _
+                                                     .WithMany(Function(c) c.ListForages) _
+                                                     .HasForeignKey(Function(f) f.RefChantier)
+                                             End Sub)
 
-            modelBuilder.Entity(Of MesureResistance)().
-                ToTable("LesMesuresResistancePropre").
-                HasKey(Function(m) m.Ind)
+            modelBuilder.Entity(Of Essai_Forage)(Sub(entity)
+                                                     entity.ToTable("ListeEssaiForageDb", "dbo")
+                                                     entity.HasKey(Function(e) e.RefEssai)
 
-            ' Conservez ici le reste de votre configuration existante.
+                                                     ' Propriétés de la classe non présentes dans la table SQL
+                                                     entity.Ignore(Function(e) e.Ie)
+                                                     entity.Ignore(Function(e) e.Pe)
+                                                     entity.Ignore(Function(e) e.Ds)
+                                                     entity.Ignore(Function(e) e.MonSol)
+                                                     entity.Ignore(Function(e) e.MaSonde)
+                                                     entity.Ignore(Function(e) e.Mesures)
+                                                     entity.Ignore(Function(e) e.MaResistance)
+                                                     entity.Ignore(Function(e) e.MaExpansion)
+                                                     entity.Ignore(Function(e) e.EventsSuspendus)
+                                                     entity.Ignore(Function(e) e.IsSaved)
 
-            modelBuilder.Entity(Of Chantier)().
-                ToTable("LesChantiers").
-                HasKey(Function(c) c.refChantier)
+                                                     ' Relation vers UnForage (clé étrangère RefForage)
+                                                     entity.HasOne(Function(e) e.Forage) _
+                                                      .WithMany(Function(f) f.Essais) _
+                                                      .HasForeignKey(Function(e) e.RefForage)
 
-            modelBuilder.Entity(Of Forage)().
-                ToTable("LesForages").
-                HasKey(Function(f) f.RefForage)
-
-            modelBuilder.Entity(Of Probe)().
-                ToTable("LesSondes").
-                HasKey(Function(p) p.RefSonde)
-
-            modelBuilder.Entity(Of Sol)().
-                ToTable("LesSols").
-                HasKey(Function(s) s.RefSol)
-
-            modelBuilder.Entity(Of EssaiExpansion)().
-                ToTable("LesEssaiExpansion").
-                HasKey(Function(e) e.RefEssai)
-
-            modelBuilder.Entity(Of EssaiResistance)().
-                ToTable("LesEssaisResistance").
-                HasKey(Function(e) e.RefEssai)
-
-            modelBuilder.Entity(Of Essai_Forage)().
-                HasKey(Function(e) e.refEssai)
-
-            modelBuilder.Entity(Of MesureEssaiForage)().
-                HasKey(Function(m) m.Ind)
-
-            modelBuilder.Entity(Of MesureResistance)().
-                HasKey(Function(m) m.Ind)
-
-            modelBuilder.Entity(Of MesureExpansion)().
-                HasKey(Function(m) m.Ind)
-
+                                                     ' Relation vers UnChantier (clé étrangère RefChantier)
+                                                     entity.HasOne(Function(e) e.Chantier) _
+                  .WithMany(Function(c) c.ListEssaiForages) _
+                  .HasForeignKey(Function(e) e.RefChantier)
+                                                 End Sub)
+        End Sub
+        Protected Overrides Sub OnConfiguring(optionsBuilder As DbContextOptionsBuilder)
+            optionsBuilder.UseSqlServer("Votre_String_De_Connexion")
         End Sub
     End Class
-
 End Namespace

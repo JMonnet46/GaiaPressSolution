@@ -1,0 +1,138 @@
+﻿@page "/Test"
+@page "/Test/{RefForage?}"
+@using GaiaPressBlazorWebAPP.Interfaces
+@using GaiaPressCoreV17.Models
+@inject NavigationManager Navigation
+@inject ITestService TestService
+@inject LocalizationService Loc
+@implements IDisposable
+
+<PageTitle>@Loc["Test"]</PageTitle>
+
+<h3>@Loc["Test"]</h3>
+
+@if (isLoading)
+{
+    <p><em>@Loc["Loading"]</em></p>
+}
+else
+{
+    <div class="mb-3">
+        <button type="button" class="btn btn-primary" @onclick="NewTest">New Test</button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+
+    @if (essais == null || essais.Count == 0)
+    {
+        <p>@Loc["NoTestsFound"]</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>@Loc["RefEssai"]</th>
+                    <th>@Loc["TestName"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var essai in essais)
+                {
+                    <tr>
+                        <td>@essai.RefEssai</td>
+                        <td>@essai.nomEssai</td>
+                        <td>
+                            <button type="button" class="btn btn-warning btn-sm"
+                                    @onclick="() => ModifyTest(essai)">
+                                @Loc["Modify"]
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    [Parameter]
+    public string? RefForage { get; set; }
+
+    [SupplyParameterFromQuery(Name = "refForage")]
+    public string? RefForageQuery { get; set; }
+
+    private List<Essai_Forage>? essais;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    private string? CurrentRefForage => RefForage ?? RefForageQuery;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            if (!string.IsNullOrEmpty(CurrentRefForage))
+                essais = await TestService.GetEssaisByForageRefAsync(CurrentRefForage);
+            else
+                essais = new List<Essai_Forage>();
+        }
+        catch (Exception ex)
+        {
+            essais = new List<Essai_Forage>();
+            errorMessage = $"Erreur lors de la récupération des essais : {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ModifyTest(Essai_Forage essai)
+    {
+        var refForage = essai.RefForage ?? CurrentRefForage;
+        var targetUrl = $"/NewTest/{refForage}/{essai.RefEssai}";
+
+        Console.WriteLine($"ModifyTest -> {targetUrl}");
+
+        try
+        {
+            // Navigation.NavigateTo(targetUrl, forceLoad: true);
+            Navigation.NavigateTo(targetUrl);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erreur navigation : {ex}");
+        }
+    }
+
+    private void NewTest()
+    {
+        var url = $"/NewTest/{CurrentRefForage}";
+        Console.WriteLine($"NewTest: {url}");
+
+        // Navigation manuelle et forcée
+        Navigation.NavigateTo(url);
+    }
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        Console.WriteLine($"LocationChanged -> {e.Location}");
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

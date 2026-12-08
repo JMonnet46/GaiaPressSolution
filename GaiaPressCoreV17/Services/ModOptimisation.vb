@@ -1,16 +1,14 @@
-﻿Imports Microsoft.AspNetCore.Mvc
-Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17
-Imports System.Threading
+﻿Imports GaiaPressCoreV17.Models
 
-Namespace GaiaPressCoreV17.Services
+
+Namespace Services
 
     Module ModOptimisation
 
         'Fonction d'optimisation des paramètres d'essai pressiométrique
         Public Function Optimisation(Essai As Essai_Forage, ByVal U0 As Double,
-          ByVal OptimiseE As Boolean, ByVal OptimiseC As Boolean,
-          ByVal OptimisePhi As Boolean, ByVal OptimiseU0 As Boolean) As Optimise
+              ByVal OptimiseE As Boolean, ByVal OptimiseC As Boolean,
+              ByVal OptimisePhi As Boolean, ByVal OptimiseU0 As Boolean) As Optimise
 
             Dim Ndp, k As Integer
             Dim row As Integer
@@ -32,17 +30,17 @@ Namespace GaiaPressCoreV17.Services
             Dim Theorie As Courbe
             Dim Theoriej As Courbe
 
-            Ndp = Essai. Mesures.Count
+            Ndp = Essai.GetMesureCount
 
             'Paramétrage de la courbe
             With Essai
                 Dext = MySonde.Ds
-                Nu = . coefPoisson
-                Eelast = . modElastique
-                If Eelast = 0 Then Eelast = . modPressio
-                Phimu = MySol.Phimu
-                Coh = . Cohesion
-                Phi = . Frottement
+                Nu = .coefPoisson
+                Eelast = .modElastique
+                If Eelast = 0 Then Eelast = .modPressio
+                Phimu = .MonSol.Phimu
+                Coh = .Cohesion
+                Phi = .Frottement
             End With
 
             'Pas minimum de variation, à régler éventuellement
@@ -79,7 +77,7 @@ Namespace GaiaPressCoreV17.Services
 
                     Phie = Phi - Phimu
                     ' GetMesures(Ligne, Colonne, valeur)
-                    Sz = .Mesures(0).ContrainteVerticale
+                    Sz = .Mesures(8).ContrainteVerticale
                     P0 = K0 * Sz
                     N = (1 - Math.Sin(DTOR(Phi))) / (1 + Math.Sin(DTOR(Phi)))
                     Np = (1 - Math.Sin(DTOR(Phie))) / (1 + Math.Sin(DTOR(Phie)))
@@ -131,8 +129,8 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Pressions et déformations expérimentales
 
-                                Pres = Essai. Mesures(row - 1).ContrainteRadiale
-                                Def = Essai. Mesures(row - 1).Deformation
+                                Pres = .Mesures(row - 1).ContrainteRadiale
+                                Def = .Mesures(row - 1).Deformation
 
                                 If Pres > Pmax Then
                                     Pmax = Pres
@@ -147,7 +145,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres Debase
                                 Theorie = ComptPres(Dext, A, Nu, Eelast, Sz, Phimu, Coh, Phi, U0, UaMax,
-                            Pres, Pmax, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
+                                Pres, Pmax, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmax = Theorie.Pmax
@@ -162,7 +160,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres i
                                 Theoriei = ComptPres(Dext, A, Nu, Eelast, Sz, Phimu, Coh, Phi, U0i, UaMaxi,
-                            Pres, Pmaxi, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
+                                Pres, Pmaxi, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmaxi = Theorie.Pmax
@@ -175,7 +173,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres j
                                 Theoriej = ComptPres(Dext, A, Nu, Eelast, Sz, Phimu, Coh, Phi, U0j, UaMaxj,
-                            Pres, Pmaxj, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
+                                Pres, Pmaxj, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmaxj = Theorie.Pmax
@@ -269,8 +267,8 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Pressions et déformations expérimentales
                                 ' GetMesures(Ligne, Colonne, valeur)
-                                Pres = Essai. Mesures(row - 1).ContrainteRadiale
-                                Def = Essai. Mesures(row - 1).Deformation
+                                Pres = .Mesures(row - 1).ContrainteRadiale
+                                Def = .Mesures(row - 1).Deformation
 
                                 If Pres > Pmax Then
                                     Pmax = Pres
@@ -285,7 +283,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres Debase
                                 Theorie = ComptPres(Dext, A, Nu, Eelast, Sz, Phimu, Coh, Phi, U0, UaMax,
-                            Pres, Pmax, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
+                                Pres, Pmax, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmax = Theorie.Pmax
@@ -299,7 +297,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres i
                                 Theoriei = ComptPres(Dext, A, Nu, Eelasti, Sz, Phimu, Coh, Phi, U0, UaMaxi,
-                            Pres, Pmaxi, K0, P0, Lambdai, Mui, Phie, N, Np, Theo)
+                                Pres, Pmaxi, K0, P0, Lambdai, Mui, Phie, N, Np, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmaxi = Theorie.Pmax
@@ -312,7 +310,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres j
                                 Theoriej = ComptPres(Dext, A, Nu, Eelastj, Sz, Phimu, Coh, Phi, U0, UaMaxj,
-                            Pres, Pmaxj, K0, P0, Lambdaj, Muj, Phie, N, Np, Theo)
+                                Pres, Pmaxj, K0, P0, Lambdaj, Muj, Phie, N, Np, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmaxj = Theorie.Pmax
@@ -346,7 +344,7 @@ Namespace GaiaPressCoreV17.Services
                             If (Math.Abs(dSdJ / d2SdJ2) < 100) Then
                                 Optimisation.Erreur = False
                                 Optimisation.Eelast = Math.Round(Eelast, 1)
-                                Essai. modElastique = Math.Round(Eelast, 1)
+                                Essai.modElastique = Math.Round(Eelast, 1)
                                 Optimisation.Plim = Math.Round(Theorie.Plim, 1)
                                 Exit For
                             End If
@@ -419,8 +417,8 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Pressions et déformations expérimentales
                                 ' GetMesures(Ligne, Colonne, valeur)
-                                Pres = Essai. Mesures(row - 1).ContrainteRadiale
-                                Def = Essai. Mesures(row - 1).Deformation
+                                Pres = .Mesures(row - 1).ContrainteRadiale
+                                Def = .Mesures(row - 1).Deformation
 
                                 If Pres > Pmax Then
                                     Pmax = Pres
@@ -435,7 +433,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres Debase
                                 Theorie = ComptPres(Dext, A, Nu, Eelast, Sz, Phimu, Coh, Phi, U0, UaMax,
-                            Pres, Pmax, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
+                                Pres, Pmax, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmax = Theorie.Pmax
@@ -450,7 +448,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres i
                                 Theoriei = ComptPres(Dext, A, Nu, Eelast, Sz, Phimu, Coh, Phii, U0, UaMaxi,
-                            Pres, Pmaxi, K0, P0, Lambda, Mu, Phiei, Ni, Npi, Theo)
+                                Pres, Pmaxi, K0, P0, Lambda, Mu, Phiei, Ni, Npi, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmaxi = Theorie.Pmax
@@ -463,7 +461,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres j
                                 Theoriej = ComptPres(Dext, A, Nu, Eelast, Sz, Phimu, Coh, Phij, U0, UaMaxj,
-                            Pres, Pmaxj, K0, P0, Lambda, Mu, Phiej, Nj, Npj, Theo)
+                                Pres, Pmaxj, K0, P0, Lambda, Mu, Phiej, Nj, Npj, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmaxj = Theorie.Pmax
@@ -497,7 +495,7 @@ Namespace GaiaPressCoreV17.Services
                             If (Math.Abs(dSdJ / d2SdJ2) < 0.2) Then
                                 Optimisation.Erreur = False
                                 Optimisation.Phi = Math.Round(Phi, 1)
-                                Essai. Frottement = Math.Round(Phi, 1)
+                                Essai.Frottement = Math.Round(Phi, 1)
                                 Optimisation.Plim = Math.Round(Theorie.Plim, 1)
                                 Exit For
                             End If
@@ -562,8 +560,8 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Pressions et déformations expérimentales
                                 ' GetMesures(Ligne, Colonne, valeur)
-                                Pres = Essai. Mesures(row - 1).ContrainteRadiale
-                                Def = Essai. Mesures(row - 1).Deformation
+                                Pres = .Mesures(row - 1).ContrainteRadiale
+                                Def = .Mesures(row - 1).Deformation
 
                                 If Pres > Pmax Then
                                     Pmax = Pres
@@ -578,7 +576,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres Debase
                                 Theorie = ComptPres(Dext, A, Nu, Eelast, Sz, Phimu, Coh, Phi, U0, UaMax,
-                            Pres, Pmax, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
+                                Pres, Pmax, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmax = Theorie.Pmax
@@ -593,7 +591,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres i
                                 Theoriei = ComptPres(Dext, A, Nu, Eelast, Sz, Phimu, Cohi, Phi, U0, UaMaxi,
-                            Pres, Pmaxi, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
+                                Pres, Pmaxi, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmaxi = Theorie.Pmax
@@ -606,7 +604,7 @@ Namespace GaiaPressCoreV17.Services
 
                                 'Calcul pour le jeu de paramètres j
                                 Theoriej = ComptPres(Dext, A, Nu, Eelast, Sz, Phimu, Cohj, Phi, U0, UaMaxj,
-                            Pres, Pmaxj, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
+                                Pres, Pmaxj, K0, P0, Lambda, Mu, Phie, N, Np, Theo)
 
                                 'Mémorisation des pressions et déformations maximum
                                 Pmaxj = Theorie.Pmax
@@ -639,7 +637,7 @@ Namespace GaiaPressCoreV17.Services
                             If (Math.Abs(dSdJ / d2SdJ2) < 0.2) Then
                                 Optimisation.Erreur = False
                                 Optimisation.Coh = Math.Round(Coh, 1)
-                                Essai. Cohesion = Math.Round(Coh, 1)
+                                Essai.Cohesion = Math.Round(Coh, 1)
                                 Optimisation.Plim = Math.Round(Theorie.Plim, 1)
                                 Exit For
                             End If

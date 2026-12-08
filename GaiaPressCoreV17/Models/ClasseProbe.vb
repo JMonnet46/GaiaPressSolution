@@ -2,20 +2,18 @@
 Imports System.Data
 Imports System.Data.OleDb
 Imports System.Data.SqlClient
-Imports GaiaPressCoreV17.Services
-Imports GaiaPressCoreV17.Logic
-Imports GaiaPressSolution.GaiaPressCoreV17.Services
 Imports Microsoft.VisualBasic
+Imports GaiaPressCoreV17.Services
 
-Namespace GaiaPressCoreV17.Models
+Namespace Models
     Public Class Probe
 
         'Public connSonde As New OleDb.OleDbConnection()
         Public AdaptateurSondes As New OleDb.OleDbDataAdapter
 
         ' ----------------  Tables  -------------------------- 
-        Public Resistance As List(Of EssaiResistance)
-        Public Expansion As List(Of EssaiExpansion)
+        Public Resistance As List(Of Essai_Resistance)
+        Public Expansion As List(Of Essai_Expansion)
 
         '  ---------------------------------------------------
         ' ✅ AJOUTER CES PROPRIÉTÉS PUBLIQUES (ne pas les déclarer comme "As Integer")
@@ -24,20 +22,10 @@ Namespace GaiaPressCoreV17.Models
         Public Property RefSonde As String  ' ✅ Doit être String pour correspondre à l'ID
 
         Public Property NomSonde As String
-        Public ReadOnly Property ResistanceCount As Integer
-            Get
-                Return If(Resistance Is Nothing, 0, Resistance.Count)
-            End Get
-        End Property
 
-        Public ReadOnly Property ExpansionCount As Integer
-            Get
-                Return If(Expansion Is Nothing, 0, Expansion.Count)
-            End Get
-        End Property
 
-        Public MaExpansion As EssaiExpansion   ' Liste des EssaiExpansion de MySonde
-        Public MaResistance As EssaiResistance ' Liste des EssaiResistance de MySonde
+        Public MaExpansion As Essai_Expansion   ' Liste des EssaiExpansion de MySonde
+        Public MaResistance As Essai_Resistance ' Liste des EssaiResistance de MySonde
 
         Public RefEssai As String
         Public ClassPrecis As Integer
@@ -67,11 +55,17 @@ Namespace GaiaPressCoreV17.Models
         Public MyListe As ListeSonde
         Public IsSaved As Boolean
 
+        Public ReadOnly Property ResistanceCount As Integer
+            Get
+                Return If(Resistance Is Nothing, 0, Resistance.Count)
+            End Get
+        End Property
 
-
-
-
-
+        Public ReadOnly Property ExpansionCount As Integer
+            Get
+                Return If(Expansion Is Nothing, 0, Expansion.Count)
+            End Get
+        End Property
 
         Public Function GetRefSonde() As String
             GetRefSonde = Me.GetRefSonde
@@ -248,7 +242,7 @@ Namespace GaiaPressCoreV17.Models
             GetEssai = 0
             Select Case typeEssai
                 Case EssaiCalib.Resistance
-                    GetEssai = New EssaiResistance
+                    GetEssai = New Essai_Resistance
                     result = GetIndexEssai(ref, typeEssai)
                     If result > -1 Then
                         With MaListeSonde.Tables("LesEssaisResistanceDbPropre")
@@ -272,7 +266,7 @@ Namespace GaiaPressCoreV17.Models
                         End With
                     End If
                 Case EssaiCalib.Expansion
-                    GetEssai = New EssaiExpansion
+                    GetEssai = New Essai_Expansion
                     result = GetIndexEssai(ref, typeEssai)
                     If result > -1 Then
                         With MaListeSonde.Tables("LesEssaisExpansionPropre")
@@ -321,15 +315,15 @@ Namespace GaiaPressCoreV17.Models
                 Case EssaiCalib.Resistance
                     With MaListeSonde.Tables("LesEssaisResistanceDbPropre")
                         If MySonde.Resistance Is Nothing Then
-                            MySonde.Resistance = New System.Collections.Generic.List(Of EssaiResistance)()
+                            MySonde.Resistance = New System.Collections.Generic.List(Of Essai_Resistance)()
                         Else
                             MySonde.Resistance.Clear()
                         End If
                         For i = 0 To .Rows.Count - 1    ' On lit l'ensemble de la Tables "LesEssaisResistanceDbPropre"
                             If .Rows(i).Item("refSonde").ToString = RefSonde Then   ' On a trouvé un EssaiResistance lié à RefSonde
-                                MySonde.Resistance.Add(New EssaiResistance())
+                                MySonde.Resistance.Add(New Essai_Resistance())
                                 EssaiCount = EssaiCount + 1
-                                MySonde.Resistance(EssaiCount - 1) = New EssaiResistance
+                                MySonde.Resistance(EssaiCount - 1) = New Essai_Resistance
                                 MySonde.Resistance(EssaiCount - 1).RefSonde = RefSonde
                                 MySonde.Resistance(EssaiCount - 1).ClassPrecis = ClassPrecis
                                 MySonde.Resistance(EssaiCount - 1).RefEssai = .Rows(i).Item("refEssai").ToString
@@ -350,15 +344,15 @@ Namespace GaiaPressCoreV17.Models
                 Case EssaiCalib.Expansion
                     With MaListeSonde.Tables("LesEssaisExpansionPropre")
                         If MySonde.Expansion Is Nothing Then
-                            MySonde.Expansion = New System.Collections.Generic.List(Of EssaiExpansion)()
+                            MySonde.Expansion = New System.Collections.Generic.List(Of Essai_Expansion)()
                         Else
                             MySonde.Expansion.Clear()
                         End If
                         For i = 0 To .Rows.Count - 1    ' On lit l'ensemble de la Tables "LesEssaisExpansionPropre"
                             If .Rows(i).Item("refSonde").ToString = RefSonde Then   ' On a trouvé un EssaiResistance lié à RefSonde
-                                MySonde.Expansion.Add(New EssaiExpansion())
+                                MySonde.Expansion.Add(New Essai_Expansion())
                                 EssaiCount = EssaiCount + 1
-                                MySonde.Expansion(EssaiCount - 1) = New EssaiExpansion
+                                MySonde.Expansion(EssaiCount - 1) = New Essai_Expansion
                                 MySonde.Expansion(EssaiCount - 1).RefSonde = RefSonde
                                 MySonde.Expansion(EssaiCount - 1).RefEssai = .Rows(i).Item("refEssai").ToString
                                 MySonde.Expansion(EssaiCount - 1).nomEssai = .Rows(i).Item("nomEssai").ToString
@@ -386,7 +380,7 @@ Namespace GaiaPressCoreV17.Models
         ' ******************************************************************************************************************
         ' Recherche dans les listes MySonde.Resistance() ou Expansion() de Probe de l'essai de rang Index
         ' ******************************************************************************************************************
-        Public Function GetEssaiResistanceParIndex(ByVal Index As Integer, ByVal typeEssai As Integer) As EssaiResistance
+        Public Function GetEssaiResistanceParIndex(ByVal Index As Integer, ByVal typeEssai As Integer) As Essai_Resistance
 
             ' Recherche de l'essai par son numéro d'index
             ' Index = 0 correspond au premier essai de rang 1
@@ -405,7 +399,7 @@ Namespace GaiaPressCoreV17.Models
         End Function
 
         ' Recherche dans les listes Resistance() ou Expansion() de Me de l'essai de rang Index
-        Public Function GetEssaiExpansionParIndex(ByVal Index As Integer, ByVal typeEssai As Integer) As EssaiExpansion
+        Public Function GetEssaiExpansionParIndex(ByVal Index As Integer, ByVal typeEssai As Integer) As Essai_Expansion
 
             ' Recherche de l'essai par son numéro d'index
             ' Index = 0 correspond au premier essai de rang 1
@@ -424,7 +418,7 @@ Namespace GaiaPressCoreV17.Models
         End Function
 
         ' Recherche dans les listes Resistance() ou Expansion() de Me de l'essai de rang Index
-        Public Function GetEssaiExpansionParRef(ByVal Ref As String, ByVal typeEssai As Integer) As EssaiExpansion
+        Public Function GetEssaiExpansionParRef(ByVal Ref As String, ByVal typeEssai As Integer) As Essai_Expansion
             Dim i As Integer
 
             ' Recherche de l'essai par son numéro d'index
@@ -461,7 +455,7 @@ Namespace GaiaPressCoreV17.Models
         End Function
 
         ' Recherche dans les listes Resistance() ou Expansion() de Me de l'essai de rang Index
-        Public Function GetEssaiResistanceParRef(ByVal Ref As String, ByVal typeEssai As Integer) As EssaiResistance
+        Public Function GetEssaiResistanceParRef(ByVal Ref As String, ByVal typeEssai As Integer) As Essai_Resistance
             Dim i As Integer
 
             ' Recherche de l'essai par son numéro d'index
@@ -494,7 +488,7 @@ Namespace GaiaPressCoreV17.Models
 
             Select Case typeEssai
                 Case EssaiCalib.Resistance
-                    GetEssaiParRef = New EssaiResistance
+                    GetEssaiParRef = New Essai_Resistance
                     Nb = MaListeSonde.Tables("LesEssaisResistanceDbPropre").Rows.Count
                     If Not (MaListeSonde.Tables("LesEssaisResistanceDbPropre") Is Nothing) Then
                         For index = 0 To Nb - 1
@@ -530,7 +524,7 @@ Namespace GaiaPressCoreV17.Models
                         GetEssaiParRef = Nothing
                     End If
                 Case EssaiCalib.Expansion
-                    GetEssaiParRef = New EssaiExpansion
+                    GetEssaiParRef = New Essai_Expansion
                     Nb = MaListeSonde.Tables("LesEssaisExpansionPropre").Rows.Count
                     If Not (MaListeSonde.Tables("LesEssaisExpansionPropre") Is Nothing) Then
                         For index = 0 To Nb - 1
@@ -917,7 +911,9 @@ Namespace GaiaPressCoreV17.Models
             ' Génère un événement indiquant que des modifications ont eu lieu
             If Not EventsSuspendus Then
                 IsSaved = False
-                Call MyListeSonde.IHaveBeenModified()
+                If MyListeSonde IsNot Nothing Then
+                    MyListeSonde.IHaveBeenModified()
+                End If
 
                 ' Suppression de l'évènement IHaveBeenModified
                 RaiseEvent HasBeenModified()
@@ -1040,8 +1036,8 @@ Namespace GaiaPressCoreV17.Models
 
         Public Sub New()
             ' Initialisation des listes
-            Resistance = New List(Of EssaiResistance)
-            Expansion = New List(Of EssaiExpansion)
+            Resistance = New List(Of Essai_Resistance)
+            Expansion = New List(Of Essai_Expansion)
             InitialiserParametresParDefaut()
             RefSonde = "refSonde"
             Me.SetRefSonde(RefSonde)
@@ -1102,7 +1098,7 @@ Namespace GaiaPressCoreV17.Models
                 If dataTable IsNot Nothing Then
                     For Each row In dataTable.Rows
                         If row("refSonde").ToString = RefSonde Then
-                            Dim essai As New EssaiResistance
+                            Dim essai As New Essai_Resistance
                             essai.RefEssai = row("refEssai").ToString()
                             essai.RefSonde = row("refSonde").ToString()
                             essai.nomEssai = row("nomEssai").ToString()
@@ -1138,7 +1134,7 @@ Namespace GaiaPressCoreV17.Models
                 Case EssaiCalib.Resistance
                     ' Déclaration d'un essai de résistance propre
                     If MyResistance Is Nothing Then
-                        MyResistance = New EssaiResistance
+                        MyResistance = New Essai_Resistance
                     End If
 
                     ' Incrémentation du compteur d'essais de résistance propre
@@ -1148,7 +1144,7 @@ Namespace GaiaPressCoreV17.Models
                     'ReDim Preserve MySonde.Resistance(Resistance.Count - 1)
 
                     ' Enregistrement du nouveau Essai dans le tableau d'essais
-                    MySonde.Resistance(Resistance.Count - 1) = New EssaiResistance
+                    MySonde.Resistance(Resistance.Count - 1) = New Essai_Resistance
 
                     MyResistance = MySonde.Resistance(Resistance.Count - 1)
 
@@ -1166,7 +1162,7 @@ Namespace GaiaPressCoreV17.Models
                 Case EssaiCalib.Expansion
                     ' Déclaration d'un essai de résistance propre
                     If MyExpansion Is Nothing Then
-                        MyExpansion = New EssaiExpansion
+                        MyExpansion = New Essai_Expansion
                     End If
 
                     ' Incrémentation du compteur d'essais de résistance propre
@@ -1176,7 +1172,7 @@ Namespace GaiaPressCoreV17.Models
                     'ReDim Preserve MySonde.Expansion(Expansion.Count - 1)
 
                     ' Enregistrement du nouveau Essai dans le tableau d'essais
-                    MySonde.Expansion(Expansion.Count - 1) = New EssaiExpansion
+                    MySonde.Expansion(Expansion.Count - 1) = New Essai_Expansion
 
                     MyExpansion = MySonde.Expansion(Expansion.Count - 1)
 

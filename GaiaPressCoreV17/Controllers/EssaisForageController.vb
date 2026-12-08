@@ -6,16 +6,16 @@ Imports GaiaPressCoreV17.Models
 Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
 
-Namespace GaiaPressCoreV17.Controllers
+Namespace Controllers
 
     <ApiController>
     <Route("api/[controller]")>
     Public Class EssaiForageController
         Inherits ControllerBase
 
-        Public ReadOnly _dbContext As GaiaPressDbContext
+        Public ReadOnly _dbContext As GaiaPress_Db_Context
 
-        Public Sub New(dbContext As GaiaPressDbContext)
+        Public Sub New(dbContext As GaiaPress_Db_Context)
             _dbContext = dbContext
         End Sub
 

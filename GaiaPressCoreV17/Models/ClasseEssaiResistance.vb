@@ -1,12 +1,11 @@
 ﻿Imports System.ComponentModel.DataAnnotations
 Imports System.ComponentModel.DataAnnotations.Schema
-Imports GaiaPressCoreV17.Services
-Imports GaiaPressCoreV17.Logic
 Imports System.Data
+Imports GaiaPressCoreV17.Services
 
-Namespace GaiaPressCoreV17.Models
+Namespace Models
 
-    Public Class EssaiResistance
+    Public Class Essai_Resistance
 
         <Key>
         Public Property RefEssai As String
@@ -24,7 +23,7 @@ Namespace GaiaPressCoreV17.Models
         Public Property A3 As Single
         Public Property Pel As Single
         Public Property Pe As Single
-        Public Property MySondeResistance As Probe
+        Public Property MaSondeResistance As Probe
         Public Property MesureCount As Integer
 
         Public EventsSuspendus As Boolean = False
@@ -186,8 +185,8 @@ Namespace GaiaPressCoreV17.Models
             Dim newMesure As New MesureResistance With {
         .RefEssai = RefEssai,
         .IndiceMesure = indice,
-        .Pression = pression,
-        .Volume = volume
+        .pression = pression,
+        .volume = volume
     }
             MesuresResistanceDb.Add(newMesure)
             MesureCount = MesuresResistanceDb.Count
@@ -215,9 +214,9 @@ Namespace GaiaPressCoreV17.Models
         '    setResistanceNouvelleMesure(0, 0, 0)
 
         '    If Table Then ' On ajoute un essai à MonFichier.Tables("LesEssaisResistanceDbPropre") seulement si Table est vrai
-        '        If MonConstructionSite.Tables("LesEssaisResistanceDbPropre") Is Nothing Then
-        '            MonConstructionSite.Tables.Add("LesEssaisResistanceDbPropre")
-        '            With MonConstructionSite.Tables("LesEssaisResistanceDbPropre")
+        '        If MonChantier.Tables("LesEssaisResistanceDbPropre") Is Nothing Then
+        '            MonChantier.Tables.Add("LesEssaisResistanceDbPropre")
+        '            With MonChantier.Tables("LesEssaisResistanceDbPropre")
         '                .Columns.Add("refEssai", GetType(String))
         '                .Columns.Add("refSonde", GetType(String))
         '                .Columns.Add("nomEssai", GetType(String))
@@ -241,7 +240,7 @@ Namespace GaiaPressCoreV17.Models
         '            MaListeSonde.Tables("LesEssaisResistanceDbPropre").Rows.Add(ObjetDataRow)
 
 
-        '            'MonConstructionSite.Tables("LesEssaisResistanceDbPropre").Rows.Add()
+        '            'MonChantier.Tables("LesEssaisResistanceDbPropre").Rows.Add()
         '        End If
         '    End If
 
@@ -328,7 +327,7 @@ Namespace GaiaPressCoreV17.Models
             'Reference = MySonde.GiveMeANewRefEssai(EssaiCalib.Resistance)
             Reference = MyResistance.RefEssai
             MaListeSonde.Tables("LesMesuresResistanceDbPropre").Rows.Add(Reference, Indice, 0, 0)
-            'MonConstructionSite.Tables("LesMesuresResistanceDbPropre").Rows.Add()
+            'MonChantier.Tables("LesMesuresResistanceDbPropre").Rows.Add()
 
             ' Remplissage des nouvelles Valeurss
             With MaListeSonde.Tables("LesMesuresResistanceDbPropre")
@@ -371,7 +370,7 @@ Namespace GaiaPressCoreV17.Models
                 If Indice = .MesuresResistanceDb.Count Then
                     ' Ajout d'une nouvelle mesure.
                     .MesuresResistanceDb.Add(New MesureResistance With {
-                .Pression = pression,
+                .pression = pression,
                 .Volume = Volume
             })
                 Else
@@ -612,7 +611,7 @@ Namespace GaiaPressCoreV17.Models
             'Analyse du DataSet; j est l'indice de mesures
             MesureCount = 0
             k = 0
-            If MyResistance Is Nothing Then MyResistance = New EssaiResistance
+            If MyResistance Is Nothing Then MyResistance = New Essai_Resistance
             For j = 0 To MaListeSonde.Tables("LesMesuresResistanceDbPropre").Rows.Count - 1
                 If MaListeSonde.Tables("LesMesuresResistanceDbPropre").Rows(j).RowState <> DataRowState.Deleted Then
                     If ReferenceEssai = MaListeSonde.Tables("LesMesuresResistanceDbPropre").Rows(j).Item("RefEssai").ToString Then
@@ -638,7 +637,7 @@ Namespace GaiaPressCoreV17.Models
         Public Sub IHaveBeenModified()
             ' Génère un événement indiquant que des modifications ont eu lieu
             If Not EventsSuspendus Then
-                If  MySonde IsNot Nothing Then Call  MySonde.IHaveBeenModified()
+                If MySonde IsNot Nothing Then Call MySonde.IHaveBeenModified()
             End If
         End Sub
 

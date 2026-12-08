@@ -3,8 +3,9 @@ Imports System.Threading
 Imports iText.Kernel.Geom
 Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
+Imports GaiaPressCoreV17.Models
 
-Namespace GaiaPressCoreV17.Services
+Namespace Services
     Module ModLectureFichText
 
         ' ******************************************************
@@ -13,7 +14,7 @@ Namespace GaiaPressCoreV17.Services
         ' Passer l'instance de Probe (MySonde) à la méthode
         Dim essaiResistance = MySonde.GetEssaiResistanceParRef("ESSAI_001", 1)
 
-        Public Function LectureEssaiTexte(FichierConstructionSite As String, Essai As Essai_Forage) As Boolean
+        Public Function LectureEssaiTexte(FichierChantier As String, Essai As Essai_Forage) As Boolean
             On Error GoTo errorFind
 
             Dim i, l As Integer
@@ -30,7 +31,7 @@ Namespace GaiaPressCoreV17.Services
             Dim objStreamReader As StreamReader
 
             'Pass the file path and the file name to the StreamReader constructor.
-            objStreamReader = New StreamReader(FichierConstructionSite)
+            objStreamReader = New StreamReader(FichierChantier)
 
             ''Read the first line of text.
             'TextLine = objStreamReader.ReadLine
@@ -171,14 +172,14 @@ errorFind:
         '  Lecture des fichiers texte Jean Lutz
         ' ******************************************************
 
-        Public Function LectureEssaiJeanLutzTexte(ByVal FichierConstructionSite As String) As Boolean
+        Public Function LectureEssaiJeanLutzTexte(ByVal FichierChantier As String) As Boolean
             '    Dim ListeDesEssais() As EssaiForage
             Dim Essai As Essai_Forage
-            Dim EssaiResistance As EssaiResistance
-            Dim EssaiExpansion As EssaiExpansion
+            Dim EssaiResistance As Essai_Resistance
+            Dim EssaiExpansion As Essai_Expansion
             Dim Sonde As Probe
-            Dim MyExpansion As EssaiExpansion
-            Dim MyResistance As EssaiResistance
+            Dim MyExpansion As Essai_Expansion
+            Dim MyResistance As Essai_Resistance
 
             On Error GoTo errorFind
 
@@ -189,12 +190,13 @@ errorFind:
             Dim vol15, vol30, vol60, Pres, cont, Def As Single
             Dim FinEssai As Boolean
             Dim MyTypeEssai As Integer
+            Dim nouveauNom As String = "NouveauNom " & DateAndTime.Now() ' ou valeur passée en paramètre
 
             ' Ouverture du fichier
             Dim objStreamReader As StreamReader
 
             ''Pass the file path and the file name to the StreamReader constructor.
-            'objStreamReader = New StreamReader(FichierConstructionSite)
+            'objStreamReader = New StreamReader(FichierChantier)
 
             ''Read the first line of text.
             'TextLine = objStreamReader.ReadLine
@@ -231,7 +233,7 @@ errorFind:
             Call MyEssaiForage.SuspendreEvents()
 
             'Pass the file path and the file name to the StreamReader constructor.
-            objStreamReader = New StreamReader(FichierConstructionSite)
+            objStreamReader = New StreamReader(FichierChantier)
 
             'Read the first line of text.
             TextLine = objStreamReader.ReadLine
@@ -259,7 +261,7 @@ errorFind:
 
                             ' Mémorisation du nom du Forage
                             NomForage = RecupAvantTab(Chaine)
-                            Call MyForage.SetNomForage(NomForage)
+                            MyForage.SetNomForage(nouveauNom)
 
                             ' Mémorisation de la Référence de la sonde
                             RefSonde = "Ref" & NomForage
@@ -283,7 +285,7 @@ errorFind:
                                 ' ? Utilisation simple
                                 'MyExpansion = MySonde.P_MaExpansion.NouvelEssai(EssaiCalib)
                                 ' ? Corrigé : Utiliser une instance de EssaiExpansion
-                                Dim essaiCalibInstance As New EssaiExpansion()
+                                Dim essaiCalibInstance As New Essai_Expansion()
                                 essaiCalibInstance.RefEssai = "Calibrag 001" ' Exemple
                                 essaiCalibInstance.nomEssai = "Essai de calibrage"
                                 ' ✅ Corrigé : Utiliser EssaiExpansion.NouvelEssaiExpansion
@@ -443,7 +445,7 @@ errorFind:
                                 ' on ne crée pas de nouvelle sonde
 
                                 ' déclaration d'un nouvel essai de resistance propre
-                                Dim NewEssaiResistance As New EssaiResistance
+                                Dim NewEssaiResistance As New Essai_Resistance
 
                                 MyListeEssaiResistanceSession.Add(NewEssaiResistance)
                                 'MyResistance.AddEssaiResistance(NewEssaiResistance)
@@ -615,11 +617,12 @@ errorFind:
 
                                 Index = 0
                                 ' Déclaration d'un nouvel essai sur MonForage
-                                If MonConstructionSite.Tables("LesEssaiForage") Is Nothing Then
-                                    Call MyForage.NouveauEssai(True)
-                                Else
-                                    Call MyForage.NouveauEssai(False)
-                                End If
+                                Call MyForage.NouveauEssai()
+
+                                'If MonChantier.Tables("LesEssaiForage") Is Nothing Then
+
+                                '    Call MyForage.NouveauEssai(False)
+                                'End If
 
                                 Essai.RefForage = MyForage.RefForage
                                 Essai.nomEssai = ""
@@ -656,7 +659,7 @@ errorFind:
                                 Chaine = RecupApres5Tab(Chaine)
                                 Chaine = RecupApresTab(Chaine)
                                 Chaine = RecupApresTab1(Chaine)
-                                Essai.heureEssai = CDate(Chaine)
+                                Essai.heureEssai = CDate(Chaine).TimeOfDay
 
                                 ' On saute 2 ligne pour lire les paramètres de la sonde
                                 J = J + 1

@@ -1,13 +1,13 @@
-﻿Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17.Services
-Imports GaiaPressCoreV17.Logic
+﻿Imports GaiaPressCoreV17.Models
+Imports GaiaPressCoreV17.Data
+Imports Microsoft.EntityFrameworkCore
 
-Namespace GaiaPressCoreV17.Models
+Namespace Models
 
     Public Class ListeSol
 
         ' Instance partagée du gestionnaire de sols
-        Public Shared MyListeSol As Global.GaiaPressCoreV17.Models.ListeSol
+        Public Shared MyListeSol As ListeSol
 
         ' Indicateur d'initialisation
         Private Shared IsInitializingSols As Boolean = False
@@ -27,7 +27,7 @@ Namespace GaiaPressCoreV17.Models
 
         Public Sub AddSol(Soil As Sol)
             Me.ListeSol.Add(Soil)
-            ' Lier le forage au ConstructionSite (si nécessaire)
+            ' Lier le forage au Chantier (si nécessaire)
             'Myforage.RefSol = Soil.RefSol
         End Sub
 
@@ -66,7 +66,7 @@ Namespace GaiaPressCoreV17.Models
             Try
                 If MyListeSol Is Nothing Then
                     MyListeSol =
-                New Global.GaiaPressCoreV17.Models.ListeSol()
+                New ListeSol()
                 End If
             Finally
                 IsInitializingSols = False

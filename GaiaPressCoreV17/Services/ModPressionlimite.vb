@@ -1,11 +1,9 @@
+'Imports Microsoft.Office.Interop
 Imports System.Math
-Imports Microsoft.AspNetCore.Mvc
-Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17
-Imports System.Threading
+Imports GaiaPressCoreV17.Models
 
-Namespace GaiaPressCoreV17.Services
 
+Namespace Services
     Module ModPressionlimite
         'ReadOnly XlApp As AppExcel.Application
         'ReadOnly XlApp As Global.Microsoft.Office.Interop.Excel.Application
@@ -38,19 +36,19 @@ Namespace GaiaPressCoreV17.Services
 
             k = -1
             Pmax = 0
-            Ndp = Essai. Mesures.Count
+            Ndp = Essai.GetMesureCount
             PeTrouve = False
 
             If Ndp > 0 Then
                 For i = 0 To Ndp - 1
-                    Pres = Essai. Mesures(i).ContrainteRadiale
-                    Def = Essai. Mesures(i).Deformation
-                    If Essai. Mesures(i).ContrainteRadiale >= Pini And PeTrouve = False Then
-                        Pe = Essai. Mesures(i).ContrainteRadiale
-                        Defe = Essai. Mesures(i).Deformation
+                    Pres = Essai.Mesures(i).ContrainteRadiale
+                    Def = Essai.Mesures(i).Deformation
+                    If Essai.Mesures(i).ContrainteRadiale >= Pini And PeTrouve = False Then
+                        Pe = Essai.Mesures(i).ContrainteRadiale
+                        Defe = Essai.Mesures(i).Deformation
                         Ie = i
-                        Essai. Ie = Ie
-                        Essai. Pe = Pe
+                        Essai.Ie = Ie
+                        Essai.Pe = Pe
                         PeTrouve = True
                     End If
 
@@ -76,7 +74,7 @@ Namespace GaiaPressCoreV17.Services
 
                 ' Calcul de la pente moyenne
                 Regres = RegresLine(k, x, Y)
-                A0L = Regres.B
+                A0L = Regres.b
                 A1L = Regres.A
 
                 ' Valeur du volume limite Vl
@@ -111,7 +109,7 @@ Namespace GaiaPressCoreV17.Services
                 '        RegresLine(k, Abscisse, Ordonnée)
                 Regres = RegresLine(k, Y, x)
 
-                A0L = Regres.B
+                A0L = Regres.b
                 A1L = Regres.A
                 SigX = Regres.SigR
                 PrRegresPl = Regres.SigR
@@ -178,28 +176,28 @@ errFind:
             Dim Di, Ls, A0, A1, A2, A3, A, Pr1, Pr2, PV, Vr1, Vr2, Pe As Single
             Dim Pmax, Pmin, Vmax, Vmin, VL, PrVl As Single
             '  Mesures(  Colonne, Ligne, Valeur)
-            Pmax = MyEssaiForage. Mesures(iFin).PNF
-            Pmin = MyEssaiForage. Mesures(iDebut).PNF
-            Vmax = MyEssaiForage. Mesures(iFin).VNF
-            Vmin = MyEssaiForage. Mesures(iDebut).VNF
-            Pr1 = MyEssaiForage. Mesures(iDebut).Pression
-            Vr1 = MyEssaiForage. Mesures(iDebut).Volume60
-            Pr2 = MyEssaiForage. Mesures(iFin).Pression
-            Vr2 = MyEssaiForage. Mesures(iFin).Volume60
-            Di = MyEssaiForage.MaExpansion. Di / 10
-            Ls = MySonde.Ls / 10
+            Pmax = MyEssaiForage.Mesures(iFin).PNF
+            Pmin = MyEssaiForage.Mesures(iDebut).PNF
+            Vmax = MyEssaiForage.Mesures(iFin).VNF
+            Vmin = MyEssaiForage.Mesures(iDebut).VNF
+            Pr1 = MyEssaiForage.Mesures(iDebut).Pression
+            Vr1 = MyEssaiForage.Mesures(iDebut).Volume60
+            Pr2 = MyEssaiForage.Mesures(iFin).Pression
+            Vr2 = MyEssaiForage.Mesures(iFin).Volume60
+            Di = MyEssaiForage.MaExpansion.Di / 10
+            Ls = MySonde.ls / 10
             Vs = MySonde.Vs
-            A0 = MyEssaiForage.MaResistance. A0
-            A1 = MyEssaiForage.MaResistance. A1
-            A2 = MyEssaiForage.MaResistance. A2
-            A3 = MyEssaiForage.MaResistance. A3
-            A = MyEssaiForage.MaExpansion. coefficientA
+            A0 = MyEssaiForage.MaResistance.A0
+            A1 = MyEssaiForage.MaResistance.A1
+            A2 = MyEssaiForage.MaResistance.A2
+            A3 = MyEssaiForage.MaResistance.A3
+            A = MyEssaiForage.MaExpansion.coefficientA
             MyEssaiForage.MaResistance.CalculePel(Vr1)
-            Pe = MyEssaiForage.MaResistance. Pe
-            If MyEssaiForage. profSonde < MyEssaiForage. profNappe Then
-                PV = MyEssaiForage. poidsVol
+            Pe = MyEssaiForage.MaResistance.Pe
+            If MyEssaiForage.profSonde < MyEssaiForage.profNappe Then
+                PV = MyEssaiForage.poidsVol
             Else
-                PV = MyEssaiForage. poidsVolDejauge
+                PV = MyEssaiForage.poidsVolDejauge
             End If
 
             ' Calcul de la Précision sur les variables uniataires 
@@ -261,34 +259,34 @@ errFind:
 
             k = -1
             Pmax = 0
-            Ndp = Essai. Mesures.Count
+            Ndp = Essai.GetMesureCount
             'Vs = Pi * ((Essai.GetMySonde.Getds / 10) ^ 2 / 4) * (Essai.GetMySonde.Getls / 10)
-            Vs = Essai.MySonde.GetVs
-            Ie = Essai. Ie
-            Pe = Essai. Pe
-            Ve = Essai. Mesures(Ie).VNF
+            Vs = Essai.MaSonde.GetVs
+            Ie = Essai.Ie
+            Pe = Essai.Pe
+            Ve = Essai.Mesures(Ie).VNF
 
             If Ndp > 0 Then
 
                 ' Calcul de Ve
                 Ve = 0
                 For i = 1 To Ndp - 1
-                    If Essai. Mesures(i).PNF >= Pinit Then
-                        Pe = Essai. Mesures(i).PNF
-                        Ve = Essai. Mesures(i).VNF
-                        Essai. Ie = i
-                        Essai. Pe = Pe
+                    If Essai.Mesures(i).PNF >= Pinit Then
+                        Pe = Essai.Mesures(i).PNF
+                        Ve = Essai.Mesures(i).VNF
+                        Essai.Ie = i
+                        Essai.Pe = Pe
                         Ie = i
                         Exit For
                     End If
                 Next i
-                Essai. Ie = i
+                Essai.Ie = i
 
                 Pmax = 0
                 k = -1
                 'Vérification du nombre de point en fluage
                 For i = 0 To Ndp - 1
-                    Pres = Essai. Mesures(i).PNF
+                    Pres = Essai.Mesures(i).PNF
                     If (Pf <= Pres) And (Pmax <= Pres) Then
                         k = k + 1
                         Pmax = Pres
@@ -303,8 +301,8 @@ errFind:
 
                     ' Calcul de PlimNF par la méthode de la courbe inverse
                     For i = 0 To Ndp - 1
-                        Pres = Essai. Mesures(i).PNF
-                        Vol = Essai. Mesures(i).VNF
+                        Pres = Essai.Mesures(i).PNF
+                        Vol = Essai.Mesures(i).VNF
                         If Pmax <= Pres Then
                             Pmax = Pres
 
@@ -419,8 +417,8 @@ errFind:
                     End If
 
                     For i = 0 To Ndp - 1
-                        Pres = Essai. Mesures(i).PNF
-                        Vol = Essai. Mesures(i).VNF
+                        Pres = Essai.Mesures(i).PNF
+                        Vol = Essai.Mesures(i).VNF
                         If (Pres >= Pinit) And Not (Trouve) Then
                             IP1 = i
                             Trouve = True
@@ -449,8 +447,8 @@ errFind:
                     A1L = Regres.A
                     Erreur = Regres.Erreur
 
-                    Ve = Essai. Mesures(Ie).VNF
-                    V1 = Essai. Mesures(IP1).VNF
+                    Ve = Essai.Mesures(Ie).VNF
+                    V1 = Essai.Mesures(IP1).VNF
                     VL = Vs + 2 * V1
 
                     If Not (Erreur) Then

@@ -1,7 +1,5 @@
-﻿Imports GaiaPressCoreV17.Services
-Imports GaiaPressCoreV17.Logic
-
-Namespace GaiaPressCoreV17.Models
+﻿
+Namespace Models
     Public Class ScreenshotModel
         Public Property Image As String  ' Ajoutez cette ligne
         Public Property ImageData As Byte()

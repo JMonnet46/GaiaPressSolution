@@ -1,10 +1,5 @@
-Imports Microsoft.AspNetCore.Mvc
-Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17
-Imports System.Threading
 
-Namespace GaiaPressCoreV17.Services
-
+Namespace Services
     Module ModRegresLine
 
         '*********************************************

@@ -6,16 +6,16 @@ Imports GaiaPressCoreV17.Models
 Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
 
-Namespace GaiaPressCoreV17.Controllers
+Namespace Controllers
 
     <ApiController>
     <Route("api/[controller]")>
     Public Class EssaisResistanceDbController
         Inherits ControllerBase
 
-        Public ReadOnly _dbContext As GaiaPressDbContext
+        Public ReadOnly _dbContext As GaiaPress_Db_Context
 
-        Public Sub New(dbContext As GaiaPressDbContext)
+        Public Sub New(dbContext As GaiaPress_Db_Context)
             _dbContext = dbContext
         End Sub
 
@@ -25,7 +25,7 @@ Namespace GaiaPressCoreV17.Controllers
         <HttpGet>
         Public Async Function GetAllEssaisResistanceDb() As Task(Of IActionResult)
             Try
-                Dim essais = Await _dbContext.ListeEssaiResistancesDb.ToListAsync()
+                Dim essais = Await _dbContext.ListeEssaiResistanceDb.ToListAsync()
                 Return Ok(essais)
             Catch ex As Exception
                 Return BadRequest(New With {Key .Message = $"Erreur : {ex.Message}"})
@@ -39,7 +39,7 @@ Namespace GaiaPressCoreV17.Controllers
         Public Async Function GetEssaiResistanceByRef(refEssai As String) As Task(Of IActionResult)
             Try
                 ' ✅ CORRECTION: Utilisation de la bonne propriété ( RefEssai doit exister dans EssaiResistance)
-                Dim essai = Await _dbContext.ListeEssaiResistancesDb.FirstOrDefaultAsync(Function(e) e.GetRefEssai = refEssai)
+                Dim essai = Await _dbContext.ListeEssaiResistanceDb.FirstOrDefaultAsync(Function(e) e.GetRefEssai = refEssai)
 
                 If essai Is Nothing Then
                     Return NotFound(New With {Key .Message = $"Essai avec la référence {refEssai} introuvable."})

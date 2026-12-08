@@ -1,4 +1,4 @@
-﻿Namespace GaiaPressCoreV17.Models.Dto
+﻿Namespace Models.Dto
 
     Public Class SondeDto
         Public Property RefSonde As String

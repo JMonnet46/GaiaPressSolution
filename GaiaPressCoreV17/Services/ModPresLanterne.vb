@@ -1,9 +1,7 @@
-﻿Imports Microsoft.AspNetCore.Mvc
-Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17
-Imports System.Threading
+﻿'Imports Microsoft.EntityFrameworkCore.ChangeTracking.Internal
+Imports GaiaPressCoreV17.Models
 
-Namespace GaiaPressCoreV17.Services
+Namespace Services
 
     Module ModPresLanterne
 
@@ -20,8 +18,8 @@ Namespace GaiaPressCoreV17.Services
             Dim Lame As Boolean
             Dim result As Inertie
 
-            ' Variable de la classe Sonde
-            ' Public Enum typeDeSonde
+            ' Variable de la classe Essai.MaSonde
+            ' Public Enum typeDeEssai.MaSonde
             '   SoupleTypeE = 0
             '   SoupleTypeG = 1
             '   TubeFenduCourte = 2
@@ -47,105 +45,94 @@ Namespace GaiaPressCoreV17.Services
             Dim TypeDefo, TypeCont As Integer
             Dim Ndp As Integer
             Dim Precision, Pmemb, Pdh, Peau, Coef1, Coef2, Coef3, Coef4, R0p, Vint0 As Single
-            Dim MesuresEssaiCalcule As MesureEssaiForage
 
             ' Initialisation
             PresLanterne = 0
 
             'Précision du contrôle d'équilibre statique
             Precision = 0.1
-            MesuresEssaiCalcule = New MesureEssaiForage
 
             'chargement des variables
-            Ndp = Essai. Mesures.Count
-
+            Ndp = Essai.GetMesureCount
 
             With Essai.MaResistance
-                Coef1 = .GetA0
-                Coef2 = .GetA1
-                Coef3 = .GetA2
-                Coef4 = .GetA3
+                Coef1 = .A0
+                Coef2 = .A1
+                Coef3 = .A2
+                Coef4 = .A3
             End With
 
             With Essai.MaExpansion
                 A = .coefficientA
                 B = .coefficientB
+                TypeDefo = Essai.MaSonde.GetTypeDeformee
+                TypeCont = Essai.MaSonde.GetTypeContrainte
             End With
 
-            With Essai
-                TypeDefo = .MySonde.GetTypeDeformee
-                TypeCont = .MySonde.GetTypeContrainte
+            ' Passage des dimensions en cm
+            Lt = Essai.MaSonde.Getlt / 10
+            Lcel = Essai.MaSonde.Getlg / 10
+            Lmes = Essai.MaSonde.Getls / 10
+            Vext0 = Essai.MaSonde.GetVs
+            Lcel = 2 * Lcel + Lmes
+            Rext0 = Essai.MaSonde.Getds / 20
 
-                ' Passage des dimensions en cm
-                Lt = .MySonde.Getlt / 10
-                Lcel = .MySonde.Getlg / 10
-                Lmes = .MySonde.Getls / 10
-                Vext0 = .MySonde.GetVs
-                Lcel = 2 * Lcel + Lmes
-                Rext0 = .MySonde.Getds / 20
+            ' Passage des épaisseurs en cm
+            EpEau = Essai.MaSonde.GetEpMembraneMesure / 10
+            EpAir = Essai.MaSonde.GetEpMembraneGarde / 10
+            EpTube = Essai.MaSonde.GetEpaisTubeFendu / 10
+            EpTotCentre0 = Essai.MaSonde.EpInitMembrane / 10
 
-                ' Passage des épaisseurs en cm
-                EpEau = .MySonde.GetEpMembraneMesure / 10
-                EpAir = .MySonde.GetEpMembraneGarde / 10
-                EpTube = .MySonde.GetEpaisTubeFendu / 10
-                EpTotCentre0 = .MySonde.
-                    EpInitMembrane / 10
+            dPInert = Essai.difPresEauAir
 
-                dPInert = .difPresEauAir
+            P0i = Essai.presP0
+            'On annule P0i
+            'P0i = 0
 
-                P0i = .presP0
-                'On annule P0i
-                'P0i = 0
+            Gamma = Essai.poidsVol
+            Gammadej = Essai.poidsVolDejauge
+            Nu = Essai.coefPoisson
+            If Essai.MonSol Is Nothing Then
+                Select Case Lang
+                    Case 0 : MsgBox("You must select a soil")
+                    Case 1 : MsgBox("Vous devez sélectionner un sol")
+                End Select
+                Exit Function
+            End If
+            Phimu = Essai.MonSol.Phimu
+            Phi = Essai.Frottement
+            If Phi < Phimu Then Phi = Phimu
+            Zc = Essai.hauteurCpv
+            Zw = Essai.profNappe
+            Zs = Essai.profSonde
 
-                Gamma = .poidsVol
-                Gammadej = .poidsVolDejauge
-                Nu = .coefPoisson
-                If MySol Is Nothing Then
-                    Select Case Lang
-                        Case 0 : MsgBox("You must select a soil")
-                        Case 1 : MsgBox("Vous devez sélectionner un sol")
-                    End Select
-                    Exit Function
-                End If
-                Phimu = MySol.Phimu
-                Phi = .Frottement
-                If Phi < Phimu Then Phi = Phimu
-                Zc = .hauteurCpv
-                Zw = .profNappe
-                Zs = .profSonde
+            'Calcul du volume intérieur initial de la Essai.MaSonde
+            EpTotCentre = EpEau + EpAir + EpTube
+            EpTotExtre = EpAir + EpTube
 
-                'Calcul du volume intérieur initial de la sonde
-                EpTotCentre = EpEau + EpAir + EpTube
-                EpTotExtre = EpAir + EpTube
-
-            End With
+            'End With
 
 
             result = PresMembMax(Coef1, Coef2, Coef3, Coef4)
             PmembMax = result.PresInertie
 
             ' Pression de membrane d'eau
-            Pmemb = Essai.MySonde.GetPm
+            Pmemb = Essai.MaSonde.GetPm
+            MySonde = Essai.MaSonde
             EpTotCentre = EpEau + EpAir + EpTube
             EpTotExtre = EpAir + EpTube
-            R0p = Math.Sqrt(Vext0 / (Pi * Lmes))   ' Rayon externe de la sonde
-            Vint0 = Pi * (R0p - EpTotCentre) ^ 2 * Lmes       ' Volume interne initial de la sonde
-            If Essai. Mesures Is Nothing Then Exit Function
-            'If MyEssaiForage. Mesures(Ndp - 1).RefEssai = Nothing Then
-            '    ReDim Preserve MyEssaiForage. Mesures(Ndp - 1).
+            R0p = Math.Sqrt(Vext0 / (Pi * Lmes))   ' Rayon externe de la Essai.MaSonde
+            Vint0 = Pi * (R0p - EpTotCentre) ^ 2 * Lmes       ' Volume interne initial de la Essai.MaSonde
+            If MyEssaiForage.Mesures Is Nothing Then Exit Function
+            'If MyEssaiForage.Mesures(Ndp - 1) = Nothing Then
+            '    ReDim Preserve MyEssaiForage.Mesures(15, Ndp - 1)
             '    Ndp = Ndp - 1
             'End If
             For indice1 = 0 To Ndp - 1
 
                 ' GetMesures( Ligne, Colonne, Valeur)
-                Pres = Essai. Mesures(indice1).Pression
-                V60 = Essai. Mesures(indice1).Volume60
-                MesuresEssaiCalcule.RefEssai = Essai. Mesures(indice1).RefEssai
-                MesuresEssaiCalcule.IndiceMesure = indice1
-                MesuresEssaiCalcule.Pression = Essai. Mesures(indice1).Pression
-                MesuresEssaiCalcule.Volume15 = Essai. Mesures(indice1).Volume15
-                MesuresEssaiCalcule.Volume30 = Essai. Mesures(indice1).Volume30
-                MesuresEssaiCalcule.Volume60 = Essai. Mesures(indice1).Volume60
+                Pres = Essai.Mesures(indice1).Pression
+                V60 = Essai.Mesures(indice1).Volume60
                 If CompMemb Then
                     EpTotCentre = EpEau + EpAir + EpTube + B * Pres / 10    ' Ecrasement des membranes
                     EpTotCentre = EpTotCentre0 + B * Pres / 1
@@ -201,7 +188,7 @@ Namespace GaiaPressCoreV17.Services
 
                 'calcul de la déformation radiale moyenne
                 DRsol = (Rsol - Rext0) / Rext0
-                MesuresEssaiCalcule.deformation = DRsol
+
 
                 ' Calcul de la surface de mesure au contact du sol
                 If Not Lame Then
@@ -216,7 +203,6 @@ Namespace GaiaPressCoreV17.Services
                 Else
                     Sz = Zs * Gamma
                 End If
-                MesuresEssaiCalcule.contrainteVerticale = Sz
 
                 'Sécurité sur Nu
                 If Nu = 0 Then
@@ -233,7 +219,7 @@ Namespace GaiaPressCoreV17.Services
                     P0i = P0
                 End If
 
-                'Calcul de la pression de l'eau au milieu de la sonde
+                'Calcul de la pression de l'eau au milieu de la Essai.MaSonde
                 Pg = 9.81 * (Zs - Zw)
                 If Pg < 0 Then
                     Pg = 0
@@ -294,7 +280,6 @@ Namespace GaiaPressCoreV17.Services
 
                 ' Recherche de la pression moyenne initiale sur la lanterne
                 Psol = PressionSolMoy(RextMax, Rext0, Lt, Lmes, PsolMax)
-                MesuresEssaiCalcule.contrainteRadiale = Psol
 
                 ' Initialisation du calcul de vérification
                 Fsol = FSolLanterneElast(Lt, RextMax, Rext0, PsolMax)
@@ -316,7 +301,6 @@ Namespace GaiaPressCoreV17.Services
 
                 ' Calcul de Psol Moyen
                 Psol = PressionSolMoy(RextMax, Rext0, Lt, Lmes, PsolMax)
-                MesuresEssaiCalcule.contrainteRadiale = Psol
 
                 DPSolmax = PsolMax - PsolMin
                 'Fsolt = 2 * Pi * Rext0 * QGPression(-Lt / 2, Lt / 2, 0, PsolMax, Lt)
@@ -335,7 +319,6 @@ Namespace GaiaPressCoreV17.Services
 
                 ' Limitation de PSol à PNF.Cep
                 If Psol > Peau * (Rext0 - EpTotCentre) / Rext0 Then Psol = Peau * (Rext0 - EpTotCentre) / Rext0
-                MesuresEssaiCalcule.contrainteRadiale = Psol
 
                 If indice1 = 0 Then
                     Psol = 0
@@ -344,19 +327,18 @@ Namespace GaiaPressCoreV17.Services
 
                 ' suppression des déformations négatives
                 If DRsol < 0 Then DRsol = 0
-                MesuresEssaiCalcule.deformation = DRsol
 
                 'Mémorisation de la pression moyenne sur la cellule de mesure
-                '' SetMesures( Ligne, Colonne, Valeur)
-                'Call Essai.SetMesures(indice1, 7, Math.Round(Psol, 1))
-                ''Mémorisation de la déformation moyenne sur la cellule de mesure
-                'Call Essai.SetMesures(indice1, 9, Math.Round(DRsol, 7))
-                ''Mémorisation de la contrainte verticale sur la cellule de mesure
-                'Call Essai.SetMesures(indice1, 8, Math.Round(Sz, 1))
-                ''Call MyEssaiForage.SetMesures(indice1, 7, Math.Round(Psol, 1))
-                ''Call MyEssaiForage.SetMesures(indice1, 9, Math.Round(DRsol, 7))
-                ''Call MyEssaiForage.SetMesures(indice1, 8, Math.Round(Sz, 1))
-                Essai.UpdateMesureEssaiForage(indice1, MesuresEssaiCalcule)
+                ' SetMesures( Ligne, Colonne, Valeur)
+                ' Indice 7 : contrainte radiale, arrondie à 1 décimale
+                Essai.Mesures(indice1).ContrainteRadiale = Math.Round(Psol, 1)
+
+                ' Indice 9 : déformation, arrondie à 7 décimales
+                Essai.Mesures(indice1).Deformation = Math.Round(DRsol, 7)
+
+                ' Indice 8 : contrainte verticale, arrondie à 1 décimale
+                Essai.Mesures(indice1).ContrainteVerticale = Math.Round(Sz, 1)
+
 
             Next indice1
 
@@ -366,7 +348,7 @@ Namespace GaiaPressCoreV17.Services
         '**********************************************************************************************
         ' Calcul de la force totale de réaction élastique du sol
         ' sur la lanterne et pour la longueur de la cellule de mesure
-        ' Lt est la longueur totale de la sonde
+        ' Lt est la longueur totale de la Essai.MaSonde
         ' Lmes est la longueur de la cellule de mesure
         ' X3 est l'abscisse du début de la zone plastique
         '*********************************************************************************************
@@ -415,7 +397,7 @@ Namespace GaiaPressCoreV17.Services
         '**********************************************************************************************
         ' Calcul de la force totale de réaction élastique du sol
         ' sur la lanterne et pour la longueur de la cellule de mesure
-        ' Lt est la longueur totale de la sonde
+        ' Lt est la longueur totale de la Essai.MaSonde
         ' Lmes est la longueur de la cellule de mesure
         ' X3 est l'abscisse du début de la zone plastique
         '*********************************************************************************************
@@ -434,7 +416,7 @@ Namespace GaiaPressCoreV17.Services
         '**********************************************************************************************
         ' Calcul de la force totale de réaction élastique du sol
         ' sur la lanterne et pour la longueur de la cellule de mesure
-        ' Lt est la longueur totale de la sonde
+        ' Lt est la longueur totale de la Essai.MaSonde
         ' Lmes est la longueur de la cellule de mesure
         ' X3 est l'abscisse du début de la zone plastique
         '*********************************************************************************************
@@ -502,7 +484,7 @@ Namespace GaiaPressCoreV17.Services
         '**********************************************************************************************
         ' Calcul de la force totale de réaction élastique du sol
         ' sur la lanterne et pour la longueur de la cellule de mesure
-        ' Lt est la longueur totale de la sonde
+        ' Lt est la longueur totale de la Essai.MaSonde
         ' Lmes est la longueur de la cellule de mesure
         ' X3 est l'abscisse du début de la zone plastique
         '*********************************************************************************************
@@ -533,7 +515,7 @@ Namespace GaiaPressCoreV17.Services
         '**********************************************************************************************
         ' Calcul de la force totale de réaction élastique du sol
         ' sur la lanterne et pour la longueur de la cellule de mesure
-        ' Lt est la longueur totale de la sonde
+        ' Lt est la longueur totale de la Essai.MaSonde
         ' Lmes est la longueur de la cellule de mesure
         ' X3 est l'abscisse du début de la zone plastique
         '*********************************************************************************************
@@ -586,7 +568,7 @@ Namespace GaiaPressCoreV17.Services
         End Function
 
         ' ***************************************************
-        ' Function de calcul du Rayon maximum sonde TubeFendu
+        ' Function de calcul du Rayon maximum Essai.MaSonde TubeFendu
         ' ***************************************************
         ' Eq. page 29.7 manuscrit
         Public Function RMembMaxTubeFendu(ByVal Vext0 As Single, ByVal dV As Single, ByVal Lt As Single, ByVal Ls As Single,
@@ -620,7 +602,7 @@ Namespace GaiaPressCoreV17.Services
             'Coef1 = 32 * Pi * (R0 - Ep) * (I10 - I11 + I12)
             Coef1 = 32 * Pi * (R0 - Ep) * (I10 - I11 + I2)
 
-            ' Vint0 est le Vinterne de la sonde
+            ' Vint0 est le Vinterne de la Essai.MaSonde
             ' Equations 70 formulaire Tube Fendu
             R0p = (Vext0 / (Pi * Ls)) ^ 0.5
             Coef0 = Pi * (R0p - Ep) ^ 2 * Ls + Pi * Ep * (2 * R0p - Ep) * Ls - Vext0 - dV
@@ -909,7 +891,7 @@ Namespace GaiaPressCoreV17.Services
 
         Public Function DeformeeLanterne(ByVal R0 As Single, ByVal RMAX As Single,
             ByVal L As Single, ByVal x As Single) As Single
-            ' calcul de la déformée de la sonde lanternée
+            ' calcul de la déformée de la Essai.MaSonde lanternée
             Dim X1 As Single
 
             ' X1 varie de -L/2 à +L/2
@@ -963,7 +945,7 @@ Namespace GaiaPressCoreV17.Services
 
         Public Function PressionLanterne(ByVal P0 As Single, ByVal Pmax As Single,
             ByVal L As Single, ByVal x As Single) As Single
-            ' calcul de la déformée de la sonde lanternée
+            ' calcul de la déformée de la Essai.MaSonde lanternée
             Dim X1 As Single
 
             ' X varie de -L/2 à +L/2
@@ -976,6 +958,6 @@ Namespace GaiaPressCoreV17.Services
                            X1 ^ 4 / (16 * L ^ 4)) + P0
         End Function
 
-
     End Module
+
 End Namespace

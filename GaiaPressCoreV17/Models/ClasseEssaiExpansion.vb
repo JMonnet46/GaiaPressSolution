@@ -5,42 +5,41 @@ Imports System.ComponentModel.DataAnnotations.Schema
 Imports System.Data
 Imports System.Math
 Imports GaiaPressCoreV17.Services
-Imports GaiaPressCoreV17.Logic
 Imports Microsoft.EntityFrameworkCore.Metadata.Internal
 ' Ajoutez d'autres namespaces si nécessaire
 
-Namespace GaiaPressCoreV17.Models
+Namespace Models
 
-    Public Class EssaiExpansion
+    Public Class Essai_Expansion
 
         <Key>
-        Public Property  RefEssai As String
-        Public Property  RefSonde As String
-        Public Property  ClassPrecis As Integer
-        Public Property  typeEssai As String
-        Public Property  nomEssai As String
-        Public Property  dateEssai As Date
-        Public Property  difPresEauAir As Single
-        Public Property  hauteurCpv As Single
-        Public Property  Di As Single
-        Public Property  Vc As Single
-        Public Property  Vs As Single
-        Public Property  EpMembrane As Single
-        Public Property  Prp As Single
-        Public Property  PrV As Single
-        Public Property  coefficientA As Single
-        Public Property  coefficientB As Single
-        Public Property  PrecisVc As Single
-        Public Property  PrecisVs As Single
-        Public Property  PrEpMembrane As Single
-        Public Property  PrecisA As Single
-        Public Property  PrecisB As Single
+        Public Property RefEssai As String
+        Public Property RefSonde As String
+        Public Property ClassPrecis As Integer
+        Public Property typeEssai As String
+        Public Property nomEssai As String
+        Public Property dateEssai As Date
+        Public Property difPresEauAir As Single
+        Public Property hauteurCpv As Single
+        Public Property Di As Single
+        Public Property Vc As Single
+        Public Property Vs As Single
+        Public Property EpMembrane As Single
+        Public Property Prp As Single
+        Public Property PrV As Single
+        Public Property coefficientA As Single
+        Public Property coefficientB As Single
+        Public Property PrecisVc As Single
+        Public Property PrecisVs As Single
+        Public Property PrEpMembrane As Single
+        Public Property PrecisA As Single
+        Public Property PrecisB As Single
 
         ' === PROPRIÉTÉS DE NAVIGATION ===
         'Public Property MesureCount As Integer
 
         <ForeignKey("RefSonde")>
-        Public Overridable Property  MySonde As Probe
+        Public Overridable Property MySonde As Probe
 
         '<InverseProperty("MesureExpansion")>
         'Public Overridable Property ListeMesureExpansion As List(Of MesureExpansion) = New List(Of MesureExpansion)()
@@ -67,31 +66,31 @@ Namespace GaiaPressCoreV17.Models
         'End Function
 
         Public Function GetRefEssai() As String
-            GetRefEssai =  RefEssai
+            GetRefEssai = RefEssai
         End Function
 
         Public Function GetRefSonde() As String
-            GetRefSonde =  RefSonde
+            GetRefSonde = RefSonde
         End Function
 
         Public Function GetClassPrecis() As Integer
-            GetClassPrecis =  ClassPrecis
+            GetClassPrecis = ClassPrecis
         End Function
 
         Public Function GetNomEssai() As String
-            GetNomEssai =  nomEssai
+            GetNomEssai = nomEssai
         End Function
 
         Public Function GetDateEssai() As String
-            GetDateEssai =  dateEssai
+            GetDateEssai = dateEssai
         End Function
 
         Public Function GetDifPresEauAir() As Single
-            GetDifPresEauAir =  difPresEauAir
+            GetDifPresEauAir = difPresEauAir
         End Function
 
         Public Function GetHauteurCpv() As Single
-            GetHauteurCpv =  hauteurCpv
+            GetHauteurCpv = hauteurCpv
         End Function
 
         Public Function GetDi() As Single
@@ -121,7 +120,7 @@ Namespace GaiaPressCoreV17.Models
             With MaListeSonde.Tables("LesEssaisExpansionPropre")
                 For i = 0 To .Rows.Count - 1
                     If .Rows(i).RowState <> DataRowState.Deleted Then
-                        If  RefEssai = .Rows(i).Item("refEssai").ToString Then
+                        If RefEssai = .Rows(i).Item("refEssai").ToString Then
                             GetVs = .Rows(i).Item("Vs").ToString
                             Exit For
                         End If
@@ -137,7 +136,7 @@ Namespace GaiaPressCoreV17.Models
             With MaListeSonde.Tables("LesEssaisExpansionPropre")
                 For i = 0 To .Rows.Count - 1
                     If .Rows(i).RowState <> DataRowState.Deleted Then
-                        If  RefEssai = .Rows(i).Item("refEssai").ToString Then
+                        If RefEssai = .Rows(i).Item("refEssai").ToString Then
                             GetPrecisVc = .Rows(i).Item("PrecisVc").ToString
                             Exit For
                         End If
@@ -153,7 +152,7 @@ Namespace GaiaPressCoreV17.Models
             With MaListeSonde.Tables("LesEssaisExpansionPropre")
                 For i = 0 To .Rows.Count - 1
                     If .Rows(i).RowState <> DataRowState.Deleted Then
-                        If  RefEssai = .Rows(i).Item("refEssai").ToString Then
+                        If RefEssai = .Rows(i).Item("refEssai").ToString Then
                             GetPrecisVs = .Rows(i).Item("PrecisVs").ToString
                             Exit For
                         End If
@@ -169,7 +168,7 @@ Namespace GaiaPressCoreV17.Models
             With MaListeSonde.Tables("LesEssaisExpansionPropre")
                 For i = 0 To .Rows.Count - 1
                     If .Rows(i).RowState <> DataRowState.Deleted Then
-                        If  RefEssai = .Rows(i).Item("refEssai").ToString Then
+                        If RefEssai = .Rows(i).Item("refEssai").ToString Then
                             GetEpMembraneCentre = .Rows(i).Item("EpMembrane").ToString
                             Exit For
                         End If
@@ -185,7 +184,7 @@ Namespace GaiaPressCoreV17.Models
             With MaListeSonde.Tables("LesEssaisExpansionPropre")
                 For i = 0 To .Rows.Count - 1
                     If .Rows(i).RowState <> DataRowState.Deleted Then
-                        If  RefEssai = .Rows(i).Item("refEssai").ToString Then
+                        If RefEssai = .Rows(i).Item("refEssai").ToString Then
                             GetPrEpMembraneCentre = .Rows(i).Item("EpMembrane").ToString
                             Exit For
                         End If
@@ -201,8 +200,8 @@ Namespace GaiaPressCoreV17.Models
 
             refEssaiCourant = ""
             If MyEssaiForage.MaExpansion IsNot Nothing Then
-                If MyEssaiForage.MaExpansion. RefEssai IsNot Nothing Then
-                    refEssaiCourant = MyEssaiForage.MaExpansion. RefEssai.ToString
+                If MyEssaiForage.MaExpansion.RefEssai IsNot Nothing Then
+                    refEssaiCourant = MyEssaiForage.MaExpansion.RefEssai.ToString
                 Else
                     refEssaiCourant = ""
                 End If
@@ -212,7 +211,7 @@ Namespace GaiaPressCoreV17.Models
                 For i = 0 To .Rows.Count - 1
                     If .Rows(i).RowState <> DataRowState.Deleted Then
                         refEssaiCourant = .Rows(i).Item("refEssai").ToString
-                        If  RefEssai = refEssaiCourant Then
+                        If RefEssai = refEssaiCourant Then
                             GetCoefficientA = .Rows(i).Item("coefficientA").ToString
                             Exit For
                         End If
@@ -228,8 +227,8 @@ Namespace GaiaPressCoreV17.Models
 
             refEssaiCourant = ""
             If MyEssaiForage.MaExpansion IsNot Nothing Then
-                If MyEssaiForage.MaExpansion. RefEssai IsNot Nothing Then
-                    refEssaiCourant = MyEssaiForage.MaExpansion. RefEssai.ToString
+                If MyEssaiForage.MaExpansion.RefEssai IsNot Nothing Then
+                    refEssaiCourant = MyEssaiForage.MaExpansion.RefEssai.ToString
                 End If
             End If
             GetCoefficientB = 0
@@ -237,7 +236,7 @@ Namespace GaiaPressCoreV17.Models
                 For i = 0 To .Rows.Count - 1
                     If .Rows(i).RowState <> DataRowState.Deleted Then
                         refEssaiCourant = .Rows(i).Item("refEssai").ToString
-                        If  RefEssai = refEssaiCourant Then
+                        If RefEssai = refEssaiCourant Then
                             GetCoefficientB = .Rows(i).Item("coefficientB").ToString
                             Exit For
                         End If
@@ -253,7 +252,7 @@ Namespace GaiaPressCoreV17.Models
             With MaListeSonde.Tables("LesEssaisExpansionPropre")
                 For i = 0 To .Rows.Count - 1
                     If .Rows(i).RowState <> DataRowState.Deleted Then
-                        If  RefEssai = .Rows(i).Item("refEssai").ToString Then
+                        If RefEssai = .Rows(i).Item("refEssai").ToString Then
                             GetPrecisA = .Rows(i).Item("PrecisA").ToString
                             Exit For
                         End If
@@ -273,7 +272,7 @@ Namespace GaiaPressCoreV17.Models
             With MaListeSonde.Tables("LesMesureExpansionPropre")
                 For i = 0 To .Rows.Count - 1
                     If .Rows(i).RowState <> DataRowState.Deleted Then
-                        If  RefEssai = .Rows(i).Item("refEssai").ToString Then
+                        If RefEssai = .Rows(i).Item("refEssai").ToString Then
                             pression = Val(.Rows(i).Item("Pression"))
                             volume = Val(.Rows(i).Item("Volume"))
                             MyExpansion.ListeMesureExpansion(j).Pression = pression
@@ -321,8 +320,8 @@ Namespace GaiaPressCoreV17.Models
             With MaListeSonde.Tables("LesEssaisExpansionPropre")
                 For i = 0 To .Rows.Count - 1
                     If .Rows(i).RowState <> DataRowState.Deleted Then
-                        If MyExpansion. RefEssai = .Rows(i).Item("refEssai").ToString Then
-                            MyExpansion. PrecisB = .Rows(i).Item("PrecisB").ToString
+                        If MyExpansion.RefEssai = .Rows(i).Item("refEssai").ToString Then
+                            MyExpansion.PrecisB = .Rows(i).Item("PrecisB").ToString
                             Exit For
                         End If
                     End If
@@ -335,37 +334,37 @@ Namespace GaiaPressCoreV17.Models
         End Function
 
         Public Sub SetRefEssai(ByVal refEssa As String)
-             RefEssai = refEssa
+            RefEssai = refEssa
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetRefSonde(ByVal refSond As String)
-             RefSonde = refSond
+            RefSonde = refSond
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetClassPrecis(ByVal Precis As Integer)
-             ClassPrecis = Precis
+            ClassPrecis = Precis
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetNomEssai(ByVal nomEssa As String)
-             nomEssai = nomEssa
+            nomEssai = nomEssa
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetDateEssai(ByVal dateEssa As String)
-             dateEssai = dateEssa
+            dateEssai = dateEssa
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetDifPresEauAir(ByVal difPresEauAi As Single)
-             difPresEauAir = difPresEauAi
+            difPresEauAir = difPresEauAi
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetHauteurCpv(ByVal hauteurCp As Single)
-             hauteurCpv = hauteurCp
+            hauteurCpv = hauteurCp
             Call IHaveBeenModified()
         End Sub
 
@@ -375,17 +374,17 @@ Namespace GaiaPressCoreV17.Models
         'End Sub
 
         Public Sub SetDi(ByVal D As Single)
-             Di = D
+            Di = D
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetVc(ByVal V As Single)
-             Vc = Math.Round(V, 1)
+            Vc = Math.Round(V, 1)
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetPrecisVc(ByVal V As Single)
-             PrecisVc = Math.Round(V, 1)
+            PrecisVc = Math.Round(V, 1)
             Call IHaveBeenModified()
         End Sub
 
@@ -395,37 +394,37 @@ Namespace GaiaPressCoreV17.Models
         End Sub
 
         Public Sub SetEpMembraneCentre(ByVal Ep As Single)
-             EpMembrane = Math.Round(Ep, 3)
+            EpMembrane = Math.Round(Ep, 3)
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetPrEpMembraneCentre(ByVal PrEp As Single)
-             EpMembrane = Math.Round(PrEp, 3)
+            EpMembrane = Math.Round(PrEp, 3)
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetPrecisVs(ByVal V As Single)
-             PrecisVs = Math.Round(V, 1)
+            PrecisVs = Math.Round(V, 1)
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetCoefficientA(ByVal coefficient As Single)
-             coefficientA = Math.Round(coefficient, 7)
+            coefficientA = Math.Round(coefficient, 7)
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetCoefficientB(ByVal coefficient As Single)
-             coefficientB = Math.Round(coefficient, 9)
+            coefficientB = Math.Round(coefficient, 9)
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetPrecisA(ByVal V As Single)
-             PrecisA = Math.Round(V, 8)
+            PrecisA = Math.Round(V, 8)
             Call IHaveBeenModified()
         End Sub
 
         Public Sub SetPrecisB(ByVal V As Single)
-             PrecisB = Math.Round(V, 10)
+            PrecisB = Math.Round(V, 10)
             Call IHaveBeenModified()
         End Sub
 
@@ -437,7 +436,7 @@ Namespace GaiaPressCoreV17.Models
 
         ' Ce Sub a deux actions : 1/ si Table = False il initialise MyExpansion
         '                         2/ si Table = True il crée en plus la Table des Mesures
-        Public Function NouvelEssai(ByVal Table As Boolean) As EssaiExpansion
+        Public Function NouvelEssai(ByVal Table As Boolean) As Essai_Expansion
             Dim ObjetDataRow As DataRow
             With MyExpansion
                 RefEssai = ""
@@ -453,10 +452,10 @@ Namespace GaiaPressCoreV17.Models
             End With
             MyExpansionNouvelleMesure(0, 0, 0)
 
-            If Table Then ' On ajoute un essai à MonConstructionSite.Tables("LesEssaisExpansionPropre") seulement si Table est vrai
-                If MonConstructionSite.Tables("LesEssaisExpansionPropre") Is Nothing Then
-                    MonConstructionSite.Tables.Add("LesEssaisExpansionPropre")
-                    With MonConstructionSite.Tables("LesEssaisExpansionPropre")
+            If Table Then ' On ajoute un essai à MonChantier.Tables("LesEssaisExpansionPropre") seulement si Table est vrai
+                If MonChantier.Tables("LesEssaisExpansionPropre") Is Nothing Then
+                    MonChantier.Tables.Add("LesEssaisExpansionPropre")
+                    With MonChantier.Tables("LesEssaisExpansionPropre")
                         .Columns.Add("refEssai", GetType(String))
                         .Columns.Add("refSonde", GetType(String))
                         .Columns.Add("nomEssai", GetType(String))
@@ -488,7 +487,7 @@ Namespace GaiaPressCoreV17.Models
 
                     MaListeSonde.Tables("LesEssaisExpansionPropre").Rows.Add(ObjetDataRow)
 
-                    'MonConstructionSite.Tables("LesEssaiForage").Rows.Add()
+                    'MonChantier.Tables("LesEssaiForage").Rows.Add()
                 End If
             End If
 
@@ -896,7 +895,7 @@ Namespace GaiaPressCoreV17.Models
 
                 ' Mise à jour des poids
                 For i = 0 To MesureCount - 1
-                    Wi(i) = Poidsi(PrP, PrV, Bet1)
+                    Wi(i) = Poidsi(Prp, PrV, Bet1)
                 Next i
 
                 ' Mise à jour de l'Erreur
@@ -936,7 +935,7 @@ Namespace GaiaPressCoreV17.Models
             ' ----------------------------------------------------------
             ' Calcul de la précision sur le volume de la sonde Vs
             With MySonde
-                Ls = .ls
+                Ls = .Ls
             End With
             PrecisVs = SigmaVs(Ls, Di, PrLong, PrDiam, PrecisVc)
             PrRegres = SigR
@@ -944,7 +943,7 @@ Namespace GaiaPressCoreV17.Models
             ' affectation des résultats
             If Not poly.Erreur Then
                 'With MyExpansion
-                 coefficientA = Math.Round(poly.A1, 7)
+                coefficientA = Math.Round(poly.A1, 7)
                 Vc = Math.Round(poly.A0, 1)
                 MySonde.SetVc(Vc)
                 MyExpansion.SetVc(Vc)
@@ -952,9 +951,9 @@ Namespace GaiaPressCoreV17.Models
                 Vs = MySonde.Vs
                 PrecisA = SigR / (SX2 ^ 0.5)
                 MySonde.PrecisA = PrecisA
-                MySonde.refEssai = RefEssai
-                MySonde.refSonde = RefSonde
-                MySonde.PrP = PrP
+                MySonde.RefEssai = RefEssai
+                MySonde.RefSonde = RefSonde
+                MySonde.PrP = Prp
                 MySonde.PrV = PrV
                 MySonde.PrLong = PrLong
                 'End With
@@ -1000,23 +999,23 @@ Namespace GaiaPressCoreV17.Models
                         MsgBox("La précision sur le volume est nulle, prv =" & PrV)
                 End Select
             End If
-            If PrP = 0 Then
+            If Prp = 0 Then
                 Select Case Lang
                     Case 0
-                        MsgBox("The precision on the pressure is null, prp =" & PrP)
+                        MsgBox("The precision on the pressure is null, prp =" & Prp)
                     Case 1
-                        MsgBox("La précision sur la pression est nulle, prp =" & PrP)
+                        MsgBox("La précision sur la pression est nulle, prp =" & Prp)
                 End Select
             End If
-            If MySonde.typeSonde = 0 Or MySonde.typeSonde = 1 Then  ' Cas des sondes G et E
+            If MySonde.TypeSonde = 0 Or MySonde.TypeSonde = 1 Then  ' Cas des sondes G et E
                 Ep0 = MySonde.EpMembraneMesure + MySonde.EpMembraneGarde
-                Re = Sqrt(MySonde.Vs / (Pi * MySonde.ls / 10))
+                Re = Sqrt(MySonde.Vs / (PI * MySonde.Ls / 10))
                 Ri0 = Re - Ep0 / 10
             End If
 
-            If MySonde.typeSonde = 2 Or MySonde.typeSonde = 3 Then ' Cas des Tubes fendus Court et Long
-                Ep0 = MySonde.EpMembraneMesure + MySonde.EpMembraneGarde + MySonde.epTubeFendu
-                Re = Sqrt(MySonde.Vs / (Pi * MySonde.ls / 10))
+            If MySonde.TypeSonde = 2 Or MySonde.TypeSonde = 3 Then ' Cas des Tubes fendus Court et Long
+                Ep0 = MySonde.EpMembraneMesure + MySonde.EpMembraneGarde + MySonde.EpTubeFendu
+                Re = Sqrt(MySonde.Vs / (PI * MySonde.Ls / 10))
                 Ri0 = Re - Ep0 / 10
             End If
 
@@ -1029,17 +1028,17 @@ Namespace GaiaPressCoreV17.Models
                 'X(i) = Mesures(0, i)    ' Pression
                 'Vi = Mesures(1, i)      ' Volume
 
-                If MySonde.typeSonde = 0 Or MySonde.typeSonde = 1 Then   ' Cas des sondes G et E
+                If MySonde.TypeSonde = 0 Or MySonde.TypeSonde = 1 Then   ' Cas des sondes G et E
                     ' Vi est le Volume initial INERTE de la sonde
-                    Vi = PI * Ri0 ^ 2 * MySonde.ls / 10 + Vi
+                    Vi = PI * Ri0 ^ 2 * MySonde.Ls / 10 + Vi
                     ' Ri est la rayon interne initial de la sonde
-                    Ri = Sqrt(Vi / (PI * MySonde.ls / 10))
+                    Ri = Sqrt(Vi / (PI * MySonde.Ls / 10))
                     ' Ep est la différence entre le rayon interne du Tubede calibration
                     ' et le rayon externe de la sonde
                     Di = MyExpansion.GetDi
                     Ep = Di / 20 - Ri
                     With MySonde
-                        Select Case .typeSonde
+                        Select Case .TypeSonde
                             Case 1 And 2
                                 If Ep < 0 Then
                                     Select Case Lang
@@ -1053,7 +1052,7 @@ Namespace GaiaPressCoreV17.Models
                                 End If
 
                             Case 3 And 4
-                                If Ep < .epTubeFendu Then
+                                If Ep < .EpTubeFendu Then
                                     Select Case Lang
                                         Case 0
                                             MsgBox("Calculation Error : The thickness of the membrane is smaller than the slotted tube - ep = " & Ep)
@@ -1066,9 +1065,9 @@ Namespace GaiaPressCoreV17.Models
                         End Select
                     End With
                 End If
-                If MySonde.typeSonde = 2 Or MySonde.typeSonde = 3 Then  ' Cas des Tubes fendus Court et Long
-                    Vi = PI * Ri0 ^ 2 * MySonde.ls / 10 + Vi
-                    Ri = Sqrt(Vi / (PI * MySonde.ls / 10))
+                If MySonde.TypeSonde = 2 Or MySonde.TypeSonde = 3 Then  ' Cas des Tubes fendus Court et Long
+                    Vi = PI * Ri0 ^ 2 * MySonde.Ls / 10 + Vi
+                    Ri = Sqrt(Vi / (PI * MySonde.Ls / 10))
                     Ep = Di / 20 - Ri
                 End If
 
@@ -1082,8 +1081,8 @@ Namespace GaiaPressCoreV17.Models
             A1 = poly.A1
             B = poly.A1
             MySonde.B = B
-            MyExpansion. coefficientB = B
-            MyExpansion. EpMembrane = A0 * 10
+            MyExpansion.coefficientB = B
+            MyExpansion.EpMembrane = A0 * 10
 
             Stud = ProbStudent_InverseTab(MesureCount - 2)
 
@@ -1108,7 +1107,7 @@ Namespace GaiaPressCoreV17.Models
                 For i = 0 To MesureCount - 1
                     Yd(i) = A0 + A1 * X(i)
                     Sig2 = Sig2 + (Y(i) - Yd(i)) ^ 2
-                    Wi(i) = 1 / (PrV ^ 2 + (A1 * PrP) ^ 2)
+                    Wi(i) = 1 / (PrV ^ 2 + (A1 * Prp) ^ 2)
                     SwiEy2 = SwiEy2 + Wi(i) * (Y(i) - Yd(i)) ^ 2
                     Swi = Swi + Wi(i)
                     SwiXi = SwiXi + Wi(i) * X(i)
@@ -1180,7 +1179,7 @@ Namespace GaiaPressCoreV17.Models
 
                 ' Mise à jour des poids
                 For i = 0 To MesureCount - 1
-                    Wi(i) = Poidsi(PrP, PrV, Bet1)
+                    Wi(i) = Poidsi(Prp, PrV, Bet1)
                 Next i
 
                 ' Mise à jour de l'Erreur
@@ -1223,7 +1222,7 @@ Namespace GaiaPressCoreV17.Models
             ' Calcul de la précision sur le volume de la sonde Vs
             ' -----------------------------------------------------------
             With MySonde
-                Ls = .ls
+                Ls = .Ls
             End With
             PrecisVs = SigmaVs(Ls, Di, PrLong, PrDiam, PrecisVc)
             PrRegres = SigR
@@ -1232,27 +1231,27 @@ Namespace GaiaPressCoreV17.Models
             ' affectation des résultats
             If Not poly.Erreur Then
                 With MyExpansion
-                    . coefficientB = Math.Round(poly.A1, 9)
+                    .coefficientB = Math.Round(poly.A1, 9)
                     MySonde.B = Math.Round(poly.A1, 9)
-                    . EpMembrane = Math.Round(poly.A0, 9) * 10
-                    . PrecisB = SigB
+                    .EpMembrane = Math.Round(poly.A0, 9) * 10
+                    .PrecisB = SigB
                     '.EpMembrane = PrEp0 * 10  ' conversion de l'épaisseur en mm
                     MySonde.PrecisB = SigB
                     MySonde.EpInitMembrane = Math.Round(poly.A0, 9) * 10
                     MySonde.PrEpInitMembrane = PrEp0 * 10   ' conversion de l'épaisseur en mm
 
-                    If MySonde.typeSonde = 0 Or MySonde.typeSonde = 1 Then
+                    If MySonde.TypeSonde = 0 Or MySonde.TypeSonde = 1 Then
                         ' Cas de la sonde nue - on considère que seul la membrane de la cellule de garde s'amincit
                         MySonde.EpInitMembrane = Math.Round(poly.A0, 9) * 10
                         MySonde.PrEpInitMembrane = PrEp0 * 10   ' conversion de l'épaisseur en mm
-                        MyExpansion. EpMembrane = MySonde.EpInitMembrane
-                        MyExpansion. PrEpMembrane = MySonde.PrEpInitMembrane
+                        MyExpansion.EpMembrane = MySonde.EpInitMembrane
+                        MyExpansion.PrEpMembrane = MySonde.PrEpInitMembrane
                     Else
                         ' Cas du Tube fendu 
                         MySonde.EpInitMembrane = Math.Round(poly.A0, 9) * 10
                         MySonde.PrEpMembraneMesure = PrEp0 * 10   ' conversion de l'épaisseur en mm
-                        MyExpansion. EpMembrane = MySonde.EpInitMembrane
-                        MyExpansion. PrEpMembrane = MySonde.PrEpInitMembrane
+                        MyExpansion.EpMembrane = MySonde.EpInitMembrane
+                        MyExpansion.PrEpMembrane = MySonde.PrEpInitMembrane
                     End If
                 End With
 
@@ -1274,7 +1273,7 @@ Namespace GaiaPressCoreV17.Models
         Function SigmaVs(ByVal Ls As Single, ByVal Di As Single, ByVal SigLs As Single, ByVal SigDi As Single, ByVal SigVp As Single) As Single
             ' Student = system.windows.forms.application.WorksheetFunction.Loi.Student.Inverse(0.341, N)
             ' Cas d'une nouvelle mesure de Vp
-            SigmaVs = Sqrt(0.0625 * Pi ^ 2 * (Di / 10) ^ 4 * (SigLs / 10) ^ 2 + 0.25 * Pi ^ 2 * (Ls / 10) ^ 2 * (Di / 10) ^ 2 * (SigDi / 10) ^ 2) + SigVp
+            SigmaVs = Sqrt(0.0625 * PI ^ 2 * (Di / 10) ^ 4 * (SigLs / 10) ^ 2 + 0.25 * PI ^ 2 * (Ls / 10) ^ 2 * (Di / 10) ^ 2 * (SigDi / 10) ^ 2) + SigVp
             '    SigmaVp = Student * Sr * Sqr(1 / N + (X - xMoy) ^ 2 / E2x)
         End Function
 

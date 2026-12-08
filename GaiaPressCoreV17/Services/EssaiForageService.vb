@@ -1,13 +1,15 @@
 ﻿Imports System.Linq
+Imports GaiaPressCoreV17.Services
 Imports GaiaPressCoreV17.Models
+Imports GaiaPressCoreV17.Data
 Imports Microsoft.EntityFrameworkCore
 Imports System.Collections.Generic
 
-Namespace GaiaPressCoreV17.Services
+Namespace Services
 
     Public Class EssaiForageService
 
-        Private _dbContext As GaiaPressDbContext
+        Private _dbContext As GaiaPress_Db_Context
 
         Private _listeEssaiForageSession As List(Of Essai_Forage)
 
@@ -20,7 +22,7 @@ Namespace GaiaPressCoreV17.Services
         '=========================================================================
         ' ✅ Constructeur qui injecte le DbContext
         '=========================================================================
-        Public Sub New(dbContext As GaiaPressDbContext)
+        Public Sub New(dbContext As GaiaPress_Db_Context)
             _dbContext = dbContext
             _listeEssaiForageSession = New List(Of Essai_Forage)()
         End Sub
@@ -62,7 +64,7 @@ Namespace GaiaPressCoreV17.Services
             End If
 
             Return _listeEssaiForageSession.FirstOrDefault(
-        Function(e) e.refEssai = refEssai)
+        Function(e) e.RefEssai = refEssai)
         End Function
 
         'Public Function UpdateEssaiForage(essai As EssaiForage) As EssaiForage
@@ -94,10 +96,10 @@ Namespace GaiaPressCoreV17.Services
 
             If essai Is Nothing Then Return False
 
-                _dbContext.ListeEssaiForageDb.Remove(essai)
-                Await _dbContext.SaveChangesAsync()
-                Return True
-            End Function
+            _dbContext.ListeEssaiForageDb.Remove(essai)
+            Await _dbContext.SaveChangesAsync()
+            Return True
+        End Function
 
 
 
@@ -127,7 +129,7 @@ Namespace GaiaPressCoreV17.Services
         ' ===============================================================================
 
         ''' <summary>
-        ''' Add un essai forage au ConstructionSite
+        ''' Add un essai forage au Chantier
         ''' </summary>
         ' Charger les essais depuis la base vers la mémoire
         Public Async Function ChargerEssaisDepuisBase() As Task
@@ -147,7 +149,7 @@ Namespace GaiaPressCoreV17.Services
         'End Sub
 
         Public Sub SaveEssaiForage(essaiForage As Essai_Forage)
-            If essaiForage.refEssai = "" Then
+            If essaiForage.RefEssai = "" Then
                 _dbContext.ListeEssaiForageDb.Add(essaiForage)
             Else
                 _dbContext.ListeEssaiForageDb.Update(essaiForage)
@@ -193,11 +195,11 @@ Namespace GaiaPressCoreV17.Services
             '       Return essai
             '    End Function
 
-            Dim essai As Essai_Forage = GetEssaiForageByRefEssai(NouvelEssai.refEssai)
+            Dim essai As Essai_Forage = GetEssaiForageByRefEssai(NouvelEssai.RefEssai)
             If essai IsNot Nothing Then
                 essai.RefChantier = NouvelEssai.RefChantier
                 essai.RefForage = NouvelEssai.RefForage
-                essai.refEssai = NouvelEssai.refEssai
+                essai.RefEssai = NouvelEssai.RefEssai
                 essai.refSonde = NouvelEssai.refSonde
                 essai.refEssaiResistancePropre = NouvelEssai.refEssaiResistancePropre
                 essai.refEssaiExpansionPropre = NouvelEssai.refEssaiExpansionPropre

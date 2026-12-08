@@ -2,15 +2,15 @@
 Imports System.IO
 ' Imports pour GaiaPress
 Imports Microsoft.AspNetCore.Mvc
-' Imports pour Entity Framework Core
 Imports Microsoft.EntityFrameworkCore
-' Imports pour QuestPDF
-Imports QuestPDF.Fluent
+Imports GaiaPressCoreV17.Services
 Imports GaiaPressCoreV17.Data
+Imports QuestPDF.Fluent
+'Imports GaiaPressCoreV17.Data
 Imports GaiaPressCoreV17.Models
 Imports System.Threading
 
-Namespace GaiaPressCoreV17.Logic
+Namespace Logic
 
     ''' <summary>
     ''' Classe de logique métier pour la gestion des essais de forage.
@@ -19,15 +19,22 @@ Namespace GaiaPressCoreV17.Logic
         Inherits ControllerBase
 
         ' ✅ Déclarer _dbContext avec le bon type
-        Public _dbContext As GaiaPressDbContext
-        Public _context As GaiaPressDbContext
+        Public _dbContext As GaiaPress_Db_Context
+        Public _context As GaiaPress_Db_Context
+
+        Private ReadOnly _service As IForageService
 
         ' Propriété pour stocker l'essai de forage actuel
         Public Property MonEssaiForage As Essai_Forage
         Public Property MyEssaiForage As Essai_Forage
 
-        ' Propriété pour stocker le ConstructionSite associé
-        'Public Property MonConstructionSite As LesConstructionSite
+        ' Propriété pour stocker le Chantier associé
+        'Public Property MonChantier As LesChantier
+
+        Public Sub New(dbContext As GaiaPress_Db_Context, service As IForageService)
+            _dbContext = dbContext
+            _service = service
+        End Sub
 
         ''' <summary>
         ''' Définit l'essai de forage actuel.
@@ -37,10 +44,10 @@ Namespace GaiaPressCoreV17.Logic
         End Sub
 
         ''' <summary>
-        ''' Définit le ConstructionSite associé.
+        ''' Définit le Chantier associé.
         ''' </summary>
-        'Public Sub SetMonConstructionSite(ConstructionSite As LesConstructionSite)
-        '    MonConstructionSite = ConstructionSite
+        'Public Sub SetMonChantier(Chantier As LesChantier)
+        '    MonChantier = Chantier
         'End Sub
 
         ''' <summary>
@@ -53,7 +60,7 @@ Namespace GaiaPressCoreV17.Logic
             optionsBuilder.UseSqlServer("GaiaPress")
 
             ' Instancier _dbContext avec les options
-            _dbContext = New GaiaPressDbContext(optionsBuilder.Options)
+            _dbContext = New GaiaPress_Db_Context(optionsBuilder.Options)
             _context = _dbContext
         End Sub
 
@@ -213,8 +220,8 @@ Namespace GaiaPressCoreV17.Logic
                                                                            ' Espacement
                                                                            column.Item().PaddingVertical(5)
 
-                                                                           ' ConstructionSite associé
-                                                                           column.Item().Text("ConstructionSite : " & essai. RefChantier).
+                                                                           ' Chantier associé
+                                                                           column.Item().Text("Chantier : " & essai. RefChantier).
                                                                                FontSize(12)
 
                                                                            ' Espacement

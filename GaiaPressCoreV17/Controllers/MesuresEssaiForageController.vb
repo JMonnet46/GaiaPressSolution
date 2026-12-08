@@ -3,7 +3,7 @@ Imports GaiaPressCoreV17.Models
 Imports GaiaPressCoreV17.Services
 Imports Microsoft.AspNetCore.Mvc
 
-Namespace GaiaPressCoreV17.Controllers
+Namespace Controllers
 
     ''' <summary>
     ''' Contrôleur API pour la gestion des essais de forage.

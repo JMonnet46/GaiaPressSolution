@@ -1,6 +1,6 @@
 ﻿Imports Microsoft.AspNetCore.Mvc
 
-Namespace GaiaPressCoreV17.Controllers
+Namespace Controllers
     <ApiController>
     <Route("api/[controller]")>
     Public Class PressioController
