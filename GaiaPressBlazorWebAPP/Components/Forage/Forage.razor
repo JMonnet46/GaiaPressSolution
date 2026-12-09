@@ -216,7 +216,7 @@
         Console.WriteLine($"NavigateToTestList : RefForage = '{selectedForage?.RefForage}'");
         if (selectedForage != null && !string.IsNullOrEmpty(selectedForage.RefForage))
         {
-            Navigation.NavigateTo($"/Test/{selectedForage.RefForage}");
+            Navigation.NavigateTo($"/TestList/{selectedForage.RefForage}");
         }
     }
 

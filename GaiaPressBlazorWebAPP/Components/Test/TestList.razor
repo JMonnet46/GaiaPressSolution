@@ -1,0 +1,67 @@
+﻿@page "/TestList/{RefForage}"
+@using GaiaPressBlazorWebAPP.Interfaces
+@using GaiaPressCoreV17.Models
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject ITestService TestService
+
+<PageTitle>Essais - @RefForage</PageTitle>
+
+<div class="container-fluid mt-3">
+    <h4>Essais du forage : @RefForage</h4>
+
+    @if (_essais == null)
+    {
+        <p>Chargement...</p>
+    }
+    else if (_essais.Count == 0)
+    {
+        <p>Aucun essai pour ce forage.</p>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr><th>Référence</th><th>Nom</th><th>Date</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in _essais)
+                {
+                    <tr>
+                        <td>@e.RefEssai</td>
+                        <td>@e.nomEssai</td>
+                        <td>@(e.dateEssai?.ToString("dd/MM/yyyy"))</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" @onclick="() => OuvrirEssai(e.RefEssai)">
+                                Ouvrir
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <button class="btn btn-success me-2" @onclick="NouveauEssai">Nouvel essai</button>
+    <button class="btn btn-secondary" @onclick="RetourForage">Retour forage</button>
+</div>
+
+@code {
+    [Parameter] public string? RefForage { get; set; }
+
+    private List<Essai_Forage>? _essais;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _essais = await TestService.GetEssaisByForageRefAsync(RefForage ?? string.Empty);
+    }
+
+    private void OuvrirEssai(string? refEssai) =>
+        Navigation.NavigateTo($"/NewTest/{RefForage}/{refEssai}");
+
+    private void NouveauEssai() =>
+        Navigation.NavigateTo($"/NewTest/{RefForage}");
+
+    private void RetourForage() =>
+        Navigation.NavigateTo($"/Forage/{RefForage}");
+}
