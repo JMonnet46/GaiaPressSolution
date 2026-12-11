@@ -10,6 +10,7 @@
 @inject LocalizationService Loc
 @inject AuthService AuthService
 
+@* ----------- MainLayout.razor ------------------*@
 @* Menu principal en haut de l'écran *@
 <div class="page">
     <div class="sidebar">
@@ -25,7 +26,7 @@
             <FileMenu />
             <NavLink href="/Forage">@Loc["Forage"]</NavLink>
             <NavLink href="/Test">@Loc["Test"]</NavLink>
-            <NavLink href="/Probe">@Loc["Probe"]</NavLink>
+            <NavLink href="@ProbeUrl">@Loc["Probe"]</NavLink>
             <NavLink href="/Soil">@Loc["Soil"]</NavLink>
         </div>
 
@@ -42,6 +43,8 @@
 </div>
 
 @code {
+    private string ProbeUrl = "/Probe";
+
     protected override async Task OnInitializedAsync()
     {
         // Initialiser l'authentification (récupère l'utilisateur depuis localStorage)
@@ -50,6 +53,21 @@
         // S'abonner aux changements d'état d'authentification
         AuthService.OnAuthStateChanged += OnAuthStateChanged;
         Loc.LanguageChanged += StateHasChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Appel JS autorisé uniquement après le premier rendu (prerendering)
+            var forage = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "gaiaPress_currentForage");
+            var essai = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "gaiaPress_currentEssai");
+            if (!string.IsNullOrEmpty(forage) && !string.IsNullOrEmpty(essai))
+            {
+                ProbeUrl = $"/Probe/{forage}/{essai}";
+                StateHasChanged();
+            }
+        }
     }
 
     private void OnAuthStateChanged()

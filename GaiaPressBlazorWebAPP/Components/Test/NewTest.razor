@@ -113,7 +113,7 @@
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">Classe de précision</label>
                     <div class="col-7">
-                        <select class="form-select" @bind="test.ClassePrecision" @onchange="OnClassePrecisionChanged">
+                        <select class="form-select" @bind="test.ClassePrecision" @bind:after="OnClassePrecisionChanged">
                             <option value="A">A</option>
                             <option value="B">B</option>
                             <option value="C">C</option>
@@ -155,6 +155,10 @@
     <!-- ================= BOUTONS ================= -->
     <div class="mb-3">
         <button type="button" class="btn btn-success me-2" @onclick="Valider">Enregistrer</button>
+        @if (!EstNouvel)
+        {
+            <button type="button" class="btn btn-primary me-2" @onclick="GoToProbe">Probe</button>
+        }
         <button type="button" class="btn btn-secondary me-2" @onclick="Annuler">Annuler</button>
         <button type="button" class="btn btn-outline-dark" @onclick="Fermer">Fermer</button>
     </div>
@@ -185,6 +189,44 @@
 
     protected override void OnInitialized() => Loc.LanguageChanged += OnLanguageChanged;
 
+    private void OnClassePrecisionChanged()
+    {
+        switch (test.ClassePrecision)
+        {
+            case "A":
+                test.PrecisionVolume = 2;
+                test.PrecisionPression = 25;
+                test.PrecisionDiametre = 0.1;
+                test.PrecisionEpaisseur = 0.1;
+                test.PrecisionLongueur = 1;
+                test.PrecisionPoidsVol = 0.1;
+                test.PrecisionProfondeur = 0.2;
+                test.PrecisionTemps = 1;
+                break;
+            case "B":
+                test.PrecisionVolume = 1;
+                test.PrecisionPression = 15;
+                test.PrecisionDiametre = 0.1;
+                test.PrecisionEpaisseur = 0.1;
+                test.PrecisionLongueur = 1;
+                test.PrecisionPoidsVol = 0.1;
+                test.PrecisionProfondeur = 0.2;
+                test.PrecisionTemps = 0.5;
+                break;
+            default: // "C"
+                test.PrecisionVolume = 0.1;
+                test.PrecisionPression = 10;
+                test.PrecisionDiametre = 0.1;
+                test.PrecisionEpaisseur = 0.1;
+                test.PrecisionLongueur = 1;
+                test.PrecisionPoidsVol = 0.1;
+                test.PrecisionProfondeur = 0.2;
+                test.PrecisionTemps = 0.5;
+                break;
+        }
+        Recalculer();
+    }
+
     protected override async Task OnParametersSetAsync()
     {
         if (EstNouvel)
@@ -207,7 +249,7 @@
             {
                 ChantierAssocie = essai.RefChantier ?? "";
                 test = MapVersModel(essai);
-                AppliquerClassePrecision();
+                // En mode édition, on conserve les précisions telles que chargées depuis la BD
             }
             else
             {
@@ -236,12 +278,6 @@
         PrecisionPression = e.PrecisPression ?? 0,
         ClassePrecision = e.ClassPrecis switch { 1 => "A", 2 => "B", _ => "C" }
     };
-
-    private void OnClassePrecisionChanged(ChangeEventArgs e)
-    {
-        test.ClassePrecision = e.Value?.ToString() ?? "C";
-        AppliquerClassePrecision();
-    }
 
     private void AppliquerClassePrecision()
     {
@@ -291,6 +327,12 @@
         test.P0 = (float)Math.Round(Nu / (1 - Nu) * sigmaz, 0);
     }
 
+    private void GoToProbe()
+    {
+        if (!string.IsNullOrEmpty(RefEssai))
+            Navigation.NavigateTo($"/Probe/{RefForage}/{RefEssai}");
+    }
+
     private async Task Enregistrer()
     {
         MessageErreur = null;
@@ -311,7 +353,7 @@
         {
             var essai = new Essai_Forage
             {
-                RefEssai = test.Reference,
+                RefEssai = test.Reference,   // en mode édition : conserve la référence d'origine (ex: RefSP1_1)
                 RefChantier = ChantierAssocie,
                 RefForage = RefForage,
                 nomEssai = test.NomEssai,
@@ -331,10 +373,12 @@
                 PrecisVolume = (float)test.PrecisionVolume,
                 PrecisPression = (float)test.PrecisionPression
             };
-            essai.InitialiserDepuisContexte();
 
             if (EstNouvel)
             {
+                // Génération de la référence UNIQUEMENT pour un nouvel essai
+                essai.InitialiserDepuisContexte();
+                test.Reference = essai.RefEssai;
                 await TestService.AddEssaiAsync(essai);
                 MessageSucces = $"Essai {test.Reference} créé.";
             }

@@ -36,7 +36,15 @@ namespace GaiaPressBlazorWebAPP.Services
 
         public async Task UpdateEssaiAsync(Essai_Forage essai)
         {
-            _context.ListeEssaiForageDb.Update(essai);
+            var existant = await _context.ListeEssaiForageDb
+                .FirstOrDefaultAsync(e => e.RefEssai == essai.RefEssai);
+
+            if (existant == null)
+                throw new InvalidOperationException($"Essai {essai.RefEssai} introuvable.");
+
+            // Copier les valeurs modifiées sur l'instance déjà suivie
+            _context.Entry(existant).CurrentValues.SetValues(essai);
+
             await _context.SaveChangesAsync();
         }
 

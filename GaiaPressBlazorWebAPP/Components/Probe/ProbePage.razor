@@ -1,0 +1,292 @@
+﻿@page "/Probe/{RefForage}/{RefEssai}"
+@rendermode InteractiveServer
+@implements IDisposable
+@using GaiaPressBlazorWebAPP.Models
+@using GaiaPressBlazorWebAPP.Services
+@using GaiaPressBlazorWebAPP.Interfaces
+@using GaiaPressCoreV17.Models
+@using ModelsGaia = GaiaPressCoreV17.Models.Probe @* ADAPTER au vrai namespace de votre classe Probe *@
+@inject NavigationManager Navigation
+@inject LocalizationService Loc
+@inject ITestService TestService
+@inject GaiaPress_Db_Context Db
+
+<PageTitle>Sonde : @RefEssai</PageTitle>
+
+<div class="container-fluid mt-3">
+    <h4>@T("Sonde de l'essai", "Probe of the test") : @RefEssai</h4>
+
+    @if (!string.IsNullOrEmpty(MessageErreur))
+    {
+        <div class="alert alert-danger">@MessageErreur</div>
+    }
+    @if (!string.IsNullOrEmpty(MessageSucces))
+    {
+        <div class="alert alert-success">@MessageSucces</div>
+    }
+
+    <div class="row">
+        <!-- ============ COLONNE GAUCHE ============ -->
+        <div class="col-md-6">
+            <fieldset class="border p-3 mb-3">
+                <legend class="float-none w-auto px-2 fs-6">@T("Choix de la sonde utilisée pour l'essai", "Probe used for the test")</legend>
+
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@T("Choix de sonde utilisée", "Selected probe")</label>
+                    <div class="col-7">
+                        <select class="form-select" @bind="RefSondeChoisie" @bind:after="OnSondeChanged" disabled="@(!ModeModif)">
+                            <option value="">--</option>
+                            @foreach (var s in Sondes)
+                            {
+                                <option value="@s.RefSonde">@s.RefSonde</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <fieldset class="border p-3 mb-2">
+                    <legend class="float-none w-auto px-2 fs-6">@T("Propriétés de la sonde", "Probe properties")</legend>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Type de sonde", "Probe type")</label>
+                        <div class="col-7"><input class="form-control" value="@LibelleTypeSonde" readonly /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Diamètre du tube de calibration Ds (mm)", "Calibration tube diameter Ds (mm)")</label>
+                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Ds)" readonly /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Longueur de la cellule de garde Lg (mm)", "Guard cell length Lg (mm)")</label>
+                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Lg)" readonly /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Longueur de la cellule de mesure Ls (mm)", "Measuring cell length Ls (mm)")</label>
+                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Ls)" readonly /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Longueur totale déformable (mm)", "Total deformable length (mm)")</label>
+                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.lt)" readonly /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Volume sonde Vs (cm³)", "Probe volume Vs (cm³)")</label>
+                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Vs)" readonly /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Pour plus de détails", "For more details")</label>
+                        <div class="col-7">
+                            <button type="button" class="btn btn-outline-secondary" @onclick="AccederSonde">@T("Accéder à la Sonde", "Go to Probe")</button>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="mt-3">
+                    <button type="button" class="btn btn-outline-primary me-2" @onclick="ModifierSonde">@T("Modifier Sonde", "Edit Probe")</button>
+                    <button type="button" class="btn btn-success me-2" @onclick="OkSonde" disabled="@(!ModeModif)">@T("Ok Sonde", "Ok Probe")</button>
+                    <button type="button" class="btn btn-secondary" @onclick="AnnulerModif">@T("Annuler", "Cancel")</button>
+                </div>
+            </fieldset>
+
+            <!-- Précisions communes avec la page Test -->
+            <fieldset class="border p-3 mb-3">
+                <legend class="float-none w-auto px-2 fs-6">@T("Précisions (communes avec l'essai)", "Precisions (shared with the test)")</legend>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@T("Classe de précision", "Precision class")</label>
+                    <div class="col-7"><input class="form-control" value="@test.ClassePrecision" readonly /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@T("Précision pression", "Pressure precision")</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionPression" disabled="@(!ModeModif)" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@T("Précision volume", "Volume precision")</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionVolume" disabled="@(!ModeModif)" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@T("Précision volume sonde", "Probe volume precision")</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="PrecisVolSonde" disabled="@(!ModeModif)" /></div>
+                </div>
+            </fieldset>
+        </div>
+
+        <!-- ============ COLONNE DROITE ============ -->
+        <div class="col-md-6">
+            <fieldset class="border p-3 mb-3">
+                <legend class="float-none w-auto px-2 fs-6">@T("Essais de calibration de la sonde", "Probe calibration tests")</legend>
+
+                <!-- Résistance propre -->
+                <fieldset class="border p-3 mb-3">
+                    <legend class="float-none w-auto px-2 fs-6">@T("Résistance propre de la sonde", "Probe own resistance")</legend>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Essai de résistance propre", "Own resistance test")</label>
+                        <div class="col-7">
+                            <select class="form-select" @bind="RefResistanceChoisie" @bind:after="OnResistanceChanged" disabled="@(!ModeModif)">
+                                <option value="">--</option>
+                                @foreach (var r in EssaisResistance)
+                                {
+                                    <option value="@r.RefEssai">@r.RefEssai - @r.nomEssai</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-1"><label class="col-5">Coefficient A0</label><div class="col-7">@Fmt(Resistance?.A0)</div></div>
+                    <div class="row mb-1"><label class="col-5">Coefficient A1</label><div class="col-7">@Fmt(Resistance?.A1)</div></div>
+                    <div class="row mb-1"><label class="col-5">Coefficient A2</label><div class="col-7">@Fmt(Resistance?.A2)</div></div>
+                    <div class="row mb-1"><label class="col-5">Coefficient A3</label><div class="col-7">@Fmt(Resistance?.A3)</div></div>
+                    <div class="row mb-1"><label class="col-5">Pel (kPa)</label><div class="col-7">@Fmt(Resistance?.Pel)</div></div>
+                </fieldset>
+
+                <!-- Expansion propre -->
+                <fieldset class="border p-3 mb-3">
+                    <legend class="float-none w-auto px-2 fs-6">@T("Expansion propre de la sonde", "Probe own expansion")</legend>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Essai d'expansion propre", "Own expansion test")</label>
+                        <div class="col-7">
+                            <select class="form-select" @bind="RefExpansionChoisie" @bind:after="OnExpansionChanged" disabled="@(!ModeModif)">
+                                <option value="">--</option>
+                                @foreach (var x in EssaisExpansion)
+                                {
+                                    <option value="@x.RefEssai">@x.RefEssai - @x.nomEssai</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-1">
+                        <label class="col-4">Coefficient A</label><div class="col-3">@Fmt(Expansion?.coefficientA)</div>
+                        <label class="col-2">@T("Précision", "Precision")</label><div class="col-3">@Fmt(Expansion?.PrecisA)</div>
+                    </div>
+                    <div class="row mb-1">
+                        <label class="col-4">Coefficient B</label><div class="col-3">@Fmt(Expansion?.coefficientB)</div>
+                        <label class="col-2">@T("Précision", "Precision")</label><div class="col-3">@Fmt(Expansion?.PrecisB)</div>
+                    </div>
+                    <div class="row mb-1">
+                        <label class="col-4">Volume Vc (cm³)</label><div class="col-3">@Fmt(Expansion?.Vc)</div>
+                        <label class="col-2">@T("Précision", "Precision")</label><div class="col-3">@Fmt(Expansion?.PrecisVc)</div>
+                    </div>
+                    <div class="row mb-1">
+                        <label class="col-4">@T("Volume Sonde Vs (cm³)", "Probe volume Vs (cm³)")</label><div class="col-3">@Fmt(Expansion?.Vs)</div>
+                        <label class="col-2">@T("Précision", "Precision")</label><div class="col-3">@Fmt(Expansion?.PrecisVs)</div>
+                    </div>
+                    <div class="row mb-1">
+                        <label class="col-4">@T("Épaisseur membrane (mm)", "Membrane thickness (mm)")</label><div class="col-3">@Fmt(Expansion?.EpMembrane)</div>
+                        <label class="col-2">@T("Précision", "Precision")</label><div class="col-3">@Fmt(Expansion?.PrEpMembrane)</div>
+                    </div>
+                </fieldset>
+            </fieldset>
+        </div>
+    </div>
+
+    <!-- ============ PIED DE PAGE ============ -->
+    <hr />
+    <div class="row align-items-center">
+        <div class="col-3">@T("Nom du Forage", "Borehole name") : <strong>@RefForage</strong></div>
+        <div class="col-3">@T("Nom de l'Essai", "Test name") : <strong>@test.NomEssai</strong></div>
+        <div class="col-6 text-end">
+            <button type="button" class="btn btn-success me-2" @onclick="EnregistrerEssai">@T("Enregistrer Essai", "Save Test")</button>
+            <button type="button" class="btn btn-secondary" @onclick="Fermer">@T("Fermer", "Close")</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string RefForage { get; set; } = "";
+    [Parameter] public string RefEssai { get; set; } = "";
+
+    private TestDetailModel test = new();
+    private Essai_Forage? essaiBD;
+    private string? MessageErreur, MessageSucces;
+    private bool ModeModif = false;
+
+    private List<ProbePage> Sondes = new();
+    private List<Essai_Resistance> EssaisResistance = new();
+    private List<Essai_Expansion> EssaisExpansion = new();
+    private string? RefSondeChoisie, RefResistanceChoisie, RefExpansionChoisie;
+    private Essai_Resistance? Resistance;
+    private Essai_Expansion? Expansion;
+    private double PrecisVolSonde;
+
+    private ProbePage? SondeCourante => Sondes.FirstOrDefault(s => s.RefSonde == RefSondeChoisie);
+
+    // TypeSonde est un Int32 dans Probe : ADAPTER les libellés à votre enum
+    private string LibelleTypeSonde => SondeCourante is null ? "" : SondeCourante.TypeSonde switch
+    {
+        0 => "TubeFenduLongue",
+        1 => "TubeFenduCourte",
+        2 => "Monocellulaire",
+        _ => $"Type {SondeCourante.TypeSonde}"
+    };
+
+    private bool EstFrancais => Loc.CurrentLanguage == "fr-FR" || Loc.CurrentLanguage == "fr";
+    private string T(string fr, string en) => EstFrancais ? fr : en;
+    private static string Fmt(double? v) => v?.ToString("G7") ?? "";
+    private static string Fmt(float? v) => v?.ToString("G7") ?? "";
+    private void OnLanguageChanged() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Loc.LanguageChanged -= OnLanguageChanged;
+    protected override void OnInitialized() => Loc.LanguageChanged += OnLanguageChanged;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        MessageErreur = null;
+        essaiBD = await TestService.GetEssaiByRefAsync(RefEssai);
+        if (essaiBD is null) { MessageErreur = $"Essai {RefEssai} introuvable."; return; }
+
+        test = new TestDetailModel
+        {
+            Reference = essaiBD.RefEssai,
+            NomEssai = essaiBD.nomEssai,
+            ClassePrecision = essaiBD.ClassPrecis switch { 1 => "A", 2 => "B", _ => "C" },
+            PrecisionPression = essaiBD.PrecisPression ?? 0,
+            PrecisionVolume = essaiBD.PrecisVolume ?? 0
+        };
+        PrecisVolSonde = essaiBD.PrecisVolSonde ?? 0;
+
+        Sondes = await Db.Set<ProbePage>().AsNoTracking().ToListAsync();   // ADAPTER : DbSet des sondes
+
+        RefSondeChoisie = essaiBD.refSonde;
+        RefResistanceChoisie = essaiBD.refEssaiResistancePropre;
+        RefExpansionChoisie = essaiBD.refEssaiExpansionPropre;
+
+        await ChargerCalibrations();
+    }
+
+    private async Task ChargerCalibrations()
+    {
+        EssaisResistance = string.IsNullOrEmpty(RefSondeChoisie) ? new()
+            : await Db.Set<Essai_Resistance>().AsNoTracking().Where(r => r.RefSonde == RefSondeChoisie).ToListAsync();
+        EssaisExpansion = string.IsNullOrEmpty(RefSondeChoisie) ? new()
+            : await Db.Set<Essai_Expansion>().AsNoTracking().Where(x => x.RefSonde == RefSondeChoisie).ToListAsync();
+        Resistance = EssaisResistance.FirstOrDefault(r => r.RefEssai == RefResistanceChoisie);
+        Expansion = EssaisExpansion.FirstOrDefault(x => x.RefEssai == RefExpansionChoisie);
+    }
+
+    private async Task OnSondeChanged()
+    {
+        RefResistanceChoisie = RefExpansionChoisie = null;
+        await ChargerCalibrations();
+    }
+    private void OnResistanceChanged() => Resistance = EssaisResistance.FirstOrDefault(r => r.RefEssai == RefResistanceChoisie);
+    private void OnExpansionChanged() => Expansion = EssaisExpansion.FirstOrDefault(x => x.RefEssai == RefExpansionChoisie);
+
+    private void ModifierSonde() => ModeModif = true;
+    private async Task AnnulerModif() { ModeModif = false; await OnParametersSetAsync(); }
+    private void OkSonde() => ModeModif = false;
+    private void AccederSonde() { /* Navigation.NavigateTo($"/Sonde/{RefSondeChoisie}"); */ }
+    private void Fermer() => Navigation.NavigateTo($"/TestList/{RefForage}");
+
+    private async Task EnregistrerEssai()
+    {
+        MessageErreur = MessageSucces = null;
+        if (essaiBD is null) return;
+        try
+        {
+            essaiBD.refSonde = RefSondeChoisie;
+            essaiBD.refEssaiResistancePropre = RefResistanceChoisie;
+            essaiBD.refEssaiExpansionPropre = RefExpansionChoisie;
+            essaiBD.PrecisPression = (float)test.PrecisionPression;
+            essaiBD.PrecisVolume = (float)test.PrecisionVolume;
+            essaiBD.PrecisVolSonde = (float)PrecisVolSonde;
+            await TestService.UpdateEssaiAsync(essaiBD);
+            MessageSucces = $"Essai {essaiBD.RefEssai} enregistré.";
+            ModeModif = false;
+        }
+        catch (Exception ex) { MessageErreur = $"Échec de l'enregistrement : {ex.Message}"; }
+    }
+}
