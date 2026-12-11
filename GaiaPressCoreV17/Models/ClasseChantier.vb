@@ -36,7 +36,7 @@ Namespace Models
         Public Property ListEssaiForages As New List(Of Essai_Forage)
         Public Property ListMesuresForage As New List(Of MesureEssaiForage)
         Public Property ListSols As New List(Of Sol)
-        Public Property ListSondes As New List(Of Probe)
+        Public Property ListSondes As New List(Of Sonde)
 
         ' Propriétés de gestion (optionnel, avec préfixe  )
         Public Property IsSaved As Boolean = False
@@ -262,13 +262,13 @@ Namespace Models
         ' Gestion de   ListSondes
         ' ===============================================================================
         ' Add une sonde
-        Public Sub AddSonde(Sonde As Probe)
+        Public Sub AddSonde(Sonde As Sonde)
             Me.ListSondes.Add(Sonde)
         End Sub
 
         ' Get une Sonde
-        Public Function GetSonde(RefSonde As String) As Probe
-            For Each P As Probe In Me.ListSondes
+        Public Function GetSonde(RefSonde As String) As Sonde
+            For Each P As Sonde In Me.ListSondes
                 If RefSonde = RefSonde Then
                     Return P
                 End If
@@ -278,7 +278,7 @@ Namespace Models
 
         ' Delete une Sonde par référence
         Public Sub DeleteSonde(refsonde As String)
-            Dim SondeADelete As Probe = GetSonde(refsonde)
+            Dim SondeADelete As Sonde = GetSonde(refsonde)
             If SondeADelete IsNot Nothing Then
                 Me.ListSondes.Remove(SondeADelete)
             End If
@@ -288,9 +288,9 @@ Namespace Models
         ''' <summary>
         ''' Met à jour une sonde dans la liste  ListSondes.
         ''' </summary>
-        Public Sub MettreAJourSonde(NouvelleSonde As Probe)
+        Public Sub MettreAJourSonde(NouvelleSonde As Sonde)
             ' Get la sonde à modifier dans  ListSondes
-            Dim SondeAModifier As Probe = GetSonde(NouvelleSonde.RefSonde)
+            Dim SondeAModifier As Sonde = GetSonde(NouvelleSonde.RefSonde)
 
             If SondeAModifier IsNot Nothing Then
                 ' Mise à jour des propriétés de la sonde
@@ -395,7 +395,7 @@ Namespace Models
             ListEssaiForages = New List(Of Essai_Forage)
             ListMesuresForage = New List(Of MesureEssaiForage)
             ListSols = New List(Of Sol)
-            ListSondes = New List(Of Probe)
+            ListSondes = New List(Of Sonde)
 
             ' Initialisation des propriétés par défaut
             FichierChantier = "à remplir"

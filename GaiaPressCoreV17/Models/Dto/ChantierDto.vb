@@ -32,7 +32,7 @@ Namespace Models.Dto
         'Public Property  ListEssaiForages As New List(Of Essai_Forage)
         'Public Property  ListMesuresForage As New List(Of MesureEssaiForage)
         'Public Property  ListSols As New List(Of Sol)
-        'Public Property  ListSondes As New List(Of Probe)
+        'Public Property  ListSondes As New List(Of Sonde)
 
     End Class
 

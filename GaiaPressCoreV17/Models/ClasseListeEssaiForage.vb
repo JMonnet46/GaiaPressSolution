@@ -91,7 +91,7 @@ Namespace Models
         'End Sub
 
         ' ******************************************************************************************************************
-        ' Chargement dans Resistance ou Expansion des essais de Probe
+        ' Chargement dans Resistance ou Expansion des essais de Sonde
         ' Recherche d'un EssaiResistance ou EssaiExpansion dans ListeEssaiExpansionsDb ou ListeResistance par RefSonde
         ' Construction de la Liste des Resistance ou de la Liste des Expansions d'une Sonde
         ' ******************************************************************************************************************
@@ -100,7 +100,7 @@ Namespace Models
 
         '    ' Vérification de la sonde
         '    If MySonde Is Nothing Then
-        '        MySonde = New Probe() ' Ou votre classe Probe
+        '        MySonde = New Sonde() ' Ou votre classe Sonde
         '    End If
 
         '    ' Initialisation des listes
@@ -136,7 +136,7 @@ Namespace Models
         'End Sub
         'Public Sub SetListeResistanceExpansionParRefSonde(ByVal RefSonde As String, ByVal typeEssai As Integer)
         '    If MySonde Is Nothing Then
-        '        MySonde = New Probe()
+        '        MySonde = New Sonde()
         '    End If
 
         '    Select Case typeEssai

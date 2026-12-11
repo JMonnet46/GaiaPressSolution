@@ -239,9 +239,9 @@ Namespace Services
         'Public MyFrmForage As FrmForage
 
         ' Variables de Sondes
-        Public MySonde As Probe
+        Public MySonde As Sonde
         Public MyListeSonde As ListeSonde   ' Référence de la liste de sondes
-        Public MyListeSondeSession As List(Of Probe)
+        Public MyListeSondeSession As List(Of Sonde)
         Public MaListeSonde As New DataSet
         Public ObjetDataListeSonde As New System.Data.DataTable
         Public ObjetDataLesEssaisResistanceDbPropre As New System.Data.DataTable

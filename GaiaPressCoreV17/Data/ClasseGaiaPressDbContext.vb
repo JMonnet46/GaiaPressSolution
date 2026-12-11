@@ -17,7 +17,7 @@ Namespace Data
         Public Property ListeEssaiResistanceDb As DbSet(Of Essai_Resistance)
         Public Property ListeMesureEssaiResistanceDb As DbSet(Of MesureResistance)
         Public Property ListeSolDb As DbSet(Of Sol)
-        Public Property ListeSondeDb As DbSet(Of Probe)
+        Public Property ListeSondeDb As DbSet(Of Sonde)
 
         Public Sub New(options As DbContextOptions(Of GaiaPress_Db_Context))
             MyBase.New(options)
@@ -25,6 +25,19 @@ Namespace Data
 
         Protected Overrides Sub OnModelCreating(modelBuilder As ModelBuilder)
             MyBase.OnModelCreating(modelBuilder)
+
+            ' ListeSondeDb : la classe Sonde est la ligne stockée dans cette table.
+            modelBuilder.Entity(Of Sonde)(Sub(sonde)
+                                              sonde.ToTable("ListeSondeDb", "dbo")
+                                              sonde.HasKey(Function(s) s.RefSonde)
+                                          End Sub)
+
+            ' La collection métier ListSondes n'est pas une relation SQL.
+            ' Sans FK/navigation déclarée sur Sonde, la convention EF crée ici
+            ' une FK shadow UnChantierRefChantier sur Sonde.
+            modelBuilder.Entity(Of UnChantier)(Sub(chantier)
+                                                   chantier.Ignore(Function(c) c.ListSondes)
+                                               End Sub)
 
             ' Relation UnForage -> UnChantier via la FK RefChantier
             modelBuilder.Entity(Of UnForage)(Sub(forage)
@@ -51,17 +64,16 @@ Namespace Data
 
                                                      ' Relation vers UnForage (clé étrangère RefForage)
                                                      entity.HasOne(Function(e) e.Forage) _
-                                                      .WithMany(Function(f) f.Essais) _
-                                                      .HasForeignKey(Function(e) e.RefForage)
+                                                         .WithMany(Function(f) f.Essais) _
+                                                         .HasForeignKey(Function(e) e.RefForage)
 
                                                      ' Relation vers UnChantier (clé étrangère RefChantier)
                                                      entity.HasOne(Function(e) e.Chantier) _
-                  .WithMany(Function(c) c.ListEssaiForages) _
-                  .HasForeignKey(Function(e) e.RefChantier)
+                                                         .WithMany(Function(c) c.ListEssaiForages) _
+                                                         .HasForeignKey(Function(e) e.RefChantier)
                                                  End Sub)
         End Sub
-        Protected Overrides Sub OnConfiguring(optionsBuilder As DbContextOptionsBuilder)
-            optionsBuilder.UseSqlServer("Votre_String_De_Connexion")
-        End Sub
+
+        ' La configuration SQL Server est fournie via DbContextOptions (par ex. AddDbContext).
     End Class
 End Namespace

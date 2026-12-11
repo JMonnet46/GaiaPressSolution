@@ -6,7 +6,7 @@ Imports Microsoft.VisualBasic
 Imports GaiaPressCoreV17.Services
 
 Namespace Models
-    Public Class Probe
+    Public Class Sonde
 
         'Public connSonde As New OleDb.OleDbConnection()
         Public AdaptateurSondes As New OleDb.OleDbDataAdapter
@@ -302,7 +302,7 @@ Namespace Models
         End Function
 
         ' ******************************************************************************************************************
-        ' Chargement dans Resistance ou Expansion des essais de Probe
+        ' Chargement dans Resistance ou Expansion des essais de Sonde
         ' ******************************************************************************************************************
         Public Sub GetListeResistanceExpansionParRef(ByVal RefSonde As String, ByVal typeEssai As Integer)
             Dim i, EssaiCount As Integer
@@ -378,7 +378,7 @@ Namespace Models
         End Sub
 
         ' ******************************************************************************************************************
-        ' Recherche dans les listes MySonde.Resistance() ou Expansion() de Probe de l'essai de rang Index
+        ' Recherche dans les listes MySonde.Resistance() ou Expansion() de Sonde de l'essai de rang Index
         ' ******************************************************************************************************************
         Public Function GetEssaiResistanceParIndex(ByVal Index As Integer, ByVal typeEssai As Integer) As Essai_Resistance
 

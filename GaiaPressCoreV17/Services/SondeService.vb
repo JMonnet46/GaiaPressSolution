@@ -16,7 +16,7 @@ Namespace Services
         ' Gestion des Sondes
         '**************************************************************************
         ' Méthodes pour manipuler les DataTables
-        Public Sub AddSonde(NouvelleSonde As Probe)
+        Public Sub AddSonde(NouvelleSonde As Sonde)
             Dim row As DataRow = ObjetDataListeSonde.NewRow()
             row("refSonde") = NouvelleSonde.refSonde
             row("typeSonde") = NouvelleSonde.typeSonde
@@ -48,7 +48,7 @@ Namespace Services
             ObjetDataListeSonde.Rows.Add(row)
         End Sub
 
-        'Public Sub UpdateSonde(NouvelleSonde As Probe)
+        'Public Sub UpdateSonde(NouvelleSonde As Sonde)
         '    For Each row As DataRow In ObjetDataListeSonde.Rows
         '        If row("refSonde").ToString() = NouvelleSonde.refSonde Then
         '            row("refSonde") = NouvelleSonde.refSonde
@@ -92,7 +92,7 @@ Namespace Services
         ''' <summary>
         ''' Récupère une sonde par sa référence depuis ObjetDataListeSonde.
         ''' </summary>
-        Public Function GetSondeByRef(refSonde As String) As Probe
+        Public Function GetSondeByRef(refSonde As String) As Sonde
             ' Filtrer les lignes correspondantes dans ObjetDataListeSonde
             Dim rows() As DataRow = ObjetDataListeSonde.Select($"refSonde = '{refSonde}'")
 
@@ -101,8 +101,8 @@ Namespace Services
                 Return Nothing
             End If
 
-            ' Créer et retourner un nouvel objet Probe avec les valeurs de la DataRow
-            Return New Probe With {
+            ' Créer et retourner un nouvel objet Sonde avec les valeurs de la DataRow
+            Return New Sonde With {
             .RefSonde = If(rows(0)("refSonde") Is DBNull.Value, String.Empty, rows(0)("refSonde").ToString()),
             .TypeSonde = If(rows(0)("typeSonde") Is DBNull.Value, 0, CInt(rows(0)("typeSonde"))),
             .TypeDeformee = If(rows(0)("typeDeformee") Is DBNull.Value, 0, CInt(rows(0)("typeDeformee"))),
@@ -174,7 +174,7 @@ Namespace Services
                 Return Nothing
             End If
 
-            ' Créer et retourner un nouvel objet Probe avec les valeurs de la DataRow
+            ' Créer et retourner un nouvel objet Sonde avec les valeurs de la DataRow
             Return New Essai_Expansion With {
             .RefSonde = If(rows(0)("refSonde") Is DBNull.Value, String.Empty, rows(0)("refSonde").ToString()),
             .ClassPrecis = If(rows(0)("ClassPrecis") Is DBNull.Value, 0, CInt(rows(0)("ClassPrecis"))),
@@ -253,11 +253,11 @@ Namespace Services
 
         ''' <summary>
         ''' Récupère un essai de résistance par sa référence depuis ObjetDataEssaiResistancePropre.
-        ' Exemple de méthode modifiée pour accepter une Probe
-        Public Function GetEssaiResistanceByRef(refEssai As String, probe As Probe) As Essai_Resistance
+        ' Exemple de méthode modifiée pour accepter une Sonde
+        Public Function GetEssaiResistanceByRef(refEssai As String, Sonde As Sonde) As Essai_Resistance
             Try
 
-                ' ✅ Accéder à ObjetDataEssaiResistancePropre via l'instance de Probe
+                ' ✅ Accéder à ObjetDataEssaiResistancePropre via l'instance de Sonde
                 Dim tableEssais As DataTable = ObjetDataLesEssaisResistanceDbPropre
 
                 Dim rows() As DataRow = tableEssais.Select("refEssai = '" & refEssai.Replace("'", "''") & "'")
@@ -339,7 +339,7 @@ Namespace Services
                 Return Nothing
             End If
 
-            ' Créer et retourner un nouvel objet Probe avec les valeurs de la DataRow
+            ' Créer et retourner un nouvel objet Sonde avec les valeurs de la DataRow
             Return New MesureExpansion With {
             .RefEssai = If(rows(0)("refEssai") Is DBNull.Value, String.Empty, rows(0)("refEssai").ToString()),
             .IndiceMesure = If(rows(0)("IndiceMesure") Is DBNull.Value, String.Empty, rows(0)("IndiceMesure").ToString()),
@@ -394,7 +394,7 @@ Namespace Services
                 Return Nothing
             End If
 
-            ' Créer et retourner un nouvel objet Probe avec les valeurs de la DataRow
+            ' Créer et retourner un nouvel objet Sonde avec les valeurs de la DataRow
             Return New MesureExpansion With {
             .RefEssai = If(rows(0)("refEssai") Is DBNull.Value, String.Empty, rows(0)("refEssai").ToString()),
             .IndiceMesure = If(rows(0)("IndiceMesure") Is DBNull.Value, String.Empty, rows(0)("IndiceMesure").ToString()),
@@ -404,14 +404,14 @@ Namespace Services
         End Function
 
         ' ✅ Ajoutez ces méthodes à SondeService.vb
-        'Public Function UpdateSonde(refSonde As String, probe As Probe) As IActionResult
+        'Public Function UpdateSonde(refSonde As String, Sonde As Sonde) As IActionResult
         '            Try
         '                ' Logique pour mettre à jour la sonde dans la DataTable
         '                ' (Utilisez votre logique existante ici)
         '                For Each row As DataRow In ObjetDataListeSonde.Rows
         '                    If row("refSonde").ToString() = refSonde Then
         '                        ' Mettez à jour les champs de la sonde
-        '                        row("typeSonde") = probe.TypeSonde
+        '                        row("typeSonde") = Sonde.TypeSonde
         '                        ' Ajoutez ici les autres champs à mettre à jour
         '                        Return Ok(New With {Key .Message = "Sonde mise à jour avec succès."})
         '                    End If
@@ -449,7 +449,7 @@ Namespace Services
         End Sub
 
         ' ✅ Ajoutez ces méthodes à SondeService.vb (avant End Class)
-        Public Sub UpdateSonde(NouvelleSonde As Probe)
+        Public Sub UpdateSonde(NouvelleSonde As Sonde)
             For Each row As DataRow In ObjetDataListeSonde.Rows
                 If row("refSonde").ToString() = NouvelleSonde.RefSonde Then
                     row("refSonde") = NouvelleSonde.RefSonde

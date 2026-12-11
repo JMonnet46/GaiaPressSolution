@@ -11,7 +11,7 @@ Namespace Services
         ' ******************************************************
         '  Lecture des anciens fichiers Gaiapress
         ' ******************************************************
-        ' Passer l'instance de Probe (MySonde) à la méthode
+        ' Passer l'instance de Sonde (MySonde) à la méthode
         Dim essaiResistance = MySonde.GetEssaiResistanceParRef("ESSAI_001", 1)
 
         Public Function LectureEssaiTexte(FichierChantier As String, Essai As Essai_Forage) As Boolean
@@ -19,10 +19,10 @@ Namespace Services
 
             Dim i, l As Integer
             Dim TextLine As String
-            'Dim MySonde As Probe
+            'Dim MySonde As Sonde
 
             Call MyListeSonde.NouvelleSonde(True, True)
-            If MySonde Is Nothing Then MySonde = New Probe
+            If MySonde Is Nothing Then MySonde = New Sonde
             MySonde = MyListeSonde.GetSondeParIndex(MyListeSonde.GetSondeCount - 1)
             'Call MySonde.SuspendreEvents()
             Call Essai.SuspendreEvents()
@@ -177,7 +177,7 @@ errorFind:
             Dim Essai As Essai_Forage
             Dim EssaiResistance As Essai_Resistance
             Dim EssaiExpansion As Essai_Expansion
-            Dim Sonde As Probe
+            Dim Sonde As Sonde
             Dim MyExpansion As Essai_Expansion
             Dim MyResistance As Essai_Resistance
 
@@ -186,7 +186,7 @@ errorFind:
             Dim i, J, k, Temps, Index As Integer
             Dim TextLine, Chaine, NomForage, RefSonde, NomEssai As String
             Dim RefEssai As String
-            '    Dim MySonde As Probe
+            '    Dim MySonde As Sonde
             Dim vol15, vol30, vol60, Pres, cont, Def As Single
             Dim FinEssai As Boolean
             Dim MyTypeEssai As Integer
@@ -219,7 +219,7 @@ errorFind:
             Call MyListeSonde.NouvelleSonde(True, False)
 
             ' assignation à MySonde de la nouvelle sonde
-            If MySonde IsNot Nothing Then MySonde = New Probe
+            If MySonde IsNot Nothing Then MySonde = New Sonde
             MySonde = MyListeSonde.GetSondeParIndex(MyListeSonde.GetSondeCount - 1)
 
             ' Définition de la nouvelle référence de sonde
@@ -227,7 +227,7 @@ errorFind:
             '    FrmDialogSonde.Show
             '    FrmDialogSonde.SetFocus
 
-            '    Set Sonde = New Probe
+            '    Set Sonde = New Sonde
 
             Call MySonde.SuspendreEvents()
             Call MyEssaiForage.SuspendreEvents()
@@ -293,7 +293,7 @@ errorFind:
                                 essaiCalibInstance.RefEssai = "Expansion_001"
                                 essaiCalibInstance.nomEssai = "Essai de calibrage en Expansion"
                                 'MyExpansion = EssaiExpansion.NouvelEssaiExpansion(essaiCalibInstance, MySonde.P_Expansion, True)
-                                ' ✅ Corrigé : Passer MySonde (Probe) au lieu de MySonde.P_Expansion (List)
+                                ' ✅ Corrigé : Passer MySonde (Sonde) au lieu de MySonde.P_Expansion (List)
                                 MyExpansion = EssaiExpansion.NouvelEssai(True)
 
                                 ' Enregistrement du nom de l'essai d'expansion
@@ -432,7 +432,7 @@ errorFind:
 
                                 ' enregistrement de la sonde dans la liste des sondes
                                 Index = MyListeSonde.GetIndexSonde(MySonde.GetRefSonde)
-                                Call MyListeSonde.UpdateProbe(MySonde)
+                                Call MyListeSonde.UpdateSonde(MySonde)
 
                             End If ' Fin de lecture d'un essai d'expression propre --- Fin Expansion propre ---- Fin Expansion propre -
 
@@ -602,7 +602,7 @@ errorFind:
 
                                 ' enregistrement de la sonde dans la liste des sondes
                                 Index = MyListeSonde.GetIndexSonde(MySonde.GetRefSonde)
-                                Call MyListeSonde.UpdateProbe(MySonde)
+                                Call MyListeSonde.UpdateSonde(MySonde)
 
 
 

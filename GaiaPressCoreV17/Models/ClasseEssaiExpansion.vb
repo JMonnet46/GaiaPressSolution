@@ -39,7 +39,7 @@ Namespace Models
         'Public Property MesureCount As Integer
 
         <ForeignKey("RefSonde")>
-        Public Overridable Property MySonde As Probe
+        Public Overridable Property MySonde As Sonde
 
         '<InverseProperty("MesureExpansion")>
         'Public Overridable Property ListeMesureExpansion As List(Of MesureExpansion) = New List(Of MesureExpansion)()
@@ -56,7 +56,7 @@ Namespace Models
             dateEssai = Date.Today
         End Sub
 
-        'Public Shared Function NouvelEssaiExpansion(essai_Calib As EssaiCalib, sonde As Probe, Optional isNew As Boolean = False) As EssaiExpansion
+        'Public Shared Function NouvelEssaiExpansion(essai_Calib As EssaiCalib, sonde As Sonde, Optional isNew As Boolean = False) As EssaiExpansion
         '    Dim newEssai As New EssaiExpansion()
         '    ' Initialiser les propriétés ici si nécessaire
         '    newEssai.RefEssai = essai_Calib.RefEssai
@@ -428,8 +428,8 @@ Namespace Models
             Call IHaveBeenModified()
         End Sub
 
-        Public Sub SetMySonde(ByRef sonde As Probe)
-            If MySonde IsNot Nothing Then MySonde = New Probe
+        Public Sub SetMySonde(ByRef sonde As Sonde)
+            If MySonde IsNot Nothing Then MySonde = New Sonde
             MySonde = sonde
             RefSonde = MySonde.GetRefSonde
         End Sub

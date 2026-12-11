@@ -29,7 +29,7 @@
 		<PackageReference Include="Microsoft.AspNetCore.Mvc.Core" Version="2.3.12" />
 		<PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="8.0.0" />
 		<PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.0" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.11" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0">
 			<PrivateAssets>all</PrivateAssets>
@@ -86,9 +86,10 @@
 		<Compile Include="Models\ClasseMesureEssaiForage.vb" />
 		<Compile Include="Models\ClasseMesureExpansion.vb" />
 		<Compile Include="Models\ClasseMesureResistance.vb" />
+		<Compile Include="Models\ClasseProbe.vb" />
 		<Compile Include="Models\ScreenCapture.vb" />
 		<Compile Include="Services\ModuleElasticite.vb" />
-		<Compile Include="Models\ClasseProbe.vb" />
+		<Compile Include="Models\ClasseSonde.vb" />
 		<Compile Include="Models\ClasseSol.vb" />
 		<Compile Include="Models\Dto\*.vb" />
 		<Compile Include="Models\ScreenShotModel.vb" />

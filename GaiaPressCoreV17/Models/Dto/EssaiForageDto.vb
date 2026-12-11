@@ -25,7 +25,7 @@ Namespace Models.Dto
         'Public Overridable Property  MySol As Sol
 
         '<ForeignKey(" refSonde")>
-        'Public Overridable Property  MySonde As Probe
+        'Public Overridable Property  MySonde As Sonde
 
         'Public Property MaResistance As EssaiResistance
 
@@ -79,7 +79,7 @@ Namespace Models.Dto
         'Public Overridable Property  MySol As Sol
 
         '<ForeignKey(" refSonde")>
-        'Public Overridable Property  MySonde As Probe
+        'Public Overridable Property  MySonde As Sonde
 
         'Public Property MaResistance As EssaiResistance
 

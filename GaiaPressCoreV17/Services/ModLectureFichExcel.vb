@@ -54,7 +54,7 @@
 
 '        Dim i, k As Integer
 '        Dim TextLine
-'        Dim MySonde As Probe
+'        Dim MySonde As Sonde
 '        'dim MyMesure as mesure
 '        Dim indice As Double
 '        Dim Pres As Double
@@ -65,7 +65,7 @@
 '        Dim Def As Double
 
 '        Call MyListeSonde.NouvelleSonde(True, True)
-'        If MySonde Is Nothing Then MySonde = New Probe
+'        If MySonde Is Nothing Then MySonde = New Sonde
 '        MySonde = MyListeSonde.GetSondeParIndex(MyListeSonde.GetSondeCount - 1)
 '        Call MySonde.SuspendreEvents()
 '        Call Essai.SuspendreEvents()
@@ -230,7 +230,7 @@
 
 '        Dim i, k, Nb As Integer
 '        Dim TextLine
-'        Dim MySonde As Probe
+'        Dim MySonde As Sonde
 '        'dim MyMesure as mesure
 '        Dim indice As Single
 '        Dim Pres, vol15, vol30, vol60, PNF, VNF, Nombre As Single
@@ -408,7 +408,7 @@
 
 '        Dim i, j, k, l, Nb, Temps As Integer
 '        Dim TextLine
-'        Dim MySonde As Probe
+'        Dim MySonde As Sonde
 '        'dim MyMesure as mesure
 '        Dim indice As Single
 '        Dim Pres, vol15, vol30, vol60, PNF, VNF, Nombre, PAir, PEau, PDiff, VL As Single

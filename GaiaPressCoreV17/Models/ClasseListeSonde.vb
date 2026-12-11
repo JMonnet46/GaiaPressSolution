@@ -7,9 +7,9 @@ Namespace Models
     Public Class ListeSonde
 
         ' ------Tables -----------------------------------------
-        Public Property ListeSonde As New List(Of Probe)
-        'Public Sondes() As Probe
-        'Public SondesSup() As Probe
+        Public Property ListeSonde As New List(Of Sonde)
+        'Public Sondes() As Sonde
+        'Public SondesSup() As Sonde
 
         ' ------------------------------------------------------
         Public FichierListeSonde As String
@@ -22,15 +22,15 @@ Namespace Models
         ' Gestion de   ListeSonde
         ' ================================================================================
         ' Add une Sonde
-        Public Sub AddSonde(Sonde As Probe)
+        Public Sub AddSonde(Sonde As Sonde)
             Me.ListeSonde.Add(Sonde)
             ' Lier l Esai a la sonde (si nécessaire)
             MyEssaiForage.refEssai = Sonde.RefSonde
         End Sub
 
 
-        Public Function GetSonde(refSonde As String) As Probe
-            For Each S As Probe In Me.ListeSonde
+        Public Function GetSonde(refSonde As String) As Sonde
+            For Each S As Sonde In Me.ListeSonde
                 If S.RefSonde = refSonde Then
                     Return S
                 End If
@@ -40,7 +40,7 @@ Namespace Models
 
         ' Delete une Sonde par référence
         Public Sub DeleteSonde(refSonde As String)
-            Dim SondeADelete As Probe = GetSonde(refSonde)
+            Dim SondeADelete As Sonde = GetSonde(refSonde)
             If SondeADelete IsNot Nothing Then
                 Me.ListeSonde.Remove(SondeADelete)
             End If
@@ -50,8 +50,8 @@ Namespace Models
         ''' Met à jour une sonde dans la liste  ListeSonde.
         ''' Si la sonde n'existe pas, elle est ajoutée.
         ''' </summary>
-        ''' <param name="sondeToUpdate">Instance de Probe à mettre à jour ou Add.</param>
-        Public Sub SetSonde(ByRef Sonde As Probe, ByVal index As Integer)
+        ''' <param name="sondeToUpdate">Instance de Sonde à mettre à jour ou Add.</param>
+        Public Sub SetSonde(ByRef Sonde As Sonde, ByVal index As Integer)
             If Sonde Is Nothing Then Exit Sub
             If index >= 0 AndAlso index < Me.ListeSonde.Count Then
                 Me.ListeSonde(index) = Sonde
@@ -60,9 +60,9 @@ Namespace Models
             End If
         End Sub
 
-        Public Sub UpdateProbe(sondeToUpdate As Probe)
+        Public Sub UpdateSonde(sondeToUpdate As Sonde)
             ' Vérifier si la sonde existe déjà dans  ListeSonde
-            Dim existingSonde As Probe = Me.ListeSonde.FirstOrDefault(Function(s) s.RefSonde = sondeToUpdate.RefSonde)
+            Dim existingSonde As Sonde = Me.ListeSonde.FirstOrDefault(Function(s) s.RefSonde = sondeToUpdate.RefSonde)
 
             If existingSonde IsNot Nothing Then
                 ' ✅ Mettre à jour les propriétés de la sonde existante
@@ -122,11 +122,11 @@ Namespace Models
             End Get
         End Property
 
-        Default Public Property Item(ByVal index As Integer) As Probe
+        Default Public Property Item(ByVal index As Integer) As Sonde
             Get
                 Return MyListeSonde.ListeSonde(index)
             End Get
-            Set(ByVal value As Probe)
+            Set(ByVal value As Sonde)
                 MyListeSonde.ListeSonde(index) = value
             End Set
         End Property
@@ -140,38 +140,38 @@ Namespace Models
 
 
 
-        Public Sub NouvelleSonde(ByVal NewProbe As Boolean, ByVal NewTable As Boolean)
-            ' NewProbe est Vrai quand on Crée une Nouvelle Sonde; sinon Faux
+        Public Sub NouvelleSonde(ByVal NewSonde As Boolean, ByVal NewTable As Boolean)
+            ' NewSonde est Vrai quand on Crée une Nouvelle Sonde; sinon Faux
             ' NewTable est Vrai quand on Crée une Nouvelle Table MaListeSonde.Tables("LesSondes"); sinon Faux
 
             ' Déclaration d'un forage
 
-            Dim NouvelleSonde As Probe
+            Dim NouvelleSonde As Sonde
             'Dim ObjetDataRow As DataRow
 
             NouvelleSonde = Nothing
 
-            ' Incrémentation du compteur des sondes si Newprobe est Vrai
-            'If NewProbe Then
+            ' Incrémentation du compteur des sondes si NewSonde est Vrai
+            'If NewSonde Then
             '    SondeCount = SondeCount + 1
             'End If
 
             ' Redimensionnement du tableau dynamique des Sondes
             ' Instanciation d
             If NouvelleSonde Is Nothing Then
-                NouvelleSonde = New Probe
+                NouvelleSonde = New Sonde
             End If
 
             ' Enregistrement de la nouvelle sonde dans le tableau de sondes
             'If MyListeSonde. ListeSonde Is Nothing Then
             '    ReDim Preserve MyListeSonde. ListeSonde(0)
-            '    MyListeSonde. ListeSonde(0) = New Probe
+            '    MyListeSonde. ListeSonde(0) = New Sonde
             'Else
             '    If SondeCount >= MyListeSonde. ListeSonde.Count Then
             '        Dim iMax As Integer
             '        iMax = MyListeSonde. ListeSonde.Count
             '        ReDim Preserve MyListeSonde. ListeSonde(iMax)
-            '        MyListeSonde. ListeSonde(iMax) = New Probe
+            '        MyListeSonde. ListeSonde(iMax) = New Sonde
             '        'ListeSonde.Add(NouvelleSonde)
             '    Else
             '        MyListeSonde. ListeSonde(SondeCount - 1) = NouvelleSonde
@@ -188,10 +188,10 @@ Namespace Models
             NouvelleSonde.SuspendreEvents()
             NouvelleSonde.SetRefSonde(GiveMeANewRefSonde)
             NouvelleSonde.RetablirEvents()
-            If MySonde IsNot Nothing Then MySonde = New Probe
+            If MySonde IsNot Nothing Then MySonde = New Sonde
             MySonde = NouvelleSonde
 
-            'If NewTable Then ' On ajoute une mesure à MonFichier.Tables("LesSondes") seulement si Newprobe est vrai
+            'If NewTable Then ' On ajoute une mesure à MonFichier.Tables("LesSondes") seulement si NewSonde est vrai
             '    If MaListeSonde.Tables("LesSondes") Is Nothing Then
 
             '        ' Création de la Table("LesSondes") dans MaListeSonde
@@ -457,19 +457,19 @@ errFind:
         '    If i = -1 Then
         '        Select Case Lang
         '            Case 0
-        '                MsgBox("Probe not found")
+        '                MsgBox("Sonde not found")
         '            Case 1
         '                MsgBox("Sonde pas trouvée")
         '        End Select
         '        Exit Sub
         '    End If
-        '    If MySonde IsNot Nothing Then MySonde = New Probe
+        '    If MySonde IsNot Nothing Then MySonde = New Sonde
         '    MySonde = Sondes(i)
         '    Sondes(i).Show()
         'End Sub
 
         'Public Sub ShowSondeParIndice(ByVal i As Integer)
-        '    If MySonde IsNot Nothing Then MySonde = New Probe
+        '    If MySonde IsNot Nothing Then MySonde = New Sonde
         '    MySonde = Sondes(i)
         '    Sondes(i).Show()
         'End Sub
@@ -574,17 +574,17 @@ errFind:
             Return
         End Sub
 
-        Public Function GetSondeParIndex(ByVal Index As Integer) As Probe
+        Public Function GetSondeParIndex(ByVal Index As Integer) As Sonde
             GetSondeParIndex = MyListeSonde.ListeSonde(Index)
         End Function
 
-        Public Function GetSondeParRef(ByVal ref As String) As Probe
+        Public Function GetSondeParRef(ByVal ref As String) As Sonde
             Dim i As Integer
             GetSondeParRef = Nothing
             i = GetIndexSonde(ref)
             If i = -1 Then
                 Select Case Lang
-                    Case 0 : MsgBox("Probe not found")
+                    Case 0 : MsgBox("Sonde not found")
                         GetSondeParRef = Nothing
                         Exit Function
                     Case 1 : MsgBox("La sonde n'a pas été trouvée")

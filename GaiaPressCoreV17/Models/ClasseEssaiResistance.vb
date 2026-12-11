@@ -23,14 +23,14 @@ Namespace Models
         Public Property A3 As Single
         Public Property Pel As Single
         Public Property Pe As Single
-        Public Property MaSondeResistance As Probe
+        Public Property MaSondeResistance As Sonde
         Public Property MesureCount As Integer
 
         Public EventsSuspendus As Boolean = False
 
         ' === PROPRIÉTÉ DE NAVIGATION ===
         <ForeignKey(" RefSonde")>
-        Public Overridable Property MySonde As Probe
+        Public Overridable Property MySonde As Sonde
 
         <InverseProperty("EssaiResistance")>
         Public Overridable Property MesuresResistanceDb As New List(Of MesureResistance)
@@ -174,8 +174,8 @@ Namespace Models
             Call IHaveBeenModified()
         End Sub
 
-        Public Sub SetMySonde(ByRef sonde As Probe)
-            If MySonde IsNot Nothing Then MySonde = New Probe
+        Public Sub SetMySonde(ByRef sonde As Sonde)
+            If MySonde IsNot Nothing Then MySonde = New Sonde
             MySonde = sonde
             RefSonde = sonde.GetRefSonde
             Call IHaveBeenModified()

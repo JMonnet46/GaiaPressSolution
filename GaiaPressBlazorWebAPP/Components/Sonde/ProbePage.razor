@@ -1,15 +1,16 @@
 ﻿@page "/Probe/{RefForage}/{RefEssai}"
 @rendermode InteractiveServer
 @implements IDisposable
-@using GaiaPressBlazorWebAPP.Models
+
 @using GaiaPressBlazorWebAPP.Services
 @using GaiaPressBlazorWebAPP.Interfaces
+@using GaiaPressCoreV17.Data
 @using GaiaPressCoreV17.Models
-@using ModelsGaia = GaiaPressCoreV17.Models.Probe @* ADAPTER au vrai namespace de votre classe Probe *@
+
 @inject NavigationManager Navigation
 @inject LocalizationService Loc
 @inject ITestService TestService
-@inject GaiaPress_Db_Context Db
+@inject IDbContextFactory<GaiaPress_Db_Context> DbFactory
 
 <PageTitle>Sonde : @RefEssai</PageTitle>
 
@@ -36,19 +37,35 @@
                     <div class="col-7">
                         <select class="form-select" @bind="RefSondeChoisie" @bind:after="OnSondeChanged" disabled="@(!ModeModif)">
                             <option value="">--</option>
-                            @foreach (var s in Sondes)
+                            @foreach (var sondeOption in Sondes)
                             {
-                                <option value="@s.RefSonde">@s.RefSonde</option>
+                                <option value="@sondeOption.RefSonde">@sondeOption.RefSonde</option>
                             }
                         </select>
                     </div>
                 </div>
+                <div class="mt-2 text-end">
+                    <button type="button" class="btn btn-primary" @onclick="AjouterNouvelleSonde">@T("Nouvelle sonde", "New probe")</button>
+                </div>
+                @if (Sondes.Count == 0)
+                {
+                    <div class="alert alert-info mt-2" role="status">
+                        @T("Aucune sonde disponible pour le moment.", "No probes are available yet.")
+                    </div>
+                }
 
                 <fieldset class="border p-3 mb-2">
                     <legend class="float-none w-auto px-2 fs-6">@T("Propriétés de la sonde", "Probe properties")</legend>
                     <div class="row mb-2">
                         <label class="col-5 col-form-label">@T("Type de sonde", "Probe type")</label>
-                        <div class="col-7"><input class="form-control" value="@LibelleTypeSonde" readonly /></div>
+                        <div class="col-7">
+                            <select class="form-select" @bind="TypeSondeChoisi" disabled="@(!ModeModif || SondeCourante is null)">
+                                <option value="@ValeurSoupleTypeE">SoupleTypeE</option>
+                                <option value="@ValeurSoupleTypeG">SoupleTypeG</option>
+                                <option value="@ValeurTubeFenduCourte">TubeFenduCourte</option>
+                                <option value="@ValeurTubeFenduLongue">TubeFenduLongue</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="row mb-2">
                         <label class="col-5 col-form-label">@T("Diamètre du tube de calibration Ds (mm)", "Calibration tube diameter Ds (mm)")</label>
@@ -90,15 +107,21 @@
                 <legend class="float-none w-auto px-2 fs-6">@T("Précisions (communes avec l'essai)", "Precisions (shared with the test)")</legend>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@T("Classe de précision", "Precision class")</label>
-                    <div class="col-7"><input class="form-control" value="@test.ClassePrecision" readonly /></div>
+                    <div class="col-7">
+                        <select class="form-select" @bind="ClassePrecision" disabled="@(!ModeModif)">
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@T("Précision pression", "Pressure precision")</label>
-                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionPression" disabled="@(!ModeModif)" /></div>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="PrecisionPression" disabled="@(!ModeModif)" /></div>
                 </div>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@T("Précision volume", "Volume precision")</label>
-                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionVolume" disabled="@(!ModeModif)" /></div>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="PrecisionVolume" disabled="@(!ModeModif)" /></div>
                 </div>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@T("Précision volume sonde", "Probe volume precision")</label>
@@ -178,7 +201,7 @@
     <hr />
     <div class="row align-items-center">
         <div class="col-3">@T("Nom du Forage", "Borehole name") : <strong>@RefForage</strong></div>
-        <div class="col-3">@T("Nom de l'Essai", "Test name") : <strong>@test.NomEssai</strong></div>
+        <div class="col-3">@T("Nom de l'Essai", "Test name") : <strong>@NomEssai</strong></div>
         <div class="col-6 text-end">
             <button type="button" class="btn btn-success me-2" @onclick="EnregistrerEssai">@T("Enregistrer Essai", "Save Test")</button>
             <button type="button" class="btn btn-secondary" @onclick="Fermer">@T("Fermer", "Close")</button>
@@ -190,29 +213,40 @@
     [Parameter] public string RefForage { get; set; } = "";
     [Parameter] public string RefEssai { get; set; } = "";
 
-    private TestDetailModel test = new();
+    private string NomEssai = "";
+    private string ClassePrecision = "C";
+    private double PrecisionPression;
+    private double PrecisionVolume;
     private Essai_Forage? essaiBD;
     private string? MessageErreur, MessageSucces;
     private bool ModeModif = false;
 
-    private List<ProbePage> Sondes = new();
+    private List<GaiaPressCoreV17.Models.Probe> Sondes = new();
     private List<Essai_Resistance> EssaisResistance = new();
     private List<Essai_Expansion> EssaisExpansion = new();
     private string? RefSondeChoisie, RefResistanceChoisie, RefExpansionChoisie;
     private Essai_Resistance? Resistance;
     private Essai_Expansion? Expansion;
-    private double PrecisVolSonde;
+    private float PrecisVolSonde;
 
-    private ProbePage? SondeCourante => Sondes.FirstOrDefault(s => s.RefSonde == RefSondeChoisie);
+    private GaiaPressCoreV17.Models.Probe? SondeCourante
+        => Sondes.FirstOrDefault(s => s.RefSonde == RefSondeChoisie);
 
-    // TypeSonde est un Int32 dans Probe : ADAPTER les libellés à votre enum
-    private string LibelleTypeSonde => SondeCourante is null ? "" : SondeCourante.TypeSonde switch
+    // The Probe.TypeSonde column is an integer; keep the four dropdown choices explicit.
+    private const int ValeurSoupleTypeE = 0;
+    private const int ValeurSoupleTypeG = 1;
+    private const int ValeurTubeFenduCourte = 2;
+    private const int ValeurTubeFenduLongue = 3;
+
+    private int TypeSondeChoisi
     {
-        0 => "TubeFenduLongue",
-        1 => "TubeFenduCourte",
-        2 => "Monocellulaire",
-        _ => $"Type {SondeCourante.TypeSonde}"
-    };
+        get => SondeCourante?.TypeSonde ?? ValeurSoupleTypeE;
+        set
+        {
+            if (SondeCourante is not null)
+                SondeCourante.TypeSonde = value;
+        }
+    }
 
     private bool EstFrancais => Loc.CurrentLanguage == "fr-FR" || Loc.CurrentLanguage == "fr";
     private string T(string fr, string en) => EstFrancais ? fr : en;
@@ -228,17 +262,14 @@
         essaiBD = await TestService.GetEssaiByRefAsync(RefEssai);
         if (essaiBD is null) { MessageErreur = $"Essai {RefEssai} introuvable."; return; }
 
-        test = new TestDetailModel
-        {
-            Reference = essaiBD.RefEssai,
-            NomEssai = essaiBD.nomEssai,
-            ClassePrecision = essaiBD.ClassPrecis switch { 1 => "A", 2 => "B", _ => "C" },
-            PrecisionPression = essaiBD.PrecisPression ?? 0,
-            PrecisionVolume = essaiBD.PrecisVolume ?? 0
-        };
+        NomEssai = essaiBD.nomEssai ?? "";
+        ClassePrecision = essaiBD.ClassPrecis switch { 1 => "A", 2 => "B", _ => "C" };
+        PrecisionPression = essaiBD.PrecisPression ?? 0;
+        PrecisionVolume = essaiBD.PrecisVolume ?? 0;
         PrecisVolSonde = essaiBD.PrecisVolSonde ?? 0;
 
-        Sondes = await Db.Set<ProbePage>().AsNoTracking().ToListAsync();   // ADAPTER : DbSet des sondes
+        await using var db = await DbFactory.CreateDbContextAsync();
+        Sondes = await db.Set<GaiaPressCoreV17.Models.Probe>().AsNoTracking().ToListAsync();
 
         RefSondeChoisie = essaiBD.refSonde;
         RefResistanceChoisie = essaiBD.refEssaiResistancePropre;
@@ -249,10 +280,11 @@
 
     private async Task ChargerCalibrations()
     {
+        await using var db = await DbFactory.CreateDbContextAsync();
         EssaisResistance = string.IsNullOrEmpty(RefSondeChoisie) ? new()
-            : await Db.Set<Essai_Resistance>().AsNoTracking().Where(r => r.RefSonde == RefSondeChoisie).ToListAsync();
+            : await db.Set<Essai_Resistance>().AsNoTracking().Where(r => r.RefSonde == RefSondeChoisie).ToListAsync();
         EssaisExpansion = string.IsNullOrEmpty(RefSondeChoisie) ? new()
-            : await Db.Set<Essai_Expansion>().AsNoTracking().Where(x => x.RefSonde == RefSondeChoisie).ToListAsync();
+            : await db.Set<Essai_Expansion>().AsNoTracking().Where(x => x.RefSonde == RefSondeChoisie).ToListAsync();
         Resistance = EssaisResistance.FirstOrDefault(r => r.RefEssai == RefResistanceChoisie);
         Expansion = EssaisExpansion.FirstOrDefault(x => x.RefEssai == RefExpansionChoisie);
     }
@@ -262,12 +294,81 @@
         RefResistanceChoisie = RefExpansionChoisie = null;
         await ChargerCalibrations();
     }
+
+    private async Task AjouterNouvelleSonde()
+    {
+        MessageErreur = MessageSucces = null;
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+            var numero = 1;
+            string reference;
+            do
+            {
+                reference = $"RefSonde {numero++}";
+            }
+            while (Sondes.Any(s => s.RefSonde == reference) ||
+                   await db.Set<GaiaPressCoreV17.Models.Probe>()
+                       .AnyAsync(s => s.RefSonde == reference));
+
+            var nouvelleSonde = new GaiaPressCoreV17.Models.Probe
+            {
+                RefSonde = reference,
+                TypeSonde = ValeurSoupleTypeE,
+                ClassPrecis = 3
+            };
+
+            db.Set<GaiaPressCoreV17.Models.Probe>().Add(nouvelleSonde);
+            await db.SaveChangesAsync();
+
+            Sondes.Add(nouvelleSonde);
+            RefSondeChoisie = reference;
+            RefResistanceChoisie = RefExpansionChoisie = null;
+            ModeModif = true;
+            await ChargerCalibrations();
+            MessageSucces = $"{T("Sonde créée", "Probe created")}: {reference}.";
+        }
+        catch (Exception ex)
+        {
+            MessageErreur = $"{T("Échec de la création de la sonde", "Could not create the probe")}: {ex.Message}";
+        }
+    }
+
+    private async Task OkSonde()
+    {
+        MessageErreur = MessageSucces = null;
+        if (SondeCourante is null)
+        {
+            ModeModif = false;
+            return;
+        }
+
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+            var sondeEnBase = await db.Set<GaiaPressCoreV17.Models.Probe>()
+                .FirstOrDefaultAsync(s => s.RefSonde == SondeCourante.RefSonde);
+            if (sondeEnBase is null)
+            {
+                MessageErreur = $"{T("Sonde introuvable en base", "Probe not found in database")}: {SondeCourante.RefSonde}.";
+                return;
+            }
+
+            sondeEnBase.TypeSonde = SondeCourante.TypeSonde;
+            await db.SaveChangesAsync();
+            ModeModif = false;
+            MessageSucces = T("Sonde enregistrée.", "Probe saved.");
+        }
+        catch (Exception ex)
+        {
+            MessageErreur = $"{T("Échec de l'enregistrement de la sonde", "Could not save the probe")}: {ex.Message}";
+        }
+    }
     private void OnResistanceChanged() => Resistance = EssaisResistance.FirstOrDefault(r => r.RefEssai == RefResistanceChoisie);
     private void OnExpansionChanged() => Expansion = EssaisExpansion.FirstOrDefault(x => x.RefEssai == RefExpansionChoisie);
 
     private void ModifierSonde() => ModeModif = true;
     private async Task AnnulerModif() { ModeModif = false; await OnParametersSetAsync(); }
-    private void OkSonde() => ModeModif = false;
     private void AccederSonde() { /* Navigation.NavigateTo($"/Sonde/{RefSondeChoisie}"); */ }
     private void Fermer() => Navigation.NavigateTo($"/TestList/{RefForage}");
 
@@ -280,9 +381,10 @@
             essaiBD.refSonde = RefSondeChoisie;
             essaiBD.refEssaiResistancePropre = RefResistanceChoisie;
             essaiBD.refEssaiExpansionPropre = RefExpansionChoisie;
-            essaiBD.PrecisPression = (float)test.PrecisionPression;
-            essaiBD.PrecisVolume = (float)test.PrecisionVolume;
+            essaiBD.PrecisPression = (float)PrecisionPression;
+            essaiBD.PrecisVolume = (float)PrecisionVolume;
             essaiBD.PrecisVolSonde = (float)PrecisVolSonde;
+            essaiBD.ClassPrecis = ClassePrecision switch { "A" => 1, "B" => 2, _ => 3 };
             await TestService.UpdateEssaiAsync(essaiBD);
             MessageSucces = $"Essai {essaiBD.RefEssai} enregistré.";
             ModeModif = false;

@@ -70,7 +70,7 @@ Namespace Controllers
         ''' <summary>
         ''' Ajoute une nouvelle sonde.
         <HttpPost>
-        Public Async Function CreateSonde(sonde As Probe) As Task(Of IActionResult)
+        Public Async Function CreateSonde(sonde As Sonde) As Task(Of IActionResult)
             Try
                 If sonde Is Nothing Then
                     Return BadRequest("La sonde ne peut pas être null.")
@@ -94,7 +94,7 @@ Namespace Controllers
         ' ======================
         ''' <summary>
         <HttpPut("{id}")>
-        Public Async Function UpdateSonde(id As String, sonde As Probe) As Task(Of IActionResult)
+        Public Async Function UpdateSonde(id As String, sonde As Sonde) As Task(Of IActionResult)
             Try
                 If id <> sonde.RefSonde Then
                     Return BadRequest("L'ID de la sonde ne correspond pas à l'ID dans l'URL.")

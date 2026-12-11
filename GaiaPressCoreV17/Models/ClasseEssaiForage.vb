@@ -54,7 +54,7 @@ Namespace Models
         Public Overridable Property Chantier As UnChantier
         Public Overridable Property Forage As UnForage
         Public Overridable Property MonSol As Sol
-        Public Overridable Property MaSonde As Probe
+        Public Overridable Property MaSonde As Sonde
 
         ' Liste des mesures (si nécessaire)
         Public Overridable Property Mesures As List(Of MesureEssaiForage)
@@ -89,7 +89,7 @@ Namespace Models
             RefEssai = MyForage.GiveMeANewRefEssai()
             nomEssai = MyForage.GiveMeANewNomEssai()
 
-            MySonde = New Probe()
+            MySonde = New Sonde()
             refSonde = MySonde.RefSonde
             MaSonde = MySonde
             MaResistance = MySonde.MaResistance
@@ -393,7 +393,7 @@ Namespace Models
         End Function
 
         '' ******************************************************************************************************************
-        '' Chargement dans Resistance ou Expansion des essais de Probe
+        '' Chargement dans Resistance ou Expansion des essais de Sonde
         '' Recherche d'un EssaiResistance ou EssaiExpansion dans ListeEssaiExpansionsDb ou ListeResistance par RefSonde
         '' Construction de la Liste des Resistance ou de la Liste des Expansions d'une Sonde
         '' ******************************************************************************************************************
@@ -444,7 +444,7 @@ Namespace Models
         'End Sub
 
         ' ******************************************************************************************************************
-        ' Recherche dans les listes MySonde.Resistance() ou Expansion() de Probe de l'essai de rang Index
+        ' Recherche dans les listes MySonde.Resistance() ou Expansion() de Sonde de l'essai de rang Index
         ' ******************************************************************************************************************
         Public Function GetEssaiResistanceParIndex(ByVal Index As Integer, ByVal typeEssai As Integer) As Essai_Resistance
 
@@ -993,7 +993,7 @@ Namespace Models
 
         End Function
 
-        Public Sub SetMySonde(ByRef Sonde As Probe)
+        Public Sub SetMySonde(ByRef Sonde As Sonde)
             MySonde = Sonde
         End Sub
 

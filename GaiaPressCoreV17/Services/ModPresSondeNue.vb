@@ -31,7 +31,7 @@ Namespace Services
         Public Sub Correction(Essai As Essai_Forage)
             If Essai.MaSonde Is Nothing Then
                 Select Case Lang
-                    Case 0 : MsgBox("You must select a probe")
+                    Case 0 : MsgBox("You must select a Sonde")
                         Exit Sub
                     Case 1 : MsgBox("Vous devez sélectionner une sonde")
                         Exit Sub

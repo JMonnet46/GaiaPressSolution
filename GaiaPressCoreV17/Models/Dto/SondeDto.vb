@@ -10,7 +10,7 @@
 
         ' ← RIEN DE PLUS !
 
-        ' Déclaration de ClasseProbe
+        ' Déclaration de ClasseSonde
         'Public refSonde As String
         'Public refEssai As String
         'Public ClassPrecis As Integer
