@@ -87,10 +87,8 @@
 		<Compile Include="Models\ClasseMesureExpansion.vb" />
 		<Compile Include="Models\ClasseMesureResistance.vb" />
 		<Compile Include="Models\ClasseProbe.vb" />
+                <Compile Include="Models\ClasseSol.vb" />
 		<Compile Include="Models\ScreenCapture.vb" />
-		<Compile Include="Services\ModuleElasticite.vb" />
-		<Compile Include="Models\ClasseSonde.vb" />
-		<Compile Include="Models\ClasseSol.vb" />
 		<Compile Include="Models\Dto\*.vb" />
 		<Compile Include="Models\ScreenShotModel.vb" />
 		<Compile Include="Models\TreeNode.vb" />
@@ -122,6 +120,7 @@
 		<Compile Include="Services\ModCohesion.vb" />
 		<Compile Include="Services\ModComportPressio.vb" />
 		<Compile Include="Services\ModDilatance.vb" />
+                <Compile Include="Services\ModuleElasticite.vb" />
 		<Compile Include="Services\ModFrottement.vb" />
 		<Compile Include="Services\ModLectureFichExcel.vb" />
 		<Compile Include="Services\ModLectureFichText.vb" />

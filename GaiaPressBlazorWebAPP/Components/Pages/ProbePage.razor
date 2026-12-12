@@ -1,11 +1,11 @@
 ﻿@page "/Probe/{RefForage}/{RefEssai}"
-@rendermode InteractiveServer
 @implements IDisposable
 
 @using GaiaPressBlazorWebAPP.Services
 @using GaiaPressBlazorWebAPP.Interfaces
 @using GaiaPressCoreV17.Data
 @using GaiaPressCoreV17.Models
+@using Microsoft.EntityFrameworkCore
 
 @inject NavigationManager Navigation
 @inject LocalizationService Loc
@@ -221,7 +221,7 @@
     private string? MessageErreur, MessageSucces;
     private bool ModeModif = false;
 
-    private List<GaiaPressCoreV17.Models.Probe> Sondes = new();
+    private List<GaiaPressCoreV17.Models.Sonde> Sondes = new();
     private List<Essai_Resistance> EssaisResistance = new();
     private List<Essai_Expansion> EssaisExpansion = new();
     private string? RefSondeChoisie, RefResistanceChoisie, RefExpansionChoisie;
@@ -229,7 +229,7 @@
     private Essai_Expansion? Expansion;
     private float PrecisVolSonde;
 
-    private GaiaPressCoreV17.Models.Probe? SondeCourante
+    private GaiaPressCoreV17.Models.Sonde? SondeCourante
         => Sondes.FirstOrDefault(s => s.RefSonde == RefSondeChoisie);
 
     // The Probe.TypeSonde column is an integer; keep the four dropdown choices explicit.
@@ -266,10 +266,10 @@
         ClassePrecision = essaiBD.ClassPrecis switch { 1 => "A", 2 => "B", _ => "C" };
         PrecisionPression = essaiBD.PrecisPression ?? 0;
         PrecisionVolume = essaiBD.PrecisVolume ?? 0;
-        PrecisVolSonde = essaiBD.PrecisVolSonde ?? 0;
+        PrecisVolSonde = essaiBD.PrecisVolSonde;
 
         await using var db = await DbFactory.CreateDbContextAsync();
-        Sondes = await db.Set<GaiaPressCoreV17.Models.Probe>().AsNoTracking().ToListAsync();
+        Sondes = await db.Set<GaiaPressCoreV17.Models.Sonde>().AsNoTracking().ToListAsync();
 
         RefSondeChoisie = essaiBD.refSonde;
         RefResistanceChoisie = essaiBD.refEssaiResistancePropre;
@@ -308,17 +308,17 @@
                 reference = $"RefSonde {numero++}";
             }
             while (Sondes.Any(s => s.RefSonde == reference) ||
-                   await db.Set<GaiaPressCoreV17.Models.Probe>()
+                   await db.Set<GaiaPressCoreV17.Models.Sonde>()
                        .AnyAsync(s => s.RefSonde == reference));
 
-            var nouvelleSonde = new GaiaPressCoreV17.Models.Probe
+            var nouvelleSonde = new GaiaPressCoreV17.Models.Sonde
             {
                 RefSonde = reference,
                 TypeSonde = ValeurSoupleTypeE,
                 ClassPrecis = 3
             };
 
-            db.Set<GaiaPressCoreV17.Models.Probe>().Add(nouvelleSonde);
+            db.Set<GaiaPressCoreV17.Models.Sonde>().Add(nouvelleSonde);
             await db.SaveChangesAsync();
 
             Sondes.Add(nouvelleSonde);
@@ -346,7 +346,7 @@
         try
         {
             await using var db = await DbFactory.CreateDbContextAsync();
-            var sondeEnBase = await db.Set<GaiaPressCoreV17.Models.Probe>()
+            var sondeEnBase = await db.Set<GaiaPressCoreV17.Models.Sonde>()
                 .FirstOrDefaultAsync(s => s.RefSonde == SondeCourante.RefSonde);
             if (sondeEnBase is null)
             {
@@ -359,10 +359,7 @@
             ModeModif = false;
             MessageSucces = T("Sonde enregistrée.", "Probe saved.");
         }
-        catch (Exception ex)
-        {
-            MessageErreur = $"{T("Échec de l'enregistrement de la sonde", "Could not save the probe")}: {ex.Message}";
-        }
+        catch (Exception ex) { MessageErreur = $"Échec de l'enregistrement : {ex.Message}"; }
     }
     private void OnResistanceChanged() => Resistance = EssaisResistance.FirstOrDefault(r => r.RefEssai == RefResistanceChoisie);
     private void OnExpansionChanged() => Expansion = EssaisExpansion.FirstOrDefault(x => x.RefEssai == RefExpansionChoisie);
