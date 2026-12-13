@@ -1,0 +1,313 @@
+﻿@page "/Sonde/{RefSonde}"
+@implements IDisposable
+
+@using GaiaPressBlazorWebAPP.Services
+@using GaiaPressCoreV17.Data
+@using GaiaPressCoreV17.Models
+@using Microsoft.EntityFrameworkCore
+
+@inject NavigationManager Navigation
+@inject LocalizationService Loc
+@inject IDbContextFactory<GaiaPress_Db_Context> DbFactory
+
+<PageTitle>@T("Sonde", "Probe") : @RefSonde</PageTitle>
+
+<div class="container-fluid mt-3">
+    <h4>@T("Sonde", "Probe") : <strong>@RefSonde</strong></h4>
+
+    @if (!string.IsNullOrEmpty(MessageErreur))
+    {
+        <div class="alert alert-danger">@MessageErreur</div>
+    }
+
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item">
+            <button class="nav-link @(OngletActif == "sonde" ? "active" : "")" @onclick='() => OngletActif = "sonde"'>@T("Sonde", "Probe")</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link @(OngletActif == "etalonnage" ? "active" : "")" @onclick='() => OngletActif = "etalonnage"'>@T("Étalonnage", "Resistance")</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link @(OngletActif == "calibrage" ? "active" : "")" @onclick='() => OngletActif = "calibrage"'>@T("Calibrage", "Expansion")</button>
+        </li>
+    </ul>
+
+    @if (OngletActif == "sonde")
+    {
+        <!-- ===== Onglet SONDE : propriétés + précisions ===== -->
+        <p class="text-muted">@T("Propriétés de la sonde (lecture seule ici — modifiables depuis NewProbe).", "Probe properties (read-only here — editable from NewProbe).")</p>
+    }
+    else if (OngletActif == "etalonnage")
+    {
+        <!-- ===== Onglet ÉTALONNAGE (Résistance propre) ===== -->
+        <div class="row">
+            <div class="col-md-6">
+                <h6>@T("Liste des Essais de Résistance Propre", "Own resistance tests list")</h6>
+                <table class="table table-sm table-hover">
+                    <thead><tr><th>@T("Réf. Essai", "Test ref")</th><th>@T("Nom", "Name")</th><th>@T("Date", "Date")</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in EssaisResistance)
+                        {
+                            <tr class="@(r.RefEssai == RefResistanceSelectionnee ? "table-primary" : "")" style="cursor:pointer" @onclick="() => SelectionnerResistance(r.RefEssai)">
+                                <td>@r.RefEssai</td>
+                                <td>@r.nomEssai</td>
+                                <td>@r.dateEssai.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <button class="btn btn-outline-primary btn-sm me-2" @onclick="NouvelEssaiResistance">@T("Nouvel Essai", "New test")</button>
+                <button class="btn btn-outline-danger btn-sm" @onclick="SupprimerEssaiResistance">@T("Supprimer l'Essai", "Delete test")</button>
+
+                @if (ResistanceCourante is not null)
+                {
+                    <h6 class="mt-3">@T("Informations sur l'Essai", "Test information")</h6>
+                    <div class="row mb-2"><label class="col-5">@T("Référence de l'Essai", "Test ref")</label><div class="col-7"><input class="form-control" @bind="ResistanceCourante.RefEssai" /></div></div>
+                    <div class="row mb-2"><label class="col-5">@T("Nom de l'Essai", "Test name")</label><div class="col-7"><input class="form-control" @bind="ResistanceCourante.nomEssai" /></div></div>
+                    <div class="row mb-2"><label class="col-5">@T("Date de l'Essai", "Test date")</label><div class="col-7"><input type="date" class="form-control" @bind="ResistanceCourante.dateEssai" /></div></div>
+                    <div class="row mb-2"><label class="col-5">@T("Diff. Pression Eau/Air (kPa)", "Water/Air pressure diff (kPa)")</label><div class="col-7"><input type="number" step="any" class="form-control" @bind="ResistanceCourante.difPresEauAir" /></div></div>
+                    <div class="row mb-2"><label class="col-5">@T("Hauteur du CPV (m)", "CPV height (m)")</label><div class="col-7"><input type="number" step="any" class="form-control" @bind="ResistanceCourante.hauteurCpv" /></div></div>
+
+                    <h6 class="mt-3">@T("Mesures", "Measurements")</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead><tr><th>@T("Pression (kPa)", "Pressure (kPa)")</th><th>@T("Volume (cm³)", "Volume (cm³)")</th></tr></thead>
+                        <tbody>
+                            @foreach (var m in MesuresResistance)
+                            {
+                                <tr>
+                                    <td><input type="number" step="any" class="form-control form-control-sm" @bind="m.Pression" /></td>
+                                    <td><input type="number" step="any" class="form-control form-control-sm" @bind="m.Volume" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <button class="btn btn-outline-secondary btn-sm me-2" @onclick="AjouterMesureResistance">@T("Insérer Mesure", "Insert")</button>
+                    <button class="btn btn-outline-secondary btn-sm me-2" @onclick="SupprimerMesureResistance">@T("Supprimer Mesure", "Delete")</button>
+                    <button class="btn btn-primary btn-sm" @onclick="CalculerResistance">@T("Calculer la Résistance", "Compute resistance")</button>
+                }
+            </div>
+            <div class="col-md-6">
+                <h6>@T("Coefficients d'Interpolation", "Interpolation coefficients")</h6>
+                <table class="table table-sm">
+                    <tbody>
+                        <tr><td>A0</td><td>@Fmt(ResistanceCourante?.A0)</td></tr>
+                        <tr><td>A1</td><td>@Fmt(ResistanceCourante?.A1)</td></tr>
+                        <tr><td>A2</td><td>@Fmt(ResistanceCourante?.A2)</td></tr>
+                        <tr><td>A3</td><td>@Fmt(ResistanceCourante?.A3)</td></tr>
+                        <tr><td>Pel (kPa)</td><td>@Fmt(ResistanceCourante?.Pel)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else if (OngletActif == "calibrage")
+    {
+        <!-- ===== Onglet CALIBRAGE (Expansion propre) ===== -->
+        <div class="row">
+            <div class="col-md-6">
+                <h6>@T("Liste des Essais d'Expansion Propre", "Own expansion tests list")</h6>
+                <table class="table table-sm table-hover">
+                    <thead><tr><th>@T("Réf. Essai", "Test ref")</th><th>@T("Nom", "Name")</th><th>@T("Date", "Date")</th></tr></thead>
+                    <tbody>
+                        @foreach (var x in EssaisExpansion)
+                        {
+                            <tr class="@(x.RefEssai == RefExpansionSelectionnee ? "table-primary" : "")" style="cursor:pointer" @onclick="() => SelectionnerExpansion(x.RefEssai)">
+                                <td>@x.RefEssai</td>
+                                <td>@x.nomEssai</td>
+                                <td>@x.dateEssai.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <button class="btn btn-outline-primary btn-sm me-2" @onclick="NouvelEssaiExpansion">@T("Nouvel Essai", "New test")</button>
+                <button class="btn btn-outline-danger btn-sm" @onclick="SupprimerEssaiExpansion">@T("Supprimer l'Essai", "Delete test")</button>
+
+                @if (ExpansionCourante is not null)
+                {
+                    <h6 class="mt-3">@T("Informations sur l'Essai", "Test information")</h6>
+                    <div class="row mb-2"><label class="col-5">@T("Référence de l'Essai", "Test ref")</label><div class="col-7"><input class="form-control" @bind="ExpansionCourante.RefEssai" /></div></div>
+                    <div class="row mb-2"><label class="col-5">@T("Nom de l'Essai", "Test name")</label><div class="col-7"><input class="form-control" @bind="ExpansionCourante.nomEssai" /></div></div>
+                    <div class="row mb-2"><label class="col-5">@T("Date de l'Essai", "Test date")</label><div class="col-7"><input type="date" class="form-control" @bind="ExpansionCourante.dateEssai" /></div></div>
+                    <div class="row mb-2"><label class="col-5">@T("Diff. Pression Eau/Air (kPa)", "Water/Air pressure diff (kPa)")</label><div class="col-7"><input type="number" step="any" class="form-control" @bind="ExpansionCourante.difPresEauAir" /></div></div>
+                    <div class="row mb-2"><label class="col-5">@T("Hauteur du CPV (m)", "CPV height (m)")</label><div class="col-7"><input type="number" step="any" class="form-control" @bind="ExpansionCourante.hauteurCpv" /></div></div>
+                    <div class="row mb-2"><label class="col-5">@T("Diam. int. tube de calib. (mm)", "Calib. tube inner diam. (mm)")</label><div class="col-7"><input type="number" step="any" class="form-control" @bind="ExpansionCourante.Di" /></div></div>
+
+                    <h6 class="mt-3">@T("Mesures", "Measurements")</h6>
+                    <table class="table table-sm table-bordered">
+                        <thead><tr><th>@T("Pression (kPa)", "Pressure (kPa)")</th><th>@T("Volume (cm³)", "Volume (cm³)")</th></tr></thead>
+                        <tbody>
+                            @foreach (var m in MesuresExpansion)
+                            {
+                                <tr>
+                                    <td><input type="number" step="any" class="form-control form-control-sm" @bind="m.Pression" /></td>
+                                    <td><input type="number" step="any" class="form-control form-control-sm" @bind="m.Volume" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <button class="btn btn-outline-secondary btn-sm me-2" @onclick="AjouterMesureExpansion">@T("Insérer Mesure", "Insert")</button>
+                    <button class="btn btn-outline-secondary btn-sm me-2" @onclick="SupprimerMesureExpansion">@T("Supprimer Mesure", "Delete")</button>
+                    <button class="btn btn-primary btn-sm" @onclick="CalculerExpansion">@T("Calculer l'Expansion", "Compute expansion")</button>
+                }
+            </div>
+            <div class="col-md-6">
+                <div class="row mb-2">
+                    <label class="col-4">@T("Type d'Expansion", "Expansion type")</label>
+                    <div class="col-8">
+                        <select class="form-select" @bind="TypeExpansion">
+                            <option value="appareillage">@T("Expansion d'Appareillage", "Device expansion")</option>
+                            <option value="membrane">@T("Compression de Membrane", "Membrane compression")</option>
+                        </select>
+                    </div>
+                </div>
+                <h6>@T("Coefficients d'Interpolation", "Interpolation coefficients")</h6>
+                <table class="table table-sm">
+                    <tbody>
+                        <tr><td>@T("Coefficient A (cm³/kPa)", "Coefficient A (cm³/kPa)")</td><td>@Fmt(ExpansionCourante?.coefficientA)</td></tr>
+                        <tr><td>@T("Coefficient B (cm/kPa)", "Coefficient B (cm/kPa)")</td><td>@Fmt(ExpansionCourante?.coefficientB)</td></tr>
+                        <tr><td>Vc (cm³)</td><td>@Fmt(ExpansionCourante?.Vc)</td></tr>
+                        <tr><td>Vs (cm³)</td><td>@Fmt(ExpansionCourante?.Vs)</td></tr>
+                        <tr><td>@T("Épaisseur Membrane (mm)", "Membrane thickness (mm)")</td><td>@Fmt(ExpansionCourante?.EpMembrane)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    <hr />
+    <div class="text-end">
+        <button class="btn btn-success me-2" @onclick="Enregistrer">@T("Enregistrer Sonde", "Save Probe")</button>
+        <button class="btn btn-secondary" @onclick="Fermer">@T("Fermer", "Close")</button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string RefSonde { get; set; } = "";
+
+    private string OngletActif = "sonde";
+    private string? MessageErreur;
+    private string TypeExpansion = "appareillage";
+
+    private List<Essai_Resistance> EssaisResistance = new();
+    private List<Essai_Expansion> EssaisExpansion = new();
+    private string? RefResistanceSelectionnee, RefExpansionSelectionnee;
+    private Essai_Resistance? ResistanceCourante => EssaisResistance.FirstOrDefault(r => r.RefEssai == RefResistanceSelectionnee);
+    private Essai_Expansion? ExpansionCourante => EssaisExpansion.FirstOrDefault(x => x.RefEssai == RefExpansionSelectionnee);
+
+    private List<MesureResistance> MesuresResistance = new();
+    private List<MesureExpansion> MesuresExpansion = new();
+
+    private bool EstFrancais => Loc.CurrentLanguage == "fr-FR" || Loc.CurrentLanguage == "fr";
+    private string T(string fr, string en) => EstFrancais ? fr : en;
+    private static string Fmt(float? v) => v?.ToString("G7") ?? "";
+    private void OnLanguageChanged() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Loc.LanguageChanged -= OnLanguageChanged;
+
+    protected override void OnInitialized() => Loc.LanguageChanged += OnLanguageChanged;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        EssaisResistance = await db.Set<Essai_Resistance>().AsNoTracking().Where(r => r.RefSonde == RefSonde).ToListAsync();
+        EssaisExpansion = await db.Set<Essai_Expansion>().AsNoTracking().Where(x => x.RefSonde == RefSonde).ToListAsync();
+    }
+
+    private async Task SelectionnerResistance(string refEssai)
+    {
+        RefResistanceSelectionnee = refEssai;
+        await using var db = await DbFactory.CreateDbContextAsync();
+        MesuresResistance = await db.Set<MesureResistance>().AsNoTracking()
+            .Where(m => m.RefEssai == refEssai).OrderBy(m => m.IndiceMesure).ToListAsync();
+    }
+
+    private async Task SelectionnerExpansion(string refEssai)
+    {
+        RefExpansionSelectionnee = refEssai;
+        await using var db = await DbFactory.CreateDbContextAsync();
+        MesuresExpansion = await db.Set<MesureExpansion>().AsNoTracking()
+            .Where(m => m.RefEssai == refEssai).OrderBy(m => m.IndiceMesure).ToListAsync();
+    }
+
+    private void NouvelEssaiResistance()
+    {
+        var r = new Essai_Resistance { RefEssai = "RES-" + Guid.NewGuid().ToString("N")[..8], RefSonde = RefSonde, nomEssai = "Nouvel essai", dateEssai = DateTime.Today };
+        EssaisResistance.Add(r);
+        _ = SelectionnerResistance(r.RefEssai);
+    }
+
+    private async Task SupprimerEssaiResistance()
+    {
+        if (ResistanceCourante is null) return;
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var mesures = await db.Set<MesureResistance>().Where(m => m.RefEssai == ResistanceCourante.RefEssai).ToListAsync();
+        db.Set<MesureResistance>().RemoveRange(mesures);
+        db.Set<Essai_Resistance>().Remove(ResistanceCourante);
+        await db.SaveChangesAsync();
+        EssaisResistance.Remove(ResistanceCourante);
+        RefResistanceSelectionnee = null;
+        MesuresResistance.Clear();
+    }
+
+    private void NouvelEssaiExpansion()
+    {
+        var x = new Essai_Expansion { RefEssai = "EXP-" + Guid.NewGuid().ToString("N")[..8], RefSonde = RefSonde, nomEssai = "Nouvel essai", dateEssai = DateTime.Today };
+        EssaisExpansion.Add(x);
+        _ = SelectionnerExpansion(x.RefEssai);
+    }
+
+    private async Task SupprimerEssaiExpansion()
+    {
+        if (ExpansionCourante is null) return;
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var mesures = await db.Set<MesureExpansion>().Where(m => m.RefEssai == ExpansionCourante.RefEssai).ToListAsync();
+        db.Set<MesureExpansion>().RemoveRange(mesures);
+        db.Set<Essai_Expansion>().Remove(ExpansionCourante);
+        await db.SaveChangesAsync();
+        EssaisExpansion.Remove(ExpansionCourante);
+        RefExpansionSelectionnee = null;
+        MesuresExpansion.Clear();
+    }
+
+    private void AjouterMesureResistance() =>
+        MesuresResistance.Add(new MesureResistance { RefEssai = RefResistanceSelectionnee, IndiceMesure = MesuresResistance.Count });
+
+    private void SupprimerMesureResistance() { if (MesuresResistance.Count > 0) MesuresResistance.RemoveAt(MesuresResistance.Count - 1); }
+
+    private void AjouterMesureExpansion() =>
+        MesuresExpansion.Add(new MesureExpansion { RefEssai = RefExpansionSelectionnee, IndiceMesure = MesuresExpansion.Count });
+
+    private void SupprimerMesureExpansion() { if (MesuresExpansion.Count > 0) MesuresExpansion.RemoveAt(MesuresExpansion.Count - 1); }
+
+    private void CalculerResistance() { /* TODO: régression polynomiale A0..A3 + Pel via CalculeCoef/CalculePel */ }
+    private void CalculerExpansion() { /* TODO: selon TypeExpansion via CalculeCoefExpansion/CalculeCoefEcrasement */ }
+
+    private async Task Enregistrer()
+    {
+        try
+        {
+            await using var db = await DbFactory.CreateDbContextAsync();
+
+            foreach (var m in MesuresResistance)
+            {
+                if (m.Ind == 0) db.Set<MesureResistance>().Add(m);
+                else db.Set<MesureResistance>().Update(m);
+            }
+            foreach (var m in MesuresExpansion)
+            {
+                if (m.Ind == 0) db.Set<MesureExpansion>().Add(m);
+                else db.Set<MesureExpansion>().Update(m);
+            }
+            foreach (var r in EssaisResistance) db.Set<Essai_Resistance>().Update(r);
+            foreach (var x in EssaisExpansion) db.Set<Essai_Expansion>().Update(x);
+
+            await db.SaveChangesAsync();
+            MessageErreur = null;
+        }
+        catch (Exception ex)
+        {
+            MessageErreur = ex.Message;
+        }
+    }
+
+    private void Fermer() => Navigation.NavigateTo("/Probe");
+}

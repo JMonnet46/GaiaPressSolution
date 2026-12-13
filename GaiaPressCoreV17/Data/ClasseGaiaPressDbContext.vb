@@ -73,11 +73,23 @@ Namespace Data
                                                          .HasForeignKey(Function(e) e.RefChantier)
                                                  End Sub)
 
-            ' ListeEssaiResistanceDb : la table SQL porte un "s" final
+            ' ListeEssaiResistancesDb : la vraie colonne FK est MySondeResistanceRefSonde
+            ' ListeEssaiResistancesDb : la vraie colonne FK est MySondeResistanceRefSonde
             modelBuilder.Entity(Of Essai_Resistance)(Sub(entity)
                                                          entity.ToTable("ListeEssaiResistancesDb", "dbo")
                                                          entity.HasKey(Function(e) e.RefEssai)
+
+                                                         ' Mappe la colonne shadow générée par la navigation vers la vraie colonne SQL
+                                                         entity.Property(Of String)("MaSondeResistanceRefSonde") _
+                                                            .HasColumnName("MySondeResistanceRefSonde")
                                                      End Sub)
+
+            ' ListeMesureEssaiResistanceDb
+            modelBuilder.Entity(Of MesureResistance)(Sub(entity)
+                                                         entity.ToTable("ListeMesureResistanceDb", "dbo")
+                                                         entity.HasKey(Function(m) m.Ind)
+                                                     End Sub)
+
 
             modelBuilder.Entity(Of MesureResistance)(Sub(entity)
                                                          entity.ToTable("ListeMesureResistanceDb", "dbo")

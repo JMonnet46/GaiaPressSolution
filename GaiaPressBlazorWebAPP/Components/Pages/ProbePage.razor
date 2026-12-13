@@ -54,46 +54,49 @@
                     </div>
                 }
 
-                <fieldset class="border p-3 mb-2">
-                    <legend class="float-none w-auto px-2 fs-6">@T("Propriétés de la sonde", "Probe properties")</legend>
-                    <div class="row mb-2">
-                        <label class="col-5 col-form-label">@T("Type de sonde", "Probe type")</label>
-                        <div class="col-7">
-                            <select class="form-select" @bind="TypeSondeChoisi" disabled="@(!ModeModif || SondeCourante is null)">
-                                <option value="@ValeurSoupleTypeE">SoupleTypeE</option>
-                                <option value="@ValeurSoupleTypeG">SoupleTypeG</option>
-                                <option value="@ValeurTubeFenduCourte">TubeFenduCourte</option>
-                                <option value="@ValeurTubeFenduLongue">TubeFenduLongue</option>
-                            </select>
+                @if (SondeCourante is not null)
+                {
+                    <fieldset class="border p-3 mb-2">
+                        <legend class="float-none w-auto px-2 fs-6">@T("Propriétés de la sonde", "Probe properties")</legend>
+                        <div class="row mb-2">
+                            <label class="col-5 col-form-label">@T("Type de sonde", "Probe type")</label>
+                            <div class="col-7">
+                                <select class="form-select" @bind="TypeSondeChoisi" disabled="@(!ModeModif)">
+                                    <option value="@ValeurSoupleTypeE">SoupleTypeE</option>
+                                    <option value="@ValeurSoupleTypeG">SoupleTypeG</option>
+                                    <option value="@ValeurTubeFenduCourte">TubeFenduCourte</option>
+                                    <option value="@ValeurTubeFenduLongue">TubeFenduLongue</option>
+                                </select>
+                            </div>
                         </div>
-                    </div>
-                    <div class="row mb-2">
-                        <label class="col-5 col-form-label">@T("Diamètre du tube de calibration Ds (mm)", "Calibration tube diameter Ds (mm)")</label>
-                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Ds)" readonly /></div>
-                    </div>
-                    <div class="row mb-2">
-                        <label class="col-5 col-form-label">@T("Longueur de la cellule de garde Lg (mm)", "Guard cell length Lg (mm)")</label>
-                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Lg)" readonly /></div>
-                    </div>
-                    <div class="row mb-2">
-                        <label class="col-5 col-form-label">@T("Longueur de la cellule de mesure Ls (mm)", "Measuring cell length Ls (mm)")</label>
-                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Ls)" readonly /></div>
-                    </div>
-                    <div class="row mb-2">
-                        <label class="col-5 col-form-label">@T("Longueur totale déformable (mm)", "Total deformable length (mm)")</label>
-                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.lt)" readonly /></div>
-                    </div>
-                    <div class="row mb-2">
-                        <label class="col-5 col-form-label">@T("Volume sonde Vs (cm³)", "Probe volume Vs (cm³)")</label>
-                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Vs)" readonly /></div>
-                    </div>
-                    <div class="row mb-2">
-                        <label class="col-5 col-form-label">@T("Pour plus de détails", "For more details")</label>
-                        <div class="col-7">
-                            <button type="button" class="btn btn-outline-secondary" @onclick="AccederSonde">@T("Accéder à la Sonde", "Go to Probe")</button>
+                        <div class="row mb-2">
+                            <label class="col-5 col-form-label">@T("Diamètre externe Ds (mm)", "External diameter Ds (mm)")</label>
+                            <div class="col-7"><input type="number" step="any" class="form-control" @bind="SondeCourante.Ds" @bind:after="CalculerVs" disabled="@(!ModeModif)" /></div>
                         </div>
-                    </div>
-                </fieldset>
+                        <div class="row mb-2">
+                            <label class="col-5 col-form-label">@T("Longueur de la cellule de garde Lg (mm)", "Guard cell length Lg (mm)")</label>
+                            <div class="col-7"><input type="number" step="any" class="form-control" @bind="SondeCourante.Lg" disabled="@(!ModeModif)" /></div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-5 col-form-label">@T("Longueur de la cellule de mesure Ls (mm)", "Measuring cell length Ls (mm)")</label>
+                            <div class="col-7"><input type="number" step="any" class="form-control" @bind="SondeCourante.Ls" @bind:after="CalculerVs" disabled="@(!ModeModif)" /></div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-5 col-form-label">@T("Longueur totale déformable Lt (mm)", "Total deformable length Lt (mm)")</label>
+                            <div class="col-7"><input type="number" step="any" class="form-control" @bind="SondeCourante.lt" disabled="@(!ModeModif)" /></div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-5 col-form-label">@T("Volume sonde Vs (cm³)", "Probe volume Vs (cm³)")</label>
+                            <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante.Vs)" readonly /></div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-5 col-form-label">@T("Pour plus de détails", "For more details")</label>
+                            <div class="col-7">
+                                <button type="button" class="btn btn-outline-secondary" @onclick="AccederSonde">@T("Accéder à la Sonde", "Go to Probe")</button>
+                            </div>
+                        </div>
+                    </fieldset>
+                }
 
                 <div class="mt-3">
                     <button type="button" class="btn btn-outline-primary me-2" @onclick="ModifierSonde">@T("Modifier Sonde", "Edit Probe")</button>
@@ -244,8 +247,38 @@
         set
         {
             if (SondeCourante is not null)
+            {
                 SondeCourante.TypeSonde = value;
+                AppliquerValeursParDefaut();
+            }
         }
+    }
+
+    private void AppliquerValeursParDefaut()
+    {
+        if (SondeCourante is null) return;
+        switch (SondeCourante.TypeSonde)
+        {
+            case ValeurSoupleTypeE:
+                SondeCourante.Ds = 60; SondeCourante.Lg = 120; SondeCourante.Ls = 210; SondeCourante.lt = 450;
+                break;
+            case ValeurSoupleTypeG:
+                SondeCourante.Ds = 58; SondeCourante.Lg = 120; SondeCourante.Ls = 210; SondeCourante.lt = 450;
+                break;
+            case ValeurTubeFenduCourte:
+                SondeCourante.Ds = 63; SondeCourante.Lg = 200; SondeCourante.Ls = 210; SondeCourante.lt = 950;
+                break;
+            case ValeurTubeFenduLongue:
+                SondeCourante.Ds = 60; SondeCourante.Lg = 110; SondeCourante.Ls = 370; SondeCourante.lt = 940;
+                break;
+        }
+        CalculerVs();
+    }
+
+    private void CalculerVs()
+    {
+        if (SondeCourante is null) return;
+        SondeCourante.Vs = (float)(Math.PI * SondeCourante.Ds * SondeCourante.Ds * SondeCourante.Ls / 4000.0);
     }
 
     private bool EstFrancais => Loc.CurrentLanguage == "fr-FR" || Loc.CurrentLanguage == "fr";
@@ -325,6 +358,7 @@
             RefSondeChoisie = reference;
             RefResistanceChoisie = RefExpansionChoisie = null;
             ModeModif = true;
+            AppliquerValeursParDefaut();
             await ChargerCalibrations();
             MessageSucces = $"{T("Sonde créée", "Probe created")}: {reference}.";
         }
@@ -355,6 +389,11 @@
             }
 
             sondeEnBase.TypeSonde = SondeCourante.TypeSonde;
+            sondeEnBase.Ds = SondeCourante.Ds;
+            sondeEnBase.Lg = SondeCourante.Lg;
+            sondeEnBase.Ls = SondeCourante.Ls;
+            sondeEnBase.lt = SondeCourante.lt;
+            sondeEnBase.Vs = SondeCourante.Vs;
             await db.SaveChangesAsync();
             ModeModif = false;
             MessageSucces = T("Sonde enregistrée.", "Probe saved.");
