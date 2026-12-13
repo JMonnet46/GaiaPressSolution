@@ -72,6 +72,18 @@ Namespace Data
                                                          .WithMany(Function(c) c.ListEssaiForages) _
                                                          .HasForeignKey(Function(e) e.RefChantier)
                                                  End Sub)
+
+            ' ListeEssaiResistanceDb : la table SQL porte un "s" final
+            modelBuilder.Entity(Of Essai_Resistance)(Sub(entity)
+                                                         entity.ToTable("ListeEssaiResistancesDb", "dbo")
+                                                         entity.HasKey(Function(e) e.RefEssai)
+                                                     End Sub)
+
+            modelBuilder.Entity(Of MesureResistance)(Sub(entity)
+                                                         entity.ToTable("ListeMesureResistanceDb", "dbo")
+                                                         entity.HasKey(Function(e) e.Ind)
+                                                     End Sub)
+
         End Sub
 
         ' La configuration SQL Server est fournie via DbContextOptions (par ex. AddDbContext).
