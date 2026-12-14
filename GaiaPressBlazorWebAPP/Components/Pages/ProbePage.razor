@@ -405,7 +405,14 @@
 
     private void ModifierSonde() => ModeModif = true;
     private async Task AnnulerModif() { ModeModif = false; await OnParametersSetAsync(); }
-    private void AccederSonde() { /* Navigation.NavigateTo($"/Sonde/{RefSondeChoisie}"); */ }
+
+    // ✅ CORRECTION : le bouton "Go to Probe" navigue vers la page de détail de la sonde
+    private void AccederSonde()
+    {
+        if (!string.IsNullOrEmpty(RefSondeChoisie))
+            Navigation.NavigateTo($"/Sonde/{RefSondeChoisie}");
+    }
+
     private void Fermer() => Navigation.NavigateTo($"/TestList/{RefForage}");
 
     private async Task EnregistrerEssai()
