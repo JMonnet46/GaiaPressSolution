@@ -249,7 +249,15 @@
             {
                 ChantierAssocie = essai.RefChantier ?? "";
                 test = MapVersModel(essai);
-                // En mode édition, on conserve les précisions telles que chargées depuis la BD
+
+                // 1. Appliquer les valeurs par défaut de la classe chargée depuis la BD
+                AppliquerClassePrecision();
+
+                // 2. Restaurer les précisions enregistrées en base si elles sont valides
+                if ((essai.PrecisVolume ?? 0) > 0)
+                    test.PrecisionVolume = essai.PrecisVolume.Value;
+                if ((essai.PrecisPression ?? 0) > 0)
+                    test.PrecisionPression = essai.PrecisPression.Value;
             }
             else
             {
@@ -274,8 +282,6 @@
         PoidsVolumique = e.poidsVol ?? 0,
         PoidsVolumiqueDejauge = e.poidsVolDejauge ?? 0,
         CoefficientPoisson = e.coefPoisson ?? 0,
-        PrecisionVolume = e.PrecisVolume ?? 0,
-        PrecisionPression = e.PrecisPression ?? 0,
         ClassePrecision = e.ClassPrecis switch { 1 => "A", 2 => "B", _ => "C" }
     };
 
@@ -287,12 +293,12 @@
         test.PrecisionPoidsVol = 0.1;
         test.PrecisionProfondeur = 0.2;
 
-        (test.PrecisionPression, test.PrecisionVolume) = test.ClassePrecision switch
+        (test.PrecisionPression, test.PrecisionVolume, test.PrecisionTemps) = test.ClassePrecision switch
         {
-            "A" => (25d, 2d),
-            "B" => (15d, 1d),
-            "C" => (10d, 0.1d),
-            _ => (10d, 0.1d)
+            "A" => (25d, 2d, 1d),
+            "B" => (15d, 1d, 0.5d),
+            "C" => (10d, 0.1d, 0.5d),
+            _ => (10d, 0.1d, 0.5d)
         };
     }
 
@@ -353,7 +359,7 @@
         {
             var essai = new Essai_Forage
             {
-                RefEssai = test.Reference,   // en mode édition : conserve la référence d'origine (ex: RefSP1_1)
+                RefEssai = test.Reference,
                 RefChantier = ChantierAssocie,
                 RefForage = RefForage,
                 nomEssai = test.NomEssai,
@@ -376,7 +382,6 @@
 
             if (EstNouvel)
             {
-                // Génération de la référence UNIQUEMENT pour un nouvel essai
                 essai.InitialiserDepuisContexte();
                 test.Reference = essai.RefEssai;
                 await TestService.AddEssaiAsync(essai);

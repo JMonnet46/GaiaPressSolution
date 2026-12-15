@@ -1,5 +1,6 @@
 ﻿@page "/Test"
 @page "/Test/{RefForage}"
+@page "/Test/{RefForage}/{RefEssai}"
 @using GaiaPressBlazorWebAPP.Models
 @using GaiaPressBlazorWebAPP.Interfaces
 @using GaiaPressCoreV17.Models
@@ -112,11 +113,11 @@
                 </div>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@L["PrecisionLongueurLabel"]</label>
-                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionLongueur" /></div>
+                    <div class="col-7"><input type="number" step="any" class="form-control" readonly @bind="test.PrecisionLongueur" /></div>
                 </div>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@L["PrecisionDiametreLabel"]</label>
-                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionDiametre" /></div>
+                    <div class="col-7"><input type="number" step="any" class="form-control" readonly @bind="test.PrecisionDiametre" /></div>
                 </div>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@L["PrecisionPressionLabel"]</label>
@@ -124,7 +125,7 @@
                 </div>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@L["PrecisionEpaisseurLabel"]</label>
-                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionEpaisseur" /></div>
+                    <div class="col-7"><input type="number" step="any" class="form-control" readonly @bind="test.PrecisionEpaisseur" /></div>
                 </div>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@L["PrecisionVolumeLabel"]</label>
@@ -132,15 +133,15 @@
                 </div>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@L["PrecisionPoidsVolLabel"]</label>
-                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionPoidsVol" /></div>
+                    <div class="col-7"><input type="number" step="any" class="form-control" readonly @bind="test.PrecisionPoidsVol" /></div>
                 </div>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@L["PrecisionProfondeurLabel"]</label>
-                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionProfondeur" /></div>
+                    <div class="col-7"><input type="number" step="any" class="form-control" readonly @bind="test.PrecisionProfondeur" /></div>
                 </div>
                 <div class="row mb-2">
                     <label class="col-5 col-form-label">@L["PrecisionTempsLabel"]</label>
-                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="test.PrecisionTemps" /></div>
+                    <div class="col-7"><input type="number" step="any" class="form-control" readonly @bind="test.PrecisionTemps" /></div>
                 </div>
             </fieldset>
         </div>
@@ -184,7 +185,6 @@
             if (essaiExistant != null)
             {
                 ChargerModele(essaiExistant);
-                AppliquerClassePrecision();
                 return;
             }
         }
@@ -196,7 +196,7 @@
             NomEssai = RefEssai ?? "SP1_1",
             DateEssai = DateTime.Today,
             HeureEssai = DateTime.Now,
-            ClassePrecision = "B"
+            ClassePrecision = "C"
         };
         AppliquerClassePrecision();
     }
@@ -209,11 +209,13 @@
 
     private void AppliquerClassePrecision()
     {
+        // Valeurs communes à toutes les classes
         test.PrecisionLongueur = 1;
         test.PrecisionDiametre = 0.1;
         test.PrecisionEpaisseur = 0.1;
         test.PrecisionPoidsVol = 0.1;
         test.PrecisionProfondeur = 0.2;
+        test.PrecisionTemps = 0.5;
 
         switch (test.ClassePrecision)
         {
@@ -229,6 +231,37 @@
                 test.PrecisionPression = 10;
                 test.PrecisionVolume = 0.1;
                 break;
+        }
+    }
+
+    private static string ClasseVersLettre(object classPrecis)
+    {
+        switch (classPrecis?.ToString()?.Trim().ToUpperInvariant())
+        {
+            case "A":
+            case "1":
+                return "A";
+            case "B":
+            case "2":
+                return "B";
+            case "C":
+            case "3":
+            case "0":
+            default:
+                return "C";
+        }
+    }
+
+    private static int LettreVersNombre(string classe)
+    {
+        switch (classe?.Trim().ToUpperInvariant())
+        {
+            case "A":
+                return 1;
+            case "B":
+                return 2;
+            default:
+                return 3;
         }
     }
 
@@ -249,23 +282,31 @@
         test.P0 = essai.presP0;
 
         test.ProfondeurNappe = essai.profNappe.HasValue ? (double)essai.profNappe.Value : 0;
-        test.ProfondeurSonde = essai.profSonde.HasValue ? (double)essai.profSonde.Value : 0;
+        test.ProfondeurSonde = essai.profSonde != null ? (double)essai.profSonde : 0;
         test.PoidsVolumique = essai.poidsVol.HasValue ? (double)essai.poidsVol.Value : 0;
         test.PoidsVolumiqueDejauge = essai.poidsVolDejauge.HasValue ? (double)essai.poidsVolDejauge.Value : 0;
         test.CoefficientPoisson = essai.coefPoisson.HasValue ? (double)essai.coefPoisson.Value : 0;
 
         test.Enregistreur = essai.Enregistreur ?? string.Empty;
         test.Operateur = essai.Operateur ?? string.Empty;
-        test.ClassePrecision = essai.ClassPrecis.ToString();
 
-        test.PrecisionVolume = essai.PrecisVolume.HasValue ? (double)essai.PrecisVolume.Value : 0;
-        test.PrecisionPression = essai.PrecisPression.HasValue ? (double)essai.PrecisPression.Value : 0;
+        // 1. Appliquer d'abord les valeurs par défaut de la classe
+        test.ClassePrecision = ClasseVersLettre(essai.ClassPrecis);
+        AppliquerClassePrecision();
+
+        // 2. Puis restaurer les précisions réellement stockées en base (si > 0)
+        test.PrecisionVolume = (essai.PrecisVolume ?? 0) > 0
+            ? (double)essai.PrecisVolume.Value
+            : test.PrecisionVolume;
+        test.PrecisionPression = (essai.PrecisPression ?? 0) > 0
+            ? (double)essai.PrecisPression.Value
+            : test.PrecisionPression;
     }
 
-    private void Valider() => Console.WriteLine($"[NewTest] Validation de {test.Reference}");
+    private void Valider() => Console.WriteLine($"[Test] Validation de {test.Reference}");
     private void Annuler() => Navigation.NavigateTo("/Borehole");
-    private void Modifier() => Console.WriteLine("[NewTest] Mode modification");
-    private void Supprimer() => Console.WriteLine("[NewTest] Suppression demandée");
+    private void Modifier() => Console.WriteLine("[Test] Mode modification");
+    private void Supprimer() => Console.WriteLine("[Test] Suppression demandée");
 
     private Task Enregistrer() => HandleValidSubmit();
 
@@ -296,7 +337,7 @@
             hauteurCpv = (float)test.HauteurControleur,
             Enregistreur = test.Enregistreur,
             Operateur = test.Operateur,
-            ClassPrecis = int.TryParse(test.ClassePrecision, out var c) ? c : 0
+            ClassPrecis = LettreVersNombre(test.ClassePrecision)
         };
 
         var existing = await TestService.GetEssaiByRefAsync(refEssai);
@@ -308,6 +349,6 @@
         Navigation.NavigateTo("/Borehole");
     }
 
-    private void Imprimer() => Console.WriteLine("[NewTest] Impression");
+    private void Imprimer() => Console.WriteLine("[Test] Impression");
     private void Fermer() => Navigation.NavigateTo("/Borehole");
 }

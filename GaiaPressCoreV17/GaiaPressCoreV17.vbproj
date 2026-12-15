@@ -88,6 +88,7 @@
 		<Compile Include="Models\ClasseMesureResistance.vb" />
 		<Compile Include="Models\ClasseProbe.vb" />
                 <Compile Include="Models\ClasseSol.vb" />
+                <Compile Include="Models\ClassPrecisionType.vb" />
 		<Compile Include="Models\ScreenCapture.vb" />
 		<Compile Include="Models\Dto\*.vb" />
 		<Compile Include="Models\ScreenShotModel.vb" />

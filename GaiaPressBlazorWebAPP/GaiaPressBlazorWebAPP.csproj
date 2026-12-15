@@ -22,6 +22,7 @@
     <Content Remove="Components\Pages\Soil.razor" />
     <Content Remove="Components\Sonde\ProbePage.razor" />
     <Content Remove="Components\Test\NewTestModifie.razor" />
+    <Content Remove="Components\Test\Test.razor" />
   </ItemGroup>
 
   <ItemGroup>
