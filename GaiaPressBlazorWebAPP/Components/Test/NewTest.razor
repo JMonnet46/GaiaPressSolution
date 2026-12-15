@@ -389,6 +389,14 @@
             }
             else
             {
+                // ✅ Conserver la sonde et les calibrations déjà liées à l'essai
+                var existant = await TestService.GetEssaiByRefAsync(test.Reference);
+                if (existant is not null)
+                {
+                    essai.refSonde = existant.refSonde;
+                    essai.refEssaiResistancePropre = existant.refEssaiResistancePropre;
+                    essai.refEssaiExpansionPropre = existant.refEssaiExpansionPropre;
+                }
                 await TestService.UpdateEssaiAsync(essai);
                 MessageSucces = $"Essai {test.Reference} modifié.";
             }

@@ -1,12 +1,11 @@
 ﻿@page "/Probe/{RefForage}/{RefEssai}"
 @implements IDisposable
-
+@using GaiaPressBlazorWebAPP.Models
 @using GaiaPressBlazorWebAPP.Services
 @using GaiaPressBlazorWebAPP.Interfaces
 @using GaiaPressCoreV17.Data
 @using GaiaPressCoreV17.Models
 @using Microsoft.EntityFrameworkCore
-
 @inject NavigationManager Navigation
 @inject LocalizationService Loc
 @inject ITestService TestService
@@ -54,66 +53,77 @@
                     </div>
                 }
 
-                @if (SondeCourante is not null)
-                {
-                    <fieldset class="border p-3 mb-2">
-                        <legend class="float-none w-auto px-2 fs-6">@T("Propriétés de la sonde", "Probe properties")</legend>
-                        <div class="row mb-2">
-                            <label class="col-5 col-form-label">@T("Type de sonde", "Probe type")</label>
-                            <div class="col-7">
-                                <select class="form-select" @bind="TypeSondeChoisi" disabled="@(!ModeModif)">
-                                    <option value="@ValeurSoupleTypeE">SoupleTypeE</option>
-                                    <option value="@ValeurSoupleTypeG">SoupleTypeG</option>
-                                    <option value="@ValeurTubeFenduCourte">TubeFenduCourte</option>
-                                    <option value="@ValeurTubeFenduLongue">TubeFenduLongue</option>
-                                </select>
-                            </div>
+                <fieldset class="border p-3 mb-2">
+                    <legend class="float-none w-auto px-2 fs-6">@T("Propriétés de la sonde", "Probe properties")</legend>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Type de sonde", "Probe type")</label>
+                        <div class="col-7">
+                            <select class="form-select" @bind="TypeSondeChoisi" disabled="@(!ModeModif || SondeCourante is null)">
+                                <option value="@ValeurSoupleTypeE">SoupleTypeE</option>
+                                <option value="@ValeurSoupleTypeG">SoupleTypeG</option>
+                                <option value="@ValeurTubeFenduCourte">TubeFenduCourte</option>
+                                <option value="@ValeurTubeFenduLongue">TubeFenduLongue</option>
+                            </select>
                         </div>
-                        <div class="row mb-2">
-                            <label class="col-5 col-form-label">@T("Diamètre externe Ds (mm)", "External diameter Ds (mm)")</label>
-                            <div class="col-7"><input type="number" step="any" class="form-control" @bind="SondeCourante.Ds" @bind:after="CalculerVs" disabled="@(!ModeModif)" /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Diamètre du tube de calibration Ds (mm)", "Calibration tube diameter Ds (mm)")</label>
+                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Ds)" readonly /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Longueur de la cellule de garde Lg (mm)", "Guard cell length Lg (mm)")</label>
+                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Lg)" readonly /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Longueur de la cellule de mesure Ls (mm)", "Measuring cell length Ls (mm)")</label>
+                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Ls)" readonly /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Longueur totale déformable (mm)", "Total deformable length (mm)")</label>
+                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.lt)" readonly /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Volume sonde Vs (cm³)", "Probe volume Vs (cm³)")</label>
+                        <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante?.Vs)" readonly /></div>
+                    </div>
+                    <div class="row mb-2">
+                        <label class="col-5 col-form-label">@T("Pour plus de détails", "For more details")</label>
+                        <div class="col-7">
+                            <button type="button" class="btn btn-outline-secondary" @onclick="AccederSonde">@T("Accéder à la Sonde", "Go to Probe")</button>
                         </div>
-                        <div class="row mb-2">
-                            <label class="col-5 col-form-label">@T("Longueur de la cellule de garde Lg (mm)", "Guard cell length Lg (mm)")</label>
-                            <div class="col-7"><input type="number" step="any" class="form-control" @bind="SondeCourante.Lg" disabled="@(!ModeModif)" /></div>
-                        </div>
-                        <div class="row mb-2">
-                            <label class="col-5 col-form-label">@T("Longueur de la cellule de mesure Ls (mm)", "Measuring cell length Ls (mm)")</label>
-                            <div class="col-7"><input type="number" step="any" class="form-control" @bind="SondeCourante.Ls" @bind:after="CalculerVs" disabled="@(!ModeModif)" /></div>
-                        </div>
-                        <div class="row mb-2">
-                            <label class="col-5 col-form-label">@T("Longueur totale déformable Lt (mm)", "Total deformable length Lt (mm)")</label>
-                            <div class="col-7"><input type="number" step="any" class="form-control" @bind="SondeCourante.lt" disabled="@(!ModeModif)" /></div>
-                        </div>
-                        <div class="row mb-2">
-                            <label class="col-5 col-form-label">@T("Épaisseur membrane cellule de mesure Eps (mm)", "Measuring cell membrane thickness Eps (mm)")</label>
-                            <div class="col-7"><input type="number" step="any" class="form-control" @bind="SondeCourante.EpMembraneMesure" disabled="@(!ModeModif)" /></div>
-                        </div>
-                        <div class="row mb-2">
-                            <label class="col-5 col-form-label">@T("Épaisseur membrane cellule de garde Epg (mm)", "Guard cell membrane thickness Epg (mm)")</label>
-                            <div class="col-7"><input type="number" step="any" class="form-control" @bind="SondeCourante.EpMembraneGarde" disabled="@(!ModeModif)" /></div>
-                        </div>
-                        <div class="row mb-2">
-                            <label class="col-5 col-form-label">@T("Pression de la membrane Rps (kPa)", "Membrane pressure Rps (kPa)")</label>
-                            <div class="col-7"><input type="number" step="any" class="form-control" @bind="SondeCourante.Pm" disabled="@(!ModeModif)" /></div>
-                        </div>
-                        <div class="row mb-2">
-                            <label class="col-5 col-form-label">@T("Volume sonde Vs (cm³)", "Probe volume Vs (cm³)")</label>
-                            <div class="col-7"><input class="form-control" value="@Fmt(SondeCourante.Vs)" readonly /></div>
-                        </div>
-                        <div class="row mb-2">
-                            <label class="col-5 col-form-label">@T("Pour plus de détails", "For more details")</label>
-                            <div class="col-7">
-                                <button type="button" class="btn btn-outline-secondary" @onclick="AccederSonde">@T("Accéder à la Sonde", "Go to Probe")</button>
-                            </div>
-                        </div>
-                    </fieldset>
-                }
+                    </div>
+                </fieldset>
 
                 <div class="mt-3">
                     <button type="button" class="btn btn-outline-primary me-2" @onclick="ModifierSonde">@T("Modifier Sonde", "Edit Probe")</button>
-                    <button type="button" class="btn btn-success me-2" @onclick="OkSonde" disabled="@(!ModeModif)">@T("Ok Sonde", "Ok Probe")</button>
                     <button type="button" class="btn btn-secondary" @onclick="AnnulerModif">@T("Annuler", "Cancel")</button>
+                </div>
+            </fieldset>
+
+            <!-- Précisions communes avec la page Test -->
+            <fieldset class="border p-3 mb-3">
+                <legend class="float-none w-auto px-2 fs-6">@T("Précisions (communes avec l'essai)", "Precisions (shared with the test)")</legend>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@T("Classe de précision", "Precision class")</label>
+                    <div class="col-7">
+                        <select class="form-select" @bind="ClassePrecision" disabled="@(!ModeModif)">
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@T("Précision pression", "Pressure precision")</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="PrecisionPression" disabled="@(!ModeModif)" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@T("Précision volume", "Volume precision")</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="PrecisionVolume" disabled="@(!ModeModif)" /></div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-5 col-form-label">@T("Précision volume sonde", "Probe volume precision")</label>
+                    <div class="col-7"><input type="number" step="any" class="form-control" @bind="PrecisVolSonde" disabled="@(!ModeModif)" /></div>
                 </div>
             </fieldset>
         </div>
@@ -191,232 +201,19 @@
         <div class="col-3">@T("Nom du Forage", "Borehole name") : <strong>@RefForage</strong></div>
         <div class="col-3">@T("Nom de l'Essai", "Test name") : <strong>@NomEssai</strong></div>
         <div class="col-6 text-end">
-            <button type="button" class="btn btn-success me-2" @onclick="EnregistrerEssai">@T("Enregistrer Essai", "Save Test")</button>
+            <button type="button" class="btn btn-primary btn-lg me-2" @onclick="AccederSonde" disabled="@(string.IsNullOrEmpty(RefSondeChoisie))">@T("Accéder à la sonde", "Go to Probe")</button>
+            @if (ModeModif)
+            {
+                <button type="button" class="btn btn-success btn-lg me-2" @onclick="EnregistrerSonde" disabled="@(SondeCourante is null)">@T("Enregistrer la sonde", "Save Probe")</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-success btn-lg me-2" @onclick="EnregistrerEssai">@T("Enregistrer l'essai", "Save Test")</button>
+            }
             <button type="button" class="btn btn-secondary" @onclick="Fermer">@T("Fermer", "Close")</button>
         </div>
     </div>
 </div>
 
-@code {
-    [Parameter] public string RefForage { get; set; } = "";
-    [Parameter] public string RefEssai { get; set; } = "";
 
-    private string NomEssai = "";
-    private Essai_Forage? essaiBD;
-    private string? MessageErreur, MessageSucces;
-    private bool ModeModif = false;
-
-    private List<GaiaPressCoreV17.Models.Sonde> Sondes = new();
-    private List<Essai_Resistance> EssaisResistance = new();
-    private List<Essai_Expansion> EssaisExpansion = new();
-    private string? RefSondeChoisie, RefResistanceChoisie, RefExpansionChoisie;
-    private Essai_Resistance? Resistance;
-    private Essai_Expansion? Expansion;
-
-    private GaiaPressCoreV17.Models.Sonde? SondeCourante
-        => Sondes.FirstOrDefault(s => s.RefSonde == RefSondeChoisie);
-
-    // The Probe.TypeSonde column is an integer; keep the four dropdown choices explicit.
-    private const int ValeurSoupleTypeE = 0;
-    private const int ValeurSoupleTypeG = 1;
-    private const int ValeurTubeFenduCourte = 2;
-    private const int ValeurTubeFenduLongue = 3;
-
-    private int TypeSondeChoisi
-    {
-        get => SondeCourante?.TypeSonde ?? ValeurSoupleTypeE;
-        set
-        {
-            if (SondeCourante is not null)
-            {
-                SondeCourante.TypeSonde = value;
-                AppliquerValeursParDefaut();
-            }
-        }
-    }
-
-    private void AppliquerValeursParDefaut()
-    {
-        if (SondeCourante is null) return;
-        switch (SondeCourante.TypeSonde)
-        {
-            case ValeurSoupleTypeE:        // Flexible type E
-                SondeCourante.Ds = 60; SondeCourante.Lg = 120; SondeCourante.Ls = 210; SondeCourante.lt = 450;
-                SondeCourante.EpMembraneMesure = 1; SondeCourante.EpMembraneGarde = 5; SondeCourante.Pm = 50;
-                break;
-            case ValeurSoupleTypeG:        // Flexible type G
-                SondeCourante.Ds = 60; SondeCourante.Lg = 120; SondeCourante.Ls = 210; SondeCourante.lt = 450;
-                SondeCourante.EpMembraneMesure = 1; SondeCourante.EpMembraneGarde = 5; SondeCourante.Pm = 50;
-                break;
-            case ValeurTubeFenduCourte:    // Short slotted tube
-                SondeCourante.Ds = 63; SondeCourante.Lg = 200; SondeCourante.Ls = 210; SondeCourante.lt = 950;
-                SondeCourante.EpMembraneMesure = 1; SondeCourante.EpMembraneGarde = 5; SondeCourante.Pm = 50;
-                break;
-            case ValeurTubeFenduLongue:    // Long slotted tube
-                SondeCourante.Ds = 60; SondeCourante.Lg = 110; SondeCourante.Ls = 370; SondeCourante.lt = 940;
-                SondeCourante.EpMembraneMesure = 1; SondeCourante.EpMembraneGarde = 4; SondeCourante.Pm = 50;
-                break;
-        }
-        CalculerVs();
-    }
-
-    private void CalculerVs()
-    {
-        if (SondeCourante is null) return;
-        SondeCourante.Vs = (float)(Math.PI * SondeCourante.Ds * SondeCourante.Ds * SondeCourante.Ls / 4000.0);
-    }
-
-    private bool EstFrancais => Loc.CurrentLanguage == "fr-FR" || Loc.CurrentLanguage == "fr";
-    private string T(string fr, string en) => EstFrancais ? fr : en;
-    private static string Fmt(double? v) => v?.ToString("G7") ?? "";
-    private static string Fmt(float? v) => v?.ToString("G7") ?? "";
-    private void OnLanguageChanged() => _ = InvokeAsync(StateHasChanged);
-    public void Dispose() => Loc.LanguageChanged -= OnLanguageChanged;
-    protected override void OnInitialized() => Loc.LanguageChanged += OnLanguageChanged;
-
-    protected override async Task OnParametersSetAsync()
-    {
-        MessageErreur = null;
-        essaiBD = await TestService.GetEssaiByRefAsync(RefEssai);
-        if (essaiBD is null) { MessageErreur = $"Essai {RefEssai} introuvable."; return; }
-
-        NomEssai = essaiBD.nomEssai ?? "";
-
-        await using var db = await DbFactory.CreateDbContextAsync();
-        Sondes = await db.Set<GaiaPressCoreV17.Models.Sonde>().AsNoTracking().ToListAsync();
-
-        RefSondeChoisie = essaiBD.refSonde;
-        // Si l'essai n'a pas encore de sonde, sélectionner la première disponible
-        // pour que le bloc "Propriétés de la sonde" soit toujours affiché.
-        if (string.IsNullOrEmpty(RefSondeChoisie) && Sondes.Count > 0)
-            RefSondeChoisie = Sondes.OrderBy(s => s.RefSonde).First().RefSonde;
-
-        RefResistanceChoisie = essaiBD.refEssaiResistancePropre;
-        RefExpansionChoisie = essaiBD.refEssaiExpansionPropre;
-
-        await ChargerCalibrations();
-    }
-
-    private async Task ChargerCalibrations()
-    {
-        await using var db = await DbFactory.CreateDbContextAsync();
-        EssaisResistance = string.IsNullOrEmpty(RefSondeChoisie) ? new()
-            : await db.Set<Essai_Resistance>().AsNoTracking().Where(r => r.RefSonde == RefSondeChoisie).ToListAsync();
-        EssaisExpansion = string.IsNullOrEmpty(RefSondeChoisie) ? new()
-            : await db.Set<Essai_Expansion>().AsNoTracking().Where(x => x.RefSonde == RefSondeChoisie).ToListAsync();
-        Resistance = EssaisResistance.FirstOrDefault(r => r.RefEssai == RefResistanceChoisie);
-        Expansion = EssaisExpansion.FirstOrDefault(x => x.RefEssai == RefExpansionChoisie);
-    }
-
-    private async Task OnSondeChanged()
-    {
-        RefResistanceChoisie = RefExpansionChoisie = null;
-        await ChargerCalibrations();
-    }
-
-    private async Task AjouterNouvelleSonde()
-    {
-        MessageErreur = MessageSucces = null;
-        try
-        {
-            await using var db = await DbFactory.CreateDbContextAsync();
-            var numero = 1;
-            string reference;
-            do
-            {
-                reference = $"RefSonde {numero++}";
-            }
-            while (Sondes.Any(s => s.RefSonde == reference) ||
-                   await db.Set<GaiaPressCoreV17.Models.Sonde>()
-                       .AnyAsync(s => s.RefSonde == reference));
-
-            var nouvelleSonde = new GaiaPressCoreV17.Models.Sonde
-            {
-                RefSonde = reference,
-                TypeSonde = ValeurSoupleTypeE,
-                ClassPrecis = 3
-            };
-
-            db.Set<GaiaPressCoreV17.Models.Sonde>().Add(nouvelleSonde);
-            await db.SaveChangesAsync();
-
-            Sondes.Add(nouvelleSonde);
-            RefSondeChoisie = reference;
-            RefResistanceChoisie = RefExpansionChoisie = null;
-            ModeModif = true;
-            AppliquerValeursParDefaut();
-            await ChargerCalibrations();
-            MessageSucces = $"{T("Sonde créée", "Probe created")}: {reference}.";
-        }
-        catch (Exception ex)
-        {
-            MessageErreur = $"{T("Échec de la création de la sonde", "Could not create the probe")}: {ex.Message}";
-        }
-    }
-
-    private async Task OkSonde()
-    {
-        MessageErreur = MessageSucces = null;
-        if (SondeCourante is null)
-        {
-            ModeModif = false;
-            return;
-        }
-
-        try
-        {
-            await using var db = await DbFactory.CreateDbContextAsync();
-            var sondeEnBase = await db.Set<GaiaPressCoreV17.Models.Sonde>()
-                .FirstOrDefaultAsync(s => s.RefSonde == SondeCourante.RefSonde);
-            if (sondeEnBase is null)
-            {
-                MessageErreur = $"{T("Sonde introuvable en base", "Probe not found in database")}: {SondeCourante.RefSonde}.";
-                return;
-            }
-
-            sondeEnBase.TypeSonde = SondeCourante.TypeSonde;
-            sondeEnBase.Ds = SondeCourante.Ds;
-            sondeEnBase.Lg = SondeCourante.Lg;
-            sondeEnBase.Ls = SondeCourante.Ls;
-            sondeEnBase.lt = SondeCourante.lt;
-            sondeEnBase.Vs = SondeCourante.Vs;
-            sondeEnBase.EpMembraneMesure = SondeCourante.EpMembraneMesure;
-            sondeEnBase.EpMembraneGarde = SondeCourante.EpMembraneGarde;
-            sondeEnBase.Pm = SondeCourante.Pm;
-            await db.SaveChangesAsync();
-            ModeModif = false;
-            MessageSucces = T("Sonde enregistrée.", "Probe saved.");
-        }
-        catch (Exception ex) { MessageErreur = $"Échec de l'enregistrement : {ex.Message}"; }
-    }
-    private void OnResistanceChanged() => Resistance = EssaisResistance.FirstOrDefault(r => r.RefEssai == RefResistanceChoisie);
-    private void OnExpansionChanged() => Expansion = EssaisExpansion.FirstOrDefault(x => x.RefEssai == RefExpansionChoisie);
-
-    private void ModifierSonde() => ModeModif = true;
-    private async Task AnnulerModif() { ModeModif = false; await OnParametersSetAsync(); }
-
-    // ✅ Le bouton "Go to Probe" navigue vers la page de détail de la sonde
-    private void AccederSonde()
-    {
-        if (!string.IsNullOrEmpty(RefSondeChoisie))
-            Navigation.NavigateTo($"/Sonde/{RefSondeChoisie}");
-    }
-
-    private void Fermer() => Navigation.NavigateTo($"/TestList/{RefForage}");
-
-    private async Task EnregistrerEssai()
-    {
-        MessageErreur = MessageSucces = null;
-        if (essaiBD is null) return;
-        try
-        {
-            essaiBD.refSonde = RefSondeChoisie;
-            essaiBD.refEssaiResistancePropre = RefResistanceChoisie;
-            essaiBD.refEssaiExpansionPropre = RefExpansionChoisie;
-            await TestService.UpdateEssaiAsync(essaiBD);
-            MessageSucces = $"Essai {essaiBD.RefEssai} enregistré.";
-            ModeModif = false;
-        }
-        catch (Exception ex) { MessageErreur = $"Échec de l'enregistrement : {ex.Message}"; }
-    }
 }

@@ -15,14 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Remove="Components\Account\Pages\ExternalLogin.razor" />
-    <Content Remove="Components\Chantier\Chantier %282%29.razor" />
-    <Content Remove="Components\Pages\Auth.razor" />
-    <Content Remove="Components\Pages\Probe.razor" />
-    <Content Remove="Components\Pages\Soil.razor" />
-    <Content Remove="Components\Sonde\ProbePage.razor" />
-    <Content Remove="Components\Test\NewTestModifie.razor" />
-    <Content Remove="Components\Test\Test.razor" />
+    <Content Remove="Components\Account\Pages\Auth.razor" />
   </ItemGroup>
 
   <ItemGroup>
