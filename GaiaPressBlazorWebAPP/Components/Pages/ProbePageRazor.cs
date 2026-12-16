@@ -10,8 +10,7 @@ namespace GaiaPressBlazorWebAPP.Components.Pages;
 
 public partial class ProbePage
 {
-    // coller ici TOUT le contenu entre le "@code {" et son "}" final
-        [Parameter] public string RefForage { get; set; } = "";
+    [Parameter] public string RefForage { get; set; } = "";
     [Parameter] public string RefEssai { get; set; } = "";
 
     private string NomEssai = "";
@@ -61,7 +60,11 @@ public partial class ProbePage
     {
         MessageErreur = null;
         essaiBD = await TestService.GetEssaiByRefAsync(RefEssai);
-        if (essaiBD is null) { MessageErreur = $"Essai {RefEssai} introuvable."; return; }
+        if (essaiBD is null)
+        {
+            MessageErreur = $"Essai {RefEssai} introuvable.";
+            return;
+        }
 
         NomEssai = essaiBD.nomEssai ?? "";
         ClassePrecision = essaiBD.ClassPrecis switch { 1 => "A", 2 => "B", _ => "C" };
@@ -72,24 +75,35 @@ public partial class ProbePage
         await using var db = await DbFactory.CreateDbContextAsync();
         Sondes = await db.Set<GaiaPressCoreV17.Models.Sonde>().AsNoTracking().ToListAsync();
 
-        // Use the reference stored on this test, and explicitly load that probe
-        // if it was not included in the list, so its real measurements are shown.
+        // Initialiser RefSondeChoisie avec la sonde liée à l'essai
         RefSondeChoisie = essaiBD.refSonde;
-        if (!string.IsNullOrWhiteSpace(RefSondeChoisie) &&
-            !Sondes.Any(s => s.RefSonde == RefSondeChoisie))
+        if (!string.IsNullOrWhiteSpace(RefSondeChoisie))
         {
-            var sondeLiee = await db.Set<GaiaPressCoreV17.Models.Sonde>()
-                .AsNoTracking()
-                .FirstOrDefaultAsync(s => s.RefSonde == RefSondeChoisie);
-            if (sondeLiee is not null)
-                Sondes.Add(sondeLiee);
-            else
-                MessageErreur = $"Sonde {RefSondeChoisie} liée à l'essai introuvable.";
+            // Vérifier si la sonde est déjà dans la liste Sondes
+            if (!Sondes.Any(s => s.RefSonde == RefSondeChoisie))
+            {
+                // Si non, la charger explicitement
+                var sondeLiee = await db.Set<GaiaPressCoreV17.Models.Sonde>()
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(s => s.RefSonde == RefSondeChoisie);
+                if (sondeLiee is not null)
+                {
+                    Sondes.Add(sondeLiee);
+                }
+                else
+                {
+                    MessageErreur = $"Sonde {RefSondeChoisie} liée à l'essai introuvable.";
+                }
+            }
         }
+
         RefResistanceChoisie = essaiBD.refEssaiResistancePropre;
         RefExpansionChoisie = essaiBD.refEssaiExpansionPropre;
 
         await ChargerCalibrations();
+
+        // Forcer l'affichage des données de la sonde après le chargement
+        StateHasChanged();
     }
 
     private async Task ChargerCalibrations()
@@ -107,6 +121,7 @@ public partial class ProbePage
     {
         RefResistanceChoisie = RefExpansionChoisie = null;
         await ChargerCalibrations();
+        StateHasChanged();
     }
 
     private async Task AjouterNouvelleSonde()
@@ -141,6 +156,7 @@ public partial class ProbePage
             ModeModif = true;
             await ChargerCalibrations();
             MessageSucces = $"{T("Sonde créée", "Probe created")}: {reference}.";
+            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -179,8 +195,7 @@ public partial class ProbePage
             sondeEnBase.Pm = SondeCourante.Pm;
             await db.SaveChangesAsync();
 
-            // The selected probe belongs to this test; persist the association
-            // alongside its selected calibration references and precision data.
+            // Persiste l'association de la sonde à l'essai
             if (essaiBD is not null)
             {
                 essaiBD.refSonde = RefSondeChoisie;
@@ -194,22 +209,30 @@ public partial class ProbePage
             }
             ModeModif = false;
             MessageSucces = T("Sonde enregistrée.", "Probe saved.");
+            StateHasChanged();
         }
         catch (Exception ex)
         {
             MessageErreur = $"{T("Échec de l'enregistrement de la sonde", "Could not save the probe")}: {ex.Message}";
         }
     }
+
     private void OnResistanceChanged() => Resistance = EssaisResistance.FirstOrDefault(r => r.RefEssai == RefResistanceChoisie);
     private void OnExpansionChanged() => Expansion = EssaisExpansion.FirstOrDefault(x => x.RefEssai == RefExpansionChoisie);
 
     private void ModifierSonde() => ModeModif = true;
-    private async Task AnnulerModif() { ModeModif = false; await OnParametersSetAsync(); }
+    private async Task AnnulerModif()
+    {
+        ModeModif = false;
+        await OnParametersSetAsync();
+    }
+
     private void AccederSonde()
     {
         if (!string.IsNullOrWhiteSpace(RefSondeChoisie))
             Navigation.NavigateTo($"/Sonde/{Uri.EscapeDataString(RefSondeChoisie)}");
     }
+
     private void Fermer() => Navigation.NavigateTo($"/TestList/{RefForage}");
 
     private async Task EnregistrerEssai()
@@ -228,8 +251,11 @@ public partial class ProbePage
             await TestService.UpdateEssaiAsync(essaiBD);
             MessageSucces = $"Essai {essaiBD.RefEssai} enregistré.";
             ModeModif = false;
+            StateHasChanged();
         }
-        catch (Exception ex) { MessageErreur = $"Échec de l'enregistrement : {ex.Message}"; }
+        catch (Exception ex)
+        {
+            MessageErreur = $"Échec de l'enregistrement : {ex.Message}";
+        }
     }
 }
-
