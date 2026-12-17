@@ -1,7 +1,7 @@
 ﻿using System.Net;
 using System.Text.Json;
 
-namespace GaiaPressCoreV17.Middleware;
+namespace GaiaPressBlazorWebAPP.Middleware;
 
 public class ErrorHandlingMiddleware
 {

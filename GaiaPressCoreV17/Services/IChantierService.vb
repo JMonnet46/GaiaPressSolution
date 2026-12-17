@@ -1,12 +1,18 @@
-﻿Imports GaiaPressCoreV17.GaiaPressCoreV17.Models
-Imports GaiaPressCoreV17.Models
+﻿Using GaiaPressCoreV17.Models;
+Using System.Collections.Generic;
 
 Namespace GaiaPressCoreV17.Services
+{
+    /// <summary>
+    /// Interface pour la gestion des chantiers.
+    /// </summary>
     Public Interface IChantierService
-        Function GetAllChantiers() As IEnumerable(Of UnChantier)
-        Function GetChantierById(id As Integer) As UnChantier
-        Sub AddChantier(chantier As UnChantier)
-        Sub UpdateChantier(chantier As UnChantier)
-        Sub DeleteChantier(id As Integer)
-    End Interface
-End Namespace
+    {
+        IEnumerable<UnChantier> GetAllChantiers();
+        UnChantier GetChantierById(int id);
+        IEnumerable<UnChantier> GetChantiersByRefEntreprise(string refEntreprise);
+        void AddChantier(UnChantier chantier);
+        void UpdateChantier(UnChantier chantier);
+        void DeleteChantier(int id);
+    }
+}

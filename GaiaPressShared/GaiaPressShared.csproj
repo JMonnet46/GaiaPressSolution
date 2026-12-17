@@ -1,0 +1,95 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <!-- Désactive l'inclusion automatique des fichiers .cs -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <!-- Ajout des packages NuGet nécessaires -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Core" Version="2.3.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.JSInterop" Version="8.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.0" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+  </ItemGroup>
+
+  <!-- Inclusion EXPLICITE des fichiers sources -->
+  <ItemGroup>
+    <!-- Contrôleurs -->
+    <Compile Include="Controllers\ChantierController.cs" />
+    <Compile Include="Controllers\EssaisExpansionController.cs" />
+    <Compile Include="Controllers\EssaisForageController.cs" />
+    <Compile Include="Controllers\EssaisResistanceController.cs" />
+    <Compile Include="Controllers\ForageController.cs" />
+    <Compile Include="Controllers\MesuresEssaiForageController.cs" />
+    <Compile Include="Controllers\PressioController.cs" />
+    <Compile Include="Controllers\SolController.cs" />
+    <Compile Include="Controllers\SondeController.cs" />
+
+    <!-- Data -->
+    <Compile Include="Data\ClasseGaiaPressDbContext.cs" />
+    <Compile Include="Data\DbContext.cs" />
+
+    <!-- Logic -->
+    <Compile Include="Logic\ChantierLogic.cs" />
+    <Compile Include="Logic\EssaiExpansionLogic.cs" />
+    <Compile Include="Logic\EssaiForageLogic.cs" />
+    <Compile Include="Logic\EssaiResistanceLogic.cs" />
+    <Compile Include="Logic\ForageLogic.cs" />
+    <Compile Include="Logic\MesuresEssaisForageLogic.cs" />
+    <Compile Include="Logic\SolsLogic.cs" />
+    <Compile Include="Logic\SondeLogic.cs" />
+
+    <!-- Modèles -->
+    <Compile Include="Models\ClasseChantier.cs" />
+    <Compile Include="Models\ClasseEssaiExpansion.cs" />
+    <Compile Include="Models\ClasseEssaiForage.cs" />
+    <Compile Include="Models\ClasseEssaiResistance.cs" />
+    <Compile Include="Models\ClasseForage.cs" />
+    <Compile Include="Models\ClasseListeChantier.cs" />
+    <Compile Include="Models\ClasseListeEssaiExpansion.cs" />
+    <Compile Include="Models\ClasseListeEssaiForage.cs" />
+    <Compile Include="Models\ClasseListeEssaiResistance.cs" />
+    <Compile Include="Models\ClasseListeForage.cs" />
+    <Compile Include="Models\ClasseListeMesureEssaiForage.cs" />
+    <Compile Include="Models\ClasseListeMesureExpansion.cs" />
+    <Compile Include="Models\ClasseListeMesureResistance.cs" />
+    <Compile Include="Models\ClasseListeSol.cs" />
+    <Compile Include="Models\ClasseListeSonde.cs" />
+    <Compile Include="Models\ClasseMesureEssaiForage.cs" />
+    <Compile Include="Models\ClasseMesureExpansion.cs" />
+    <Compile Include="Models\ClasseMesureResistance.cs" />
+    <Compile Include="Models\ClasseProbe.cs" />
+    <Compile Include="Models\ClasseSol.cs" />
+    <Compile Include="Models\ClassPrecisionType.cs" />
+
+    <!-- Interfaces -->
+    <Compile Include="Interfaces\IChantierService.cs" />
+    <Compile Include="Interfaces\IEssaiExpansionService.cs" />
+    <Compile Include="Interfaces\IEssaiForageService.cs" />
+    <Compile Include="Interfaces\IEssaiResistanceService.cs" />
+    <Compile Include="Interfaces\IForageService.cs" />
+    <Compile Include="Interfaces\ITestService.cs" />
+
+    <!-- Services -->
+    <Compile Include="Services\AuthService.cs" />
+    <Compile Include="Services\ChantierService.cs" />
+    <Compile Include="Services\ConnectionService.cs" />
+    <Compile Include="Services\DialogService.cs" />
+    <Compile Include="Services\EssaiExpansionService.cs" />
+    <Compile Include="Services\EssaiForageService.cs" />
+    <Compile Include="Services\EssaiResistanceService.cs" />
+    <Compile Include="Services\FileService.cs" />
+    <Compile Include="Services\ForageService.cs" />
+    <Compile Include="Services\TestService.cs" />
+    <Compile Include="Services\SolService.cs" />
+    <Compile Include="Services\SondeService.cs" />
+  </ItemGroup>
+
+</Project>

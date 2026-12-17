@@ -10,8 +10,6 @@
 
   <ItemGroup>
     <Compile Remove="Components\Account\IdentityComponentsEndpointRouteBuilderExtensions.cs" />
-    <Compile Remove="Interfaces\ForageService.cs" />
-    <Compile Remove="Services\IForageService.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,17 +22,23 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Mise à jour des références de projet -->
     <ProjectReference Include="..\GaiaPressCoreV17\GaiaPressCoreV17.vbproj" />
+    <ProjectReference Include="..\GaiaPressShared\GaiaPressShared.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Mise à jour des packages NuGet -->
     <PackageReference Include="ChartJs.Blazor.Fork" Version="2.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0" />
-    <PackageReference Include="Microsoft.JSInterop" Version="3.1.8" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11" />
+    <PackageReference Include="Microsoft.JSInterop" Version="8.0.0" /> <!-- Version mise à jour -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="8.0.0" />
   </ItemGroup>
 
