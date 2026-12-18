@@ -73,7 +73,7 @@ namespace GaiaPressShared.Services
         /// <param name="refEssai">Référence de l'essai à mettre à jour.</param>
         /// <param name="essai">Essai d'expansion avec les nouvelles valeurs.</param>
         /// <returns>True si la mise à jour a réussi, False sinon.</returns>
-        public async Task<bool> UpdateEssaiExpansionAsync(string refEssai, Essai_Expansion essai)
+        public async Task<bool> UpDateEssaiExpansionAsync(string refEssai, Essai_Expansion essai)
         {
             var existingEssai = await _dbContext.ListeEssaiExpansionsDb
                 .FirstOrDefaultAsync(e => e.RefEssai == refEssai && e.RefEntreprise == _authService.CurrentRefEntreprise);

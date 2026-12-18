@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using GaiaPressShared.Services;
 using GaiaPressShared.Data;
+using GaiaPressShared.Models;
 using System.Threading.Tasks;
 
 namespace GaiaPressShared.Logic
@@ -69,7 +70,7 @@ namespace GaiaPressShared.Logic
         /// </summary>
         /// <param name="probe">Sonde à ajouter.</param>
         /// <returns>Sonde ajoutée ou BadRequest en cas d'erreur.</returns>
-        public async Task<IActionResult> AddProbe(Probe probe)
+        public async Task<IActionResult> AddProbe(Sonde probe)
         {
             try
             {
@@ -103,7 +104,7 @@ namespace GaiaPressShared.Logic
         /// <param name="refProbe">Référence de la sonde à mettre à jour.</param>
         /// <param name="probe">Sonde avec les nouvelles valeurs.</param>
         /// <returns>Ok si la mise à jour a réussi, NotFound ou BadRequest sinon.</returns>
-        public async Task<IActionResult> UpdateProbe(string refProbe, Probe probe)
+        public async Task<IActionResult> UpdateProbe(string refProbe, Sonde probe)
         {
             try
             {

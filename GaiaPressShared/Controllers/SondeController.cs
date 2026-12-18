@@ -204,13 +204,13 @@ namespace GaiaPressShared.Controllers
                 // Charger les essais d'expansion associés
                 var essais = await _context.ListeEssaiExpansionsDb
                     .Where(e => e.RefSonde == id)
-                    .Select(e => new EssaiExpansionDto
+                    .Select(e => new Essai_Expansion
                     {
                         RefEssai = e.RefEssai,
-                        nomEssai = e.nomEssai,
-                        dateEssai = e.dateEssai,
+                        NomEssai = e.NomEssai,
+                        DateEssai = e.DateEssai,
                         ClassPrecis = e.ClassPrecis,
-                        typeEssai = e.typeEssai
+                        TypeEssai = e.TypeEssai
                     })
                     .ToListAsync();
 
@@ -245,11 +245,11 @@ namespace GaiaPressShared.Controllers
                 // Charger les essais de résistance associés
                 var essais = await _context.ListeEssaiResistanceDb
                     .Where(e => e.RefSonde == id)
-                    .Select(e => new EssaiResistanceDto
+                    .Select(e => new Essai_Resistance
                     {
                         RefEssai = e.RefEssai,
-                        nomEssai = e.nomEssai,
-                        dateEssai = e.dateEssai,
+                        NomEssai = e.NomEssai,
+                        DateEssai = e.DateEssai,
                         ClassPrecis = e.ClassPrecis,
                         RefSonde = e.RefSonde
                     })
@@ -285,11 +285,11 @@ namespace GaiaPressShared.Controllers
                     return NotFound($"Essai d'expansion {essaiId} non trouvé pour la sonde {id}.");
                 }
 
-                var essaiDto = new EssaiExpansionDto
+                var essaiDto = new Essai_Expansion
                 {
                     RefEssai = essai.RefEssai,
-                    nomEssai = essai.nomEssai,
-                    dateEssai = essai.dateEssai,
+                    NomEssai = essai.NomEssai,
+                    DateEssai = essai.DateEssai,
                     ClassPrecis = essai.ClassPrecis,
                     RefSonde = essai.RefSonde
                 };
@@ -324,11 +324,11 @@ namespace GaiaPressShared.Controllers
                     return NotFound($"Essai de résistance {essaiId} non trouvé pour la sonde {id}.");
                 }
 
-                var essaiDto = new EssaiResistanceDto
+                var essaiDto = new Essai_Resistance
                 {
                     RefEssai = essai.RefEssai,
-                    nomEssai = essai.nomEssai,
-                    dateEssai = essai.dateEssai,
+                    NomEssai = essai.NomEssai,
+                    DateEssai = essai.DateEssai,
                     ClassPrecis = essai.ClassPrecis,
                     RefSonde = essai.RefSonde
                 };

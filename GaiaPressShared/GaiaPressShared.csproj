@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -41,7 +41,6 @@
     <Compile Include="Logic\ChantierLogic.cs" />
     <Compile Include="Logic\EssaiExpansionLogic.cs" />
     <Compile Include="Logic\EssaiForageLogic.cs" />
-    <Compile Include="Logic\EssaiResistanceLogic.cs" />
     <Compile Include="Logic\ForageLogic.cs" />
     <Compile Include="Logic\MesuresEssaisForageLogic.cs" />
     <Compile Include="Logic\SolsLogic.cs" />
@@ -79,11 +78,15 @@
     <Compile Include="Interfaces\IForageService.cs" />
     <Compile Include="Interfaces\ITestService.cs" />
     <Compile Include="Interfaces\IGaiaPressDbContext.cs" />
+    <Compile Include="Program.cs" />
 
     <!-- Services -->
     <Compile Include="Services\AuthService.cs" />
     <Compile Include="Services\ChantierService.cs" />
     <Compile Include="Services\ConnectionService.cs" />
+    <Compile Include="Services\DataBaseConnexion.cs" />
+    <Compile Include="Services\DataBaseReadService.cs" />
+    <Compile Include="Services\DataBaseWriteService.cs" />
     <Compile Include="Services\DataService.cs" />
     <Compile Include="Services\DialogService.cs" />
     <Compile Include="Services\EssaiExpansionService.cs" />
@@ -91,6 +94,9 @@
     <Compile Include="Services\EssaiResistanceService.cs" />
     <Compile Include="Services\FileService.cs" />
     <Compile Include="Services\ForageService.cs" />
+    <Compile Include="Services\MesuresExpansionService.cs" />
+    <Compile Include="Services\MesuresResistanceService.cs" />
+    <Compile Include="Services\ModBibliothequeService.cs" />
     <Compile Include="Services\PdfService.cs" />
     <Compile Include="Services\TestService.cs" />
     <Compile Include="Services\SolService.cs" />

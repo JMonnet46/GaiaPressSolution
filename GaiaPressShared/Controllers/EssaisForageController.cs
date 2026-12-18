@@ -48,7 +48,7 @@ namespace GaiaPressShared.Controllers
             {
                 // ✅ Correction: Utilisation de FirstOrDefaultAsync avec CancellationToken
                 var essai = await _dbContext.ListeEssaiForageDb
-                    .FirstOrDefaultAsync(e => e.refEssai == refEssai, CancellationToken.None);
+                    .FirstOrDefaultAsync(e => e.RefEssai == refEssai, CancellationToken.None);
 
                 if (essai == null)
                 {

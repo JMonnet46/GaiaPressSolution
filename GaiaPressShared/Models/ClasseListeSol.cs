@@ -59,7 +59,7 @@ namespace GaiaPressShared.Models
             if (sol != null)
             {
                 sol.nomSol = nouveauNom;
-                // sol.dateEssai = nouvelleDate; // À décommenter si nécessaire
+                // sol.DateEssai = nouvelleDate; // À décommenter si nécessaire
             }
         }
 

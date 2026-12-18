@@ -4,8 +4,8 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using GaiaPressShared.Services;
 
-namespace GaiaPressShared.Models
-{
+namespace GaiaPressShared.Models;
+
     public class Essai_Resistance
     {
         public string RefEntreprise { get; set; }
@@ -15,8 +15,8 @@ namespace GaiaPressShared.Models
 
         public string RefSonde { get; set; }
         public int ClassPrecis { get; set; }
-        public string nomEssai { get; set; }
-        public DateTime dateEssai { get; set; }
+        public string NomEssai { get; set; }
+        public DateTime DateEssai { get; set; }
         public float typeEssai { get; set; }
         public float difPresEauAir { get; set; }
         public float hauteurCpv { get; set; }
@@ -46,7 +46,7 @@ namespace GaiaPressShared.Models
 
         public Essai_Resistance()
         {
-            dateEssai = DateTime.Today;
+            DateEssai = DateTime.Today;
         }
 
         public string GetRefEssai()
@@ -66,12 +66,12 @@ namespace GaiaPressShared.Models
 
         public string GetNomEssai()
         {
-            return nomEssai;
+            return NomEssai;
         }
 
         public string GetDateEssai()
         {
-            return dateEssai.ToString("yyyy-MM-dd");
+            return DateEssai.ToString("yyyy-MM-dd");
         }
 
         public float GetDifPresEauAir()
@@ -151,13 +151,13 @@ namespace GaiaPressShared.Models
 
         public void SetNomEssai(string nomEssa)
         {
-            nomEssai = nomEssa;
+            NomEssai = nomEssa;
             IHaveBeenModified();
         }
 
         public void SetDateEssai(DateTime dateEssa)
         {
-            dateEssai = dateEssa;
+            DateEssai = dateEssa;
             IHaveBeenModified();
         }
 
@@ -462,4 +462,3 @@ namespace GaiaPressShared.Models
             IHaveBeenModified();
         }
     }
-}

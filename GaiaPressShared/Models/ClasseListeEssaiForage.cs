@@ -14,7 +14,7 @@ namespace GaiaPressShared.Models
         // Méthode pour charger les essais depuis la base de données
         public List<Essai_Forage> LoadEssaiForage(GaiaPress_Db_Context context)
         {
-            ListeEssaiForageSession = context.EssaisForage.ToList();
+            ListeEssaiForageSession = context.ListeEssaiForageDb.ToList();
             return ListeEssaiForageSession;
         }
 
@@ -26,11 +26,11 @@ namespace GaiaPressShared.Models
 
         public EssaiForageListe()
         {
-            ListeEssaiForageSession = new List<EssaiForage>();
+            ListeEssaiForageSession = new List<Essai_Forage>();
         }
 
         // Gestion des essais de forage
-        public bool AddEssai(GaiaPress_Db_Context context, EssaiForage essai)
+        public bool AddEssai(GaiaPress_Db_Context context, Essai_Forage essai)
         {
             try
             {
@@ -44,9 +44,9 @@ namespace GaiaPressShared.Models
             }
         }
 
-        public EssaiForage GetEssaiForageByRef(GaiaPress_Db_Context context, string refEssai)
+        public Essai_Forage GetEssaiForageByRef(GaiaPress_Db_Context context, string refEssai)
         {
-            return context.EssaisForage.FirstOrDefault(e => e.RefEssai == refEssai);
+            return context.ListeEssaiForageDb.FirstOrDefault(e => e.RefEssai == refEssai);
         }
 
         public int GetEssaiCount()
@@ -65,11 +65,11 @@ namespace GaiaPressShared.Models
         }
 
         // Méthode pour modifier un essai
-        public bool ModifyEssaiForage(GaiaPress_Db_Context context, EssaiForage essai)
+        public bool ModifyEssaiForage(GaiaPress_Db_Context context, Essai_Forage essai)
         {
             try
             {
-                context.EssaisForage.Update(essai);
+                context.ListeEssaiForageDb.Update(essai);
                 context.SaveChanges();
                 return true;
             }
@@ -99,14 +99,14 @@ namespace GaiaPressShared.Models
             return !ListeEssaiForageSession.Any(essai => essai.RefEssai == refEssai);
         }
 
-        public bool IsNomEssaiUnique(string nomEssai)
+        public bool IsNomEssaiUnique(string NomEssai)
         {
             bool unique = true;
             int i = 0;
 
             while (i < ListeEssaiForageSession.Count && unique)
             {
-                unique = (ListeEssaiForageSession[i].NomEssai != nomEssai);
+                unique = (ListeEssaiForageSession[i].NomEssai != NomEssai);
                 i++;
             }
 

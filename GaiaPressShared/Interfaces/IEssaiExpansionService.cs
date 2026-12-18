@@ -12,7 +12,7 @@ namespace GaiaPressShared.Interfaces
         Task<List<Essai_Expansion>> GetAllEssaisExpansionAsync();
         Task<Essai_Expansion> GetEssaiExpansionByRefAsync(string refEssai);
         Task<Essai_Expansion> AddEssaiExpansionAsync(Essai_Expansion essai);
-        Task<bool> UpdateEssaiExpansionAsync(string refEssai, Essai_Expansion essai);
+        Task<bool> UpDateEssaiExpansionAsync(string refEssai, Essai_Expansion essai);
         Task<bool> DeleteEssaiExpansionAsync(string refEssai);
         Task<List<Essai_Expansion>> GetEssaisExpansionByRefEssaiAsync(string refEssai);
         Task<List<Essai_Expansion>> GetEssaisExpansionByRefSondeAsync(string refSonde);

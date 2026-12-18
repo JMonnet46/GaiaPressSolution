@@ -46,7 +46,7 @@ namespace GaiaPressShared.Models
         /// <summary>
         /// Met à jour un forage existant dans la liste et en base de données
         /// </summary>
-        public void UpdateForage(UnForage forageToUpdate, GaiaPress_Db_Context context)
+        public void UpDateForage(UnForage forageToUpdate, GaiaPress_Db_Context context)
         {
             var existingForage = LesForagesDbSession.FirstOrDefault(
                 f => f.RefForage == forageToUpdate.RefForage

@@ -68,12 +68,6 @@
         <!-- Dossier Controllers -->
 
         <!-- Dossier Services (uniquement les fichiers VB.NET) -->
-        <Compile Include="Services\DataBaseConnexion.vb" />
-        <Compile Include="Services\DataBaseReadService.vb" />
-        <Compile Include="Services\DataBaseWriteService.vb" />
-        <Compile Include="Services\MesuresExpansionService.vb" />
-        <Compile Include="Services\MesuresResistanceService.vb" />
-        <Compile Include="Services\ModBibliotheque.vb" />
         <Compile Include="Services\ModCohesion.vb" />
         <Compile Include="Services\ModComportPressio.vb" />
         <Compile Include="Services\ModDilatance.vb" />

@@ -2,7 +2,7 @@
 using GaiaPressShared.Models;
 using GaiaPressShared.Services;
 using Microsoft.EntityFrameworkCore;
-using QuestPDF.Fluent;
+using QuestPDF.Fluent ;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using System.Collections.Generic;
@@ -11,6 +11,7 @@ using System.Linq;
 using System.Reflection.Metadata;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using QuestPdfDocument = QuestPDF.Fluent.Document;
 
 
 // Namespace adapté pour C#
@@ -19,6 +20,8 @@ namespace GaiaPressShared.Logic
     /// <summary>
     /// Classe de logique métier pour la gestion des Chantiers.
     /// </summary>
+    /// 
+    
     public class ChantierLogic : ControllerBase
     {
         private readonly GaiaPress_Db_Context _context;
@@ -44,6 +47,7 @@ namespace GaiaPressShared.Logic
 
         public async Task<IActionResult> GenerateRapport(int ChantierId)
         {
+            //var document = QuestPDF.Fluent.Document;
             // Récupérer le Chantier
             var ChantierAssocie = await _context.LesChantiersDb.FindAsync(ChantierId);
             if (ChantierAssocie == null)
@@ -52,7 +56,7 @@ namespace GaiaPressShared.Logic
             }
 
             // Générer le PDF avec QuestPDF
-            var pdfBytes = Document.Create(doc =>
+            var pdfBytes = QuestPDF.Fluent.Document.Create(doc =>
             {
                 doc.Page(page =>
                 {

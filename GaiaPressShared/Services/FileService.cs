@@ -6,10 +6,10 @@ using Microsoft.JSInterop;
 
 namespace GaiaPressShared.Services
 {
-    public class File_Service
+    public class FileService
     {
         private readonly IJSRuntime _jsRuntime;
-        private readonly ILogger<File_Service> _logger;
+        private readonly ILogger<FileService> _logger;
 
         // Événement pour notifier les changements d'état
         public event Action? OnFileStateChanged;
@@ -24,7 +24,7 @@ namespace GaiaPressShared.Services
             File.WriteAllBytes(path, data);
         }
 
-        public FileService(IJSRuntime jsRuntime, ILogger<File_Service> logger)
+        public FileService(IJSRuntime jsRuntime, ILogger<FileService> logger)
         {
             _jsRuntime = jsRuntime;
             _logger = logger;

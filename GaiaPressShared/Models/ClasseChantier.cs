@@ -353,16 +353,16 @@ namespace GaiaPressShared.Models
             {
                 // Mise à jour des propriétés
                 forage.RefChantier = forageModifie.RefChantier;
-                forage.numeroForage = forageModifie.numeroForage;
+                forage.NumeroForage = forageModifie.NumeroForage;
                 forage.NomForage = forageModifie.NomForage;
-                forage.dateForage = forageModifie.dateForage;
-                forage.materiel = forageModifie.materiel;
-                forage.outil = forageModifie.outil;
-                forage.abscisseX = forageModifie.abscisseX;
-                forage.ordonneeY = forageModifie.ordonneeY;
-                forage.altitudeZ = forageModifie.altitudeZ;
-                forage.coteInit = forageModifie.coteInit;
-                forage.coteFinale = forageModifie.coteFinale;
+                forage.DateForage = forageModifie.DateForage;
+                forage.Materiel = forageModifie.materiel;
+                forage.Outil = forageModifie.Outil;
+                forage.AbscisseX = forageModifie.AbscisseX;
+                forage.OrdonneeY = forageModifie.OrdonneeY;
+                forage.AltitudeZ = forageModifie.altitudeZ;
+                forage.CoteInit = forageModifie.CoteInit;
+                forage.CoteFinale = forageModifie.CoteFinale;
                 forage.EventsSuspendus = forageModifie.EventsSuspendus;
 
                 context.SaveChanges();

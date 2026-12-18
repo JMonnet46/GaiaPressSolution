@@ -7,6 +7,9 @@ using QuestPDF;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.IO;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 
 namespace GaiaPressShared.Controllers
 {

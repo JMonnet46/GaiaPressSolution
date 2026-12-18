@@ -3,6 +3,7 @@ using GaiaPressShared.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
+using QuestPDF.Helpers;
 using System.IO;
 using System.Linq;
 using System.Reflection.Metadata;
@@ -82,7 +83,7 @@ namespace GaiaPressShared.Logic
                 await _context.SaveChangesAsync();
 
                 // Retour avec CreatedAtAction
-                return CreatedAtAction(nameof(GetEssaiForageByRef), new { refEssai = essai.refEssai }, essai);
+                return CreatedAtAction(nameof(GetEssaiForageByRef), new { refEssai = essai.RefEssai }, essai);
             }
             catch (Exception ex)
             {
@@ -96,7 +97,7 @@ namespace GaiaPressShared.Logic
         /// <param name="refForage">Référence du forage à mettre à jour.</param>
         /// <param name="forage">Données du forage mises à jour.</param>
         /// <returns>Résultat de l'opération.</returns>
-        public async Task<IActionResult> UpdateForage(string refForage, UnForage forage)
+        public async Task<IActionResult> UpDateForage(string refForage, UnForage forage)
         {
             if (forage == null)
             {
@@ -112,16 +113,16 @@ namespace GaiaPressShared.Logic
             }
 
             existingForage.RefChantier = forage.RefChantier;
-            existingForage.numeroForage = forage.numeroForage;
+            existingForage.NumeroForage = forage.NumeroForage;
             existingForage.NomForage = forage.NomForage;
-            existingForage.dateForage = forage.dateForage;
-            existingForage.materiel = forage.materiel;
-            existingForage.outil = forage.outil;
-            existingForage.abscisseX = forage.abscisseX;
-            existingForage.ordonneeY = forage.ordonneeY;
-            existingForage.altitudeZ = forage.altitudeZ;
-            existingForage.coteInit = forage.coteInit;
-            existingForage.coteFinale = forage.coteFinale;
+            existingForage.DateForage = forage.DateForage;
+            existingForage.Materiel = forage.Materiel;
+            existingForage.Outil = forage.Outil;
+            existingForage.AbscisseX = forage.AbscisseX;
+            existingForage.OrdonneeY = forage.OrdonneeY;
+            existingForage.AltitudeZ = forage.AltitudeZ;
+            existingForage.CoteInit = forage.CoteInit;
+            existingForage.CoteFinale = forage.CoteFinale;
 
             try
             {
@@ -166,7 +167,7 @@ namespace GaiaPressShared.Logic
             try
             {
                 var essai = await _dbContext.ListeEssaiForageDb
-                    .FirstOrDefaultAsync(e => e.refEssai == refEssai);
+                    .FirstOrDefaultAsync(e => e.RefEssai == refEssai);
 
                 if (essai == null)
                 {
@@ -192,74 +193,127 @@ namespace GaiaPressShared.Logic
         /// <returns>Résultat d'action avec le PDF généré.</returns>
         public async Task<IActionResult> GenerateRapportForage(string refForage)
         {
-            // Récupérer le forage
-            var forage = await _dbContext.LesForagesDb
-                .FirstOrDefaultAsync(f => f.RefForage == refForage);
-
-            if (forage == null)
+            try
             {
-                return NotFound();
-            }
-
-            // Générer le PDF avec QuestPDF
-            var pdfBytes = Document.Create(doc =>
-            {
-                doc.Page(page =>
+                // Vérification de la référence
+                if (string.IsNullOrWhiteSpace(refForage))
                 {
-                    page.Content()
-                        .PaddingVertical(20)
-                        .Column(column =>
-                        {
-                            // Titre
-                            column.Item().Text("Rapport pour le forage : " + forage.NomForage)
-                                .FontSize(20)
-                                .Bold();
+                    return BadRequest(new
+                    {
+                        Success = false,
+                        Message = "La référence du forage ne peut pas être vide."
+                    });
+                }
 
-                            // Espacement
-                            column.Item().PaddingVertical(10);
+                // Récupérer le forage
+                var forage = await _dbContext.LesForagesDb
+                    .FirstOrDefaultAsync(f => f.RefForage == refForage);
 
-                            // Référence
-                            column.Item().Text("Référence : " + forage.RefForage)
-                                .FontSize(14);
+                if (forage == null)
+                {
+                    return NotFound(new
+                    {
+                        Success = false,
+                        Message = $"Forage avec la référence {refForage} introuvable."
+                    });
+                }
 
-                            // Espacement
-                            column.Item().PaddingVertical(5);
+                // Récupérer les essais associés
+                var essais = await _dbContext.ListeEssaiForageDb
+                    .Where(e => e.RefForage == refForage)
+                    .ToListAsync();
 
-                            // Date
-                            column.Item().Text("Date : " + forage.dateForage.ToString("dd/MM/yyyy"))
-                                .FontSize(12);
+                // Générer le PDF avec QuestPDF
+                var pdfBytes = QuestPDF.Fluent.Document.Create(doc =>
+                {
+                    doc.Page(page =>
+                    {
+                        // Configuration de la page
+                        page.Size(PageSizes.A4);
+                        page.Margin(25);
+                        page.DefaultTextStyle(x => x.FontSize(10).FontFamily("Arial"));
 
-                            // Espacement
-                            column.Item().PaddingVertical(5);
+                        // En-tête du document
+                        page.Header()
+                            .Text("Rapport de Forage")
+                            .FontSize(18)
+                            .Bold()
+                            .AlignCenter();
 
-                            // Chantier associé
-                            column.Item().Text("Chantier : " + forage.RefChantier)
-                                .FontSize(12);
-
-                            // Espacement
-                            column.Item().PaddingVertical(10);
-
-                            // Titre pour les essais
-                            column.Item().Text("Essais associés :")
-                                .FontSize(16)
-                                .Bold();
-
-                            // Liste des essais
-                            var essais = _dbContext.ListeEssaiForageDb
-                                .Where(e => e.RefForage == refForage)
-                                .ToList();
-
-                            foreach (var essai in essais)
+                        // Contenu principal
+                        page.Content()
+                            .PaddingVertical(10)
+                            .Column(column =>
                             {
-                                column.Item().Text($"- {essai.refEssai} : {essai.nomEssai}")
-                                    .FontSize(12);
-                            }
-                        });
-                });
-            }).GeneratePdf();
+                                // --- Section 1: Informations générales ---
+                                column.Item().PaddingBottom(15).Column(info =>
+                                {
+                                    info.Item().Text($"Forage : {forage.NomForage ?? "Non spécifié"}")
+                                        .FontSize(14)
+                                        .Bold();
 
-            // Retourner le PDF
-            return File(pdfBytes, "application/pdf", $"rapport_forage_{refForage}.pdf");
+                                    info.Item().Text($"Référence : {forage.RefForage ?? "Non spécifiée"}")
+                                        .FontSize(12);
+
+                                    info.Item().Text($"Date : {forage.DateForage:dd/MM/yyyy}")
+                                        .FontSize(12);
+
+                                    info.Item().Text($"Chantier : {forage.RefChantier ?? "Non spécifié"}")
+                                        .FontSize(12);
+                                });
+
+                                // --- Section 2: Essais associés ---
+                                if (essais != null && essais.Any())
+                                {
+                                    column.Item().PaddingBottom(15).Column(essaisSection =>
+                                    {
+                                        essaisSection.Item().Text("Essais associés")
+                                            .FontSize(14)
+                                            .Bold()
+                                            .Underline();
+
+                                        essaisSection.Item().PaddingTop(5);
+
+                                        // Liste des essais
+                                        foreach (var essai in essais)
+                                        {
+                                            essaisSection.Item().Text($"- {essai.RefEssai ?? "Non spécifiée"} : {essai.NomEssai ?? "Non spécifié"}")
+                                                .FontSize(12);
+                                        }
+                                    });
+                                }
+                                else
+                                {
+                                    column.Item().Text("Aucun essai associé à ce forage.")
+                                        .FontSize(12)
+                                        .Italic();
+                                }
+
+                                // --- Pied de page ---
+                                column.Item().PaddingTop(20).AlignCenter().Text($"Généré le : {DateTime.Now:dd/MM/yyyy HH:mm:ss}")
+                                    .FontSize(8)
+                                    .Italic();
+                            });
+                    });
+                }).GeneratePdf();
+
+                // Retourner le PDF
+                string safeFileName = $"Rapport_Forage_{forage.RefForage}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+                return File(pdfBytes, "application/pdf", safeFileName);
+            }
+            catch (Exception ex)
+            {
+                // Journalisation de l'erreur (à ajouter dans un vrai projet)
+                // _logger.LogError(ex, "Erreur lors de la génération du rapport de forage");
+
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = "Une erreur est survenue lors de la génération du rapport.",
+                    TechnicalDetails = ex.Message,
+                    StackTrace = ex.StackTrace // À désactiver en production
+                });
+            }
         }
 
         /// <summary>
@@ -269,55 +323,95 @@ namespace GaiaPressShared.Logic
         /// <returns>Résultat d'action avec le PDF généré.</returns>
         public async Task<IActionResult> GenerateRapportEssai(string refEssai)
         {
-            // Récupérer l'essai
-            var essai = await _dbContext.ListeEssaiForageDb
-                .FirstOrDefaultAsync(e => e.refEssai == refEssai);
-
-            if (essai == null)
+            try
             {
-                return NotFound();
-            }
-
-            // Générer le PDF avec QuestPDF
-            var pdfBytes = Document.Create(doc =>
-            {
-                doc.Page(page =>
+                // Vérification de la référence
+                if (string.IsNullOrWhiteSpace(refEssai))
                 {
-                    page.Content()
-                        .PaddingVertical(20)
-                        .Column(column =>
-                        {
-                            // Titre
-                            column.Item().Text("Rapport pour l'essai : " + essai.NomEssai)
-                                .FontSize(20)
-                                .Bold();
+                    return BadRequest(new
+                    {
+                        Success = false,
+                        Message = "La référence de l'essai ne peut pas être vide."
+                    });
+                }
 
-                            // Espacement
-                            column.Item().PaddingVertical(10);
+                // Récupérer l'essai
+                var essai = await _dbContext.ListeEssaiForageDb
+                    .FirstOrDefaultAsync(e => e.RefEssai == refEssai);
 
-                            // Référence
-                            column.Item().Text("Référence : " + essai.RefEssai)
-                                .FontSize(14);
+                if (essai == null)
+                {
+                    return NotFound(new
+                    {
+                        Success = false,
+                        Message = $"Essai avec la référence {refEssai} introuvable."
+                    });
+                }
 
-                            // Espacement
-                            column.Item().PaddingVertical(5);
+                // Générer le PDF avec QuestPDF
+                var pdfBytes = QuestPDF.Fluent.Document.Create(doc =>
+                {
+                    doc.Page(page =>
+                    {
+                        // Configuration de la page
+                        page.Size(PageSizes.A4);
+                        page.Margin(25);
+                        page.DefaultTextStyle(x => x.FontSize(10).FontFamily("Arial"));
 
-                            // Forage associé
-                            column.Item().Text("Forage : " + essai.RefForage)
-                                .FontSize(12);
+                        // En-tête du document
+                        page.Header()
+                            .Text("Rapport d'Essai de Forage")
+                            .FontSize(18)
+                            .Bold()
+                            .AlignCenter();
 
-                            // Espacement
-                            column.Item().PaddingVertical(5);
+                        // Contenu principal
+                        page.Content()
+                            .PaddingVertical(10)
+                            .Column(column =>
+                            {
+                                // --- Section 1: Informations générales ---
+                                column.Item().PaddingBottom(15).Column(info =>
+                                {
+                                    info.Item().Text($"Essai : {essai.NomEssai ?? "Non spécifié"}")
+                                        .FontSize(14)
+                                        .Bold();
 
-                            // Date
-                            column.Item().Text("Date : " + essai.dateEssai.ToString("dd/MM/yyyy"))
-                                .FontSize(12);
-                        });
+                                    info.Item().Text($"Référence : {essai.RefEssai ?? "Non spécifiée"}")
+                                        .FontSize(12);
+
+                                    info.Item().Text($"Forage associé : {essai.RefForage ?? "Non spécifié"}")
+                                        .FontSize(12);
+
+                                    info.Item().Text($"Date : {essai.DateEssai:dd/MM/yyyy}")
+                                        .FontSize(12);
+                                });
+
+                                // --- Pied de page ---
+                                column.Item().PaddingTop(20).AlignCenter().Text($"Généré le : {DateTime.Now:dd/MM/yyyy HH:mm:ss}")
+                                    .FontSize(8)
+                                    .Italic();
+                            });
+                    });
+                }).GeneratePdf();
+
+                // Retourner le PDF
+                string safeFileName = $"Rapport_Essai_{essai.RefEssai ?? refEssai}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+                return File(pdfBytes, "application/pdf", safeFileName);
+            }
+            catch (Exception ex)
+            {
+                // Journalisation de l'erreur (à ajouter dans un vrai projet)
+                // _logger.LogError(ex, "Erreur lors de la génération du rapport d'essai");
+
+                return StatusCode(500, new
+                {
+                    Success = false,
+                    Message = "Une erreur est survenue lors de la génération du rapport.",
+                    TechnicalDetails = ex.Message,
+                    StackTrace = ex.StackTrace // À désactiver en production
                 });
-            }).GeneratePdf();
-
-            // Retourner le PDF
-            return File(pdfBytes, "application/pdf", $"rapport_essai_{refEssai}.pdf");
+            }
         }
     }
 }

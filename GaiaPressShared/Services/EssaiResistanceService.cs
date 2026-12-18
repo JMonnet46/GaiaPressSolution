@@ -74,7 +74,7 @@ namespace GaiaPressShared.Services
         /// <param name="refEssai">Référence de l'essai à mettre à jour.</param>
         /// <param name="essai">Essai de résistance avec les nouvelles valeurs.</param>
         /// <returns>True si la mise à jour a réussi, False sinon.</returns>
-        public async Task<bool> UpdateEssaiResistanceAsync(string refEssai, Essai_Resistance essai)
+        public async Task<bool> UpDateEssaiResistanceAsync(string refEssai, Essai_Resistance essai)
         {
             var existingEssai = await _dbContext.ListeEssaiResistanceDb
                 .FirstOrDefaultAsync(e => e.RefEssai == refEssai && e.RefEntreprise == _authService.CurrentRefEntreprise);

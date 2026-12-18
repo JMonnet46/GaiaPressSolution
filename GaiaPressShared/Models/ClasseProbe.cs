@@ -60,13 +60,13 @@ namespace GaiaPressShared.Models
 
         public event Action HasBeenModified;
         public bool EventsSuspendus { get; set; }
-        public ListeSonde MyListe { get; set; }
+        public SondeListe MyListe { get; set; }
         public bool IsSaved { get; set; }
 
         public int ResistanceCount => Resistance?.Count ?? 0;
         public int ExpansionCount => Expansion?.Count ?? 0;
 
-        private DatabaseReadService _readService;
+        //private DatabaseReadService _readService;
 
         // === NAVIGATION VERS LES ESSAIS PARENTS ===
         // Aucune relation explicite ici, car gérée par les listes Resistance/Expansion
@@ -263,8 +263,8 @@ namespace GaiaPressShared.Models
                     {
                         RefEssai = firstRow["refEssai"].ToString(),
                         RefSonde = firstRow["refSonde"].ToString(),
-                        nomEssai = firstRow["nomEssai"].ToString(),
-                        dateEssai = Convert.ToDateTime(firstRow["dateEssai"]),
+                        NomEssai = firstRow["NomEssai"].ToString(),
+                        DateEssai = Convert.ToDateTime(firstRow["DateEssai"]),
                         ClassPrecis = Convert.ToInt32(firstRow["ClassPrecis"]),
                         // Autres propriétés...
                     };
@@ -290,8 +290,8 @@ namespace GaiaPressShared.Models
                     {
                         RefEssai = firstRow["refEssai"].ToString(),
                         RefSonde = firstRow["refSonde"].ToString(),
-                        nomEssai = firstRow["nomEssai"].ToString(),
-                        dateEssai = Convert.ToDateTime(firstRow["dateEssai"]),
+                        NomEssai = firstRow["NomEssai"].ToString(),
+                        DateEssai = Convert.ToDateTime(firstRow["DateEssai"]),
                         ClassPrecis = Convert.ToInt32(firstRow["ClassPrecis"]),
                         // Autres propriétés...
                     };
@@ -359,14 +359,14 @@ namespace GaiaPressShared.Models
                     Vs = (float)Math.Round(0.001 * Math.PI * Ls * Math.Pow(Di / 2, 2), 1) - Vc;
                     MaExpansion.Vs = Vs;
                     MaExpansion.SetVs(Vs);
-                    MyListe.MaExpansion = MaExpansion;
+                    MySonde.Expansion = MaExpansion;
                     Vs = MaExpansion.Vs;
                     PrecisVs = MaExpansion.PrecisVs;
                 }
                 else
                 {
-                    Vc = MyListe.Vc;
-                    Vs = MyListe.Vs;
+                    Vc = MySonde.Vc;
+                    Vs = MySonde.Vs;
                 }
             }
         }

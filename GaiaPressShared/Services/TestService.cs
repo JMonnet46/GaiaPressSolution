@@ -33,7 +33,7 @@ namespace GaiaPressShared.Interfaces
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateEssaiAsync(Essai_Forage essai)
+        public async Task UpDateEssaiAsync(Essai_Forage essai)
         {
             var existant = await _context.ListeEssaiForageDb
                 .FirstOrDefaultAsync(e => e.RefEssai == essai.RefEssai);

@@ -13,22 +13,22 @@ namespace GaiaPressShared.Models
         public bool IsSaved { get; set; }
 
         // Liste interne
-        private List<EssaiExpansion> _items;
+        private List<Essai_Expansion> _items;
 
         public event Action HasBeenModified;
 
         public EssaiExpansionListe()
         {
-            _items = new List<EssaiExpansion>();
+            _items = new List<Essai_Expansion>();
         }
 
         // Gestion des essais d'expansion
-        public void AddExpansion(EssaiExpansion essaiExpansion)
+        public void AddExpansion(Essai_Expansion essaiExpansion)
         {
             ListeEssaiExpansionsDb.Add(essaiExpansion);
         }
 
-        public EssaiExpansion GetEssaiExpansionParRefEssai(string refEssai)
+        public Essai_Expansion GetEssaiExpansionParRefEssai(string refEssai)
         {
             foreach (var essai in ListeEssaiExpansionsDb)
             {
@@ -40,7 +40,7 @@ namespace GaiaPressShared.Models
             return null;
         }
 
-        public EssaiExpansion GetEssaiExpansionParRefSonde(string refSonde, int rang)
+        public Essai_Expansion GetEssaiExpansionParRefSonde(string refSonde, int rang)
         {
             int i = 0;
             foreach (var essai in ListeEssaiExpansionsDb)
@@ -65,7 +65,7 @@ namespace GaiaPressShared.Models
         }
 
         // Mise à jour d'un essai
-        public void MettreAJourEssaiExpansion(string refEssai, EssaiExpansion nouvelEssai)
+        public void MettreAJourEssaiExpansion(string refEssai, Essai_Expansion nouvelEssai)
         {
             var essaiExpansion = GetEssaiExpansionParRefEssai(refEssai);
             if (essaiExpansion != null)

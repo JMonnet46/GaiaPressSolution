@@ -5,8 +5,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using GaiaPressShared.Services;
 
-namespace GaiaPressShared.Models
-{
+namespace GaiaPressShared.Models;
+
     public class Essai_Expansion
     {
         [Key]
@@ -42,18 +42,18 @@ namespace GaiaPressShared.Models
 
         public bool EventsSuspendus { get; set; }
 
-        //-------------------------------------------------------------------------------
-        // Constructeur
-        //-------------------------------------------------------------------------------
-        public EssaiExpansion()
-        {
-            DateEssai = DateTime.Today;
-        }
+    //-------------------------------------------------------------------------------
+    // Constructeur
+    //-------------------------------------------------------------------------------
+    public void EssaiExpansion()
+    {
+        DateEssai = DateTime.Today;
+    }
 
-        //-------------------------------------------------------------------------------
-        // Méthodes de récupération des propriétés
-        //-------------------------------------------------------------------------------
-        public string GetRefEssai() => RefEssai;
+    //-------------------------------------------------------------------------------
+    // Méthodes de récupération des propriétés
+    //-------------------------------------------------------------------------------
+    public string GetRefEssai() => RefEssai;
         public string GetRefSonde() => RefSonde;
         public int GetClassPrecis() => ClassPrecis;
         public string GetNomEssai() => NomEssai;
@@ -246,7 +246,7 @@ namespace GaiaPressShared.Models
             MySonde = sonde;
             if (sonde != null)
             {
-                RefSonde = sonde.GetRefSonde();
+                RefSonde = sonde.RefSonde;
             }
         }
 
@@ -349,4 +349,3 @@ namespace GaiaPressShared.Models
         public void SuspendreEvents() => EventsSuspendus = true;
         public void RetablirEvents() => EventsSuspendus = false;
     }
-}

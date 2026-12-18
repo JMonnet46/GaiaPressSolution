@@ -169,8 +169,8 @@ namespace GaiaPressShared.Services
             row["refEssai"] = nouvelEssai.RefEssai;
             row["refSonde"] = nouvelEssai.RefSonde;
             row["ClassPrecis"] = nouvelEssai.ClassPrecis;
-            row["nomEssai"] = nouvelEssai.NomEssai;
-            row["dateEssai"] = nouvelEssai.DateEssai;
+            row["NomEssai"] = nouvelEssai.NomEssai;
+            row["DateEssai"] = nouvelEssai.DateEssai;
             row["difPresEauAir"] = nouvelEssai.DifPresEauAir;
             row["hauteurCpv"] = nouvelEssai.HauteurCpv;
             row["Di"] = nouvelEssai.Di;
@@ -208,8 +208,8 @@ namespace GaiaPressShared.Services
             {
                 RefSonde = row["refSonde"] == DBNull.Value ? string.Empty : row["refSonde"].ToString(),
                 ClassPrecis = row["ClassPrecis"] == DBNull.Value ? 0 : Convert.ToInt32(row["ClassPrecis"]),
-                NomEssai = row["nomEssai"] == DBNull.Value ? string.Empty : row["nomEssai"].ToString(),
-                DateEssai = row["dateEssai"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(row["dateEssai"]),
+                NomEssai = row["NomEssai"] == DBNull.Value ? string.Empty : row["NomEssai"].ToString(),
+                DateEssai = row["DateEssai"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(row["DateEssai"]),
                 DifPresEauAir = row["difPresEauAir"] == DBNull.Value ? 0f : Convert.ToSingle(row["difPresEauAir"]),
                 HauteurCpv = row["hauteurCpv"] == DBNull.Value ? 0f : Convert.ToSingle(row["hauteurCpv"]),
                 Di = row["Di"] == DBNull.Value ? 0f : Convert.ToSingle(row["Di"]),
@@ -232,7 +232,7 @@ namespace GaiaPressShared.Services
         /// Met à jour un essai d'expansion existant dans la DataTable ObjetDataLesEssaisExpansionPropre.
         /// </summary>
         /// <param name="nouvelEssai">Essai avec les nouvelles valeurs.</param>
-        public void UpdateEssaiExpansion(Essai_Expansion nouvelEssai)
+        public void UpDateEssaiExpansion(Essai_Expansion nouvelEssai)
         {
             foreach (DataRow row in ObjetDataLesEssaisExpansionPropre.Rows)
             {
@@ -240,8 +240,8 @@ namespace GaiaPressShared.Services
                 {
                     row["refSonde"] = nouvelEssai.RefSonde;
                     row["ClassPrecis"] = nouvelEssai.ClassPrecis;
-                    row["nomEssai"] = nouvelEssai.NomEssai;
-                    row["dateEssai"] = nouvelEssai.DateEssai;
+                    row["NomEssai"] = nouvelEssai.NomEssai;
+                    row["DateEssai"] = nouvelEssai.DateEssai;
                     row["difPresEauAir"] = nouvelEssai.DifPresEauAir;
                     row["hauteurCpv"] = nouvelEssai.HauteurCpv;
                     row["Di"] = nouvelEssai.Di;

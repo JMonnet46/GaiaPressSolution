@@ -72,7 +72,7 @@ namespace GaiaPressShared.Models
         }
 
         // Méthode pour mettre à jour un essai
-        public void UpdateEssaiForage(Essai_Forage essai)
+        public void UpDateEssaiForage(Essai_Forage essai)
         {
             if (essai == null)
                 throw new ArgumentNullException(nameof(essai), "L'essai ne peut pas être null");

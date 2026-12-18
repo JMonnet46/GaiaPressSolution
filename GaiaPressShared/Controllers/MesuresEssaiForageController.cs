@@ -35,7 +35,7 @@ namespace GaiaPressShared.Controllers
         {
             try
             {
-                var essais = _essaiForageService.GetAllEssaiForages();
+                var essais = _essaiForageService.GetAllEssaisForageAsync();
                 return Ok(essais);
             }
             catch (Exception ex)
@@ -52,7 +52,7 @@ namespace GaiaPressShared.Controllers
         {
             try
             {
-                var essai = _essaiForageService.GetEssaiForageByRefEssai(refEssai);
+                var essai = _essaiForageService.GetEssaisForageByRefEssaiAsync(refEssai);
                 if (essai == null)
                 {
                     return NotFound(new { Message = $"Essai de forage avec la référence {refEssai} introuvable." });
@@ -78,8 +78,8 @@ namespace GaiaPressShared.Controllers
                     return BadRequest(new { Message = "Le modèle d'essai de forage est vide." });
                 }
 
-                await _essaiForageService.AddEssaiForage(essaiModel);
-                return CreatedAtAction(nameof(GetEssaiForageByRef), new { refEssai = essaiModel.refEssai }, essaiModel);
+                await _essaiForageService.AddEssaiForageAsync(essaiModel);
+                return CreatedAtAction(nameof(GetEssaiForageByRef), new { refEssai = essaiModel.RefEssai }, essaiModel);
             }
             catch (Exception ex)
             {
@@ -91,22 +91,22 @@ namespace GaiaPressShared.Controllers
         /// Met à jour un essai de forage existant.
         /// </summary>
         [HttpPut("{refEssai}")]
-        public IActionResult UpdateEssaiForage(string refEssai, [FromBody] Essai_Forage essaiModel)
+        public IActionResult UpDateEssaiForage(string refEssai, [FromBody] Essai_Forage essaiModel)
         {
             try
             {
-                if (essaiModel == null || refEssai != essaiModel.refEssai)
+                if (essaiModel == null || refEssai != essaiModel.RefEssai)
                 {
                     return BadRequest(new { Message = "Données d'essai de forage invalides." });
                 }
 
-                var existingEssai = _essaiForageService.GetEssaiForageByRefEssai(refEssai);
+                var existingEssai = _essaiForageService.GetEssaisForageByRefEssaiAsync(refEssai);
                 if (existingEssai == null)
                 {
                     return NotFound(new { Message = $"Essai de forage avec la référence {refEssai} introuvable." });
                 }
 
-                _essaiForageService.UpDateEssaiForage(essaiModel);
+                _essaiForageService.UpDateEssaiForageAsync(essaiModel);
                 return Ok(new { Message = "Essai de forage mis à jour avec succès." });
             }
             catch (Exception ex)
@@ -123,13 +123,13 @@ namespace GaiaPressShared.Controllers
         {
             try
             {
-                var essai = _essaiForageService.GetEssaiForageByRefEssai(refEssai);
+                var essai = _essaiForageService.GetEssaisForageByRefEssaiAsync(refEssai);
                 if (essai == null)
                 {
                     return NotFound(new { Message = $"Essai de forage avec la référence {refEssai} introuvable." });
                 }
 
-                await _essaiForageService.DeleteEssaiForage(refEssai);
+                await _essaiForageService.DeleteEssaiForageByRefEssaiAsync(refEssai);
                 return Ok(new { Message = "Essai de forage supprimé avec succès." });
             }
             catch (Exception ex)
@@ -150,7 +150,8 @@ namespace GaiaPressShared.Controllers
         {
             try
             {
-                var essais = _essaiForageService.GetEssaiForageByRefForage(refForage);
+                //var essais = _essaiForageService.GetAllEssaisForageAsync(refForage);
+                var essais = _essaiForageService.GetAllEssaisForageAsync;
                 return Ok(essais);
             }
             catch (Exception ex)

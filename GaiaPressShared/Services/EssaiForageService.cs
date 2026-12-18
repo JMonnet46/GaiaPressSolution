@@ -42,7 +42,7 @@ namespace GaiaPressShared.Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateEssaiForageAsync(Essai_Forage essai)
+        public async Task UpDateEssaiForageAsync(Essai_Forage essai)
         {
             essai.RefEntreprise = _authService.CurrentRefEntreprise; // <-- Mise à jour de RefEntreprise
             _context.ListeEssaiForageDb.Update(essai);
@@ -56,11 +56,41 @@ namespace GaiaPressShared.Services
             await _context.SaveChangesAsync();
         }
 
+        // GaiaPressShared/Services/EssaiForageService.cs
+        public async Task<bool> DeleteEssaiForageByRefEssaiAsync(string RefEssai)
+        {
+            // Récupérer l'essai à supprimer
+            var essai = await _context.ListeEssaiForageDb
+                .FirstOrDefaultAsync(e => e.RefEssai == RefEssai);
+
+            // Si l'essai n'existe pas, retourner false
+            if (essai == null)
+            {
+                return false;
+            }
+
+            // Supprimer l'essai
+            _context.ListeEssaiForageDb.Remove(essai);
+            await _context.SaveChangesAsync();
+
+            // Retourner true pour indiquer le succès
+            return true;
+        }
+
+
         // <-- Nouvelle méthode pour filtrer par RefEntreprise
         public async Task<IEnumerable<Essai_Forage>> GetEssaisForageByRefEntrepriseAsync(string refEntreprise)
         {
             return await _context.ListeEssaiForageDb
                 .Where(e => e.RefEntreprise == refEntreprise)
+                .ToListAsync();
+        }
+
+        // <-- Nouvelle méthode pour filtrer par RefEssai
+        public async Task<IEnumerable<Essai_Forage>> GetEssaisForageByRefEssaiAsync(string refEssai)
+        {
+            return await _context.ListeEssaiForageDb
+                .Where(e => e.RefEssai == refEssai)
                 .ToListAsync();
         }
     }

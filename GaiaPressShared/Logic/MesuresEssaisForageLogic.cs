@@ -209,9 +209,9 @@ namespace GaiaPressShared.Logic
 
             // Récupérer l'essai associé
             var essai = await _context.ListeEssaiForageDb
-                .FirstOrDefaultAsync(e => e.refEssai == mesure.RefEssai, CancellationToken.None);
+                .FirstOrDefaultAsync(e => e.RefEssai == mesure.RefEssai, CancellationToken.None);
 
-            string essaiNom = essai != null ? essai.nomEssai : "Inconnu";
+            string essaiNom = essai != null ? essai.NomEssai : "Inconnu";
 
             // Générer le PDF avec QuestPDF
             byte[] pdfBytes = Document.Create(container =>
@@ -270,9 +270,9 @@ namespace GaiaPressShared.Logic
 
                 // Récupérer l'essai associé
                 var essai = await _context.ListeEssaiForageDb
-                    .FirstOrDefaultAsync(e => e.refEssai == refEssai, CancellationToken.None);
+                    .FirstOrDefaultAsync(e => e.RefEssai == refEssai, CancellationToken.None);
 
-                string essaiNom = essai != null ? essai.nomEssai : "Inconnu";
+                string essaiNom = essai != null ? essai.NomEssai : "Inconnu";
 
                 // Générer le PDF avec QuestPDF
                 byte[] pdfBytes = Document.Create(container =>
