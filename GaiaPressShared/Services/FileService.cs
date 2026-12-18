@@ -1,6 +1,8 @@
-﻿// Services/FileService.cs
-using Microsoft.JSInterop;
+﻿//Services / FileService.cs
 using GaiaPressShared.Interfaces;
+using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
+//using GaiaPressShared.Interfaces
 
 namespace GaiaPressShared.Services
 {
@@ -17,7 +19,12 @@ namespace GaiaPressShared.Services
         public string CurrentFilePath { get; private set; }
         public bool IsNewFile { get; private set; }
 
-        public FileService(IJSRuntime jsRuntime, ILogger<FileService> logger)
+        public void SaveFile(string path, byte[] data) // ✅ Type de retour ajouté
+        {
+            File.WriteAllBytes(path, data);
+        }
+
+        public FileService(IJSRuntime jsRuntime, ILogger<File_Service> logger)
         {
             _jsRuntime = jsRuntime;
             _logger = logger;

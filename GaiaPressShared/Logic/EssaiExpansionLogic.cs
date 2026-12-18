@@ -8,7 +8,7 @@ using System;
 using System.Reflection.Metadata;
 using System.Threading.Tasks;
 
-namespace GaiaPressCoreV17.Logic
+namespace GaiaPressShared.Logic
 {
     /// <summary>
     /// Logique métier pour la gestion des essais d'expansion.

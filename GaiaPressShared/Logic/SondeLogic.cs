@@ -4,7 +4,7 @@ using GaiaPressShared.Services;
 using GaiaPressShared.Data;
 using System.Threading.Tasks;
 
-namespace GaiaPressCoreV17.Logic
+namespace GaiaPressShared.Logic
 {
     /// <summary>
     /// Logique métier pour la gestion des sondes (Probes).

@@ -56,7 +56,6 @@
     <ItemGroup>
         <!-- Dossier Data -->
         <Compile Include="Data\DesignTimeDbContextFactory.vb" />
-        <Compile Include="Models\ChantierControler.vb" />
 
         <!-- Dossier Models -->
         <Compile Include="Models\ScreenCapture.vb" />

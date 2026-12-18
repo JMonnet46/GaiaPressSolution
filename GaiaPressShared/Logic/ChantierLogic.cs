@@ -1,5 +1,4 @@
-﻿using GaiaPressCoreV17.Logic;
-using GaiaPressShared.Data;
+﻿using GaiaPressShared.Data;
 using GaiaPressShared.Models;
 using GaiaPressShared.Services;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 
 
 // Namespace adapté pour C#
-namespace GaiaPressCoreV17.Logic
+namespace GaiaPressShared.Logic
 {
     /// <summary>
     /// Classe de logique métier pour la gestion des Chantiers.

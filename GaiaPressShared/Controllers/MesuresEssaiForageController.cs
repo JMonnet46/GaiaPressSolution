@@ -1,11 +1,9 @@
 ﻿using GaiaPressShared.Models;
 using GaiaPressShared.Services;
-using GaiaPressShared.Models;
-using GaiaPressShared.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 
-namespace GaiaPressCoreV17.Controllers
+namespace GaiaPressShared.Controllers
 {
     /// <summary>
     /// Contrôleur API pour la gestion des essais de forage.

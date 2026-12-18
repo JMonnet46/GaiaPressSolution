@@ -2,7 +2,8 @@
 using GaiaPressShared.Models;
 using GaiaPressShared.Services;
 using GaiaPressShared.Interfaces;
-//using Microsoft.AspNetCore.Mvc;
+
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 using System;
@@ -10,8 +11,9 @@ using System.IO;
 using System.Linq;
 using System.Reflection.Metadata;
 using System.Threading.Tasks;
+using GaiaPressShared.Controllers;
 
-namespace GaiaPressCoreV17.Logic
+namespace GaiaPressShared.Logic
 {
     /// <summary>
     /// Classe de logique métier pour la gestion des essais de forage.

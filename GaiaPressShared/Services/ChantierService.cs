@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using GaiaPressShared.Models;
 using GaiaPressShared.Data;
+using GaiaPressShared.Interfaces;
+
 using GaiaPressShared.Services; // Pour AuthService et DataService
 
 namespace GaiaPressShared.Services
@@ -26,7 +28,7 @@ namespace GaiaPressShared.Services
         public event Action HasBeenModified;
 
         public ChantierService(
-            Data_Service dataService,
+            DataService dataService,
             GaiaPress_Db_Context dbContext,
             AuthService authService) // Injection de AuthService
         {

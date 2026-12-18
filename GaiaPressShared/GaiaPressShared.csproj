@@ -14,6 +14,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Core" Version="2.3.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />    
     <PackageReference Include="Microsoft.JSInterop" Version="8.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.0" />
     <PackageReference Include="QuestPDF" Version="2026.9.2" />
@@ -66,6 +67,7 @@
     <Compile Include="Models\ClasseMesureExpansion.cs" />
     <Compile Include="Models\ClasseMesureResistance.cs" />
     <Compile Include="Models\ClasseProbe.cs" />
+    <Compile Include="Models\ClasseScreenShotModel.cs" />
     <Compile Include="Models\ClasseSol.cs" />
     <Compile Include="Models\ClassPrecisionType.cs" />
 
@@ -76,17 +78,20 @@
     <Compile Include="Interfaces\IEssaiResistanceService.cs" />
     <Compile Include="Interfaces\IForageService.cs" />
     <Compile Include="Interfaces\ITestService.cs" />
+    <Compile Include="Interfaces\IGaiaPressDbContext.cs" />
 
     <!-- Services -->
     <Compile Include="Services\AuthService.cs" />
     <Compile Include="Services\ChantierService.cs" />
     <Compile Include="Services\ConnectionService.cs" />
+    <Compile Include="Services\DataService.cs" />
     <Compile Include="Services\DialogService.cs" />
     <Compile Include="Services\EssaiExpansionService.cs" />
     <Compile Include="Services\EssaiForageService.cs" />
     <Compile Include="Services\EssaiResistanceService.cs" />
     <Compile Include="Services\FileService.cs" />
     <Compile Include="Services\ForageService.cs" />
+    <Compile Include="Services\PdfService.cs" />
     <Compile Include="Services\TestService.cs" />
     <Compile Include="Services\SolService.cs" />
     <Compile Include="Services\SondeService.cs" />

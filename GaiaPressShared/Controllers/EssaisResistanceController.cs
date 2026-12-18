@@ -1,13 +1,12 @@
 ﻿using GaiaPressShared.Data;
 using GaiaPressShared.Models;
-using GaiaPressShared.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace GaiaPressCoreV17.Controllers
+namespace GaiaPressShared.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]

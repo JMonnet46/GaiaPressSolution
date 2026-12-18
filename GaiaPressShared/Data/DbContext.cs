@@ -13,7 +13,7 @@ namespace GaiaPressBlazorWebAPP.Data
         {
         }
 
-        public DbSet<ForageEntity> ForageDb { get; set; }
+        public DbSet<UnForage> ForageDb { get; set; }
         public DbSet<UnChantier> ChantierAssocie { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

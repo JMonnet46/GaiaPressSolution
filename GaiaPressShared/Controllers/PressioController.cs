@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace GaiaPressCoreV17.Controllers
+namespace GaiaPressShared.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]

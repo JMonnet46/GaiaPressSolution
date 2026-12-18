@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using GaiaPressShared.Data;
 using GaiaPressShared.Models;
+using GaiaPressShared.Interfaces;
 
 namespace GaiaPressShared.Models
 {
@@ -267,7 +268,7 @@ namespace GaiaPressShared.Models
 
         // Collections
         public List<UnForage> ListForages { get; set; } = new List<UnForage>();
-        public List<Effort_Forage> ListEssaiForages { get; set; } = new List<Effort_Forage>();
+        public List<Essai_Forage> ListEssaiForages { get; set; } = new List<Essai_Forage>();
         public List<MesureEssaiForage> ListMesuresForage { get; set; } = new List<MesureEssaiForage>();
         public List<Sol> ListSols { get; set; } = new List<Sol>();
         public List<Sonde> ListSondes { get; set; } = new List<Sonde>();
@@ -303,7 +304,7 @@ namespace GaiaPressShared.Models
         private void InitialiserNouveauChantier()
         {
             ListForages = new List<UnForage>();
-            ListEssaiForages = new List<Effort_Forage>();
+            ListEssaiForages = new List<Essai_Forage>();
             ListMesuresForage = new List<MesureEssaiForage>();
             ListSols = new List<Sol>();
             ListSondes = new List<Sonde>();

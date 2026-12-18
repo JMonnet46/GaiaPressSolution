@@ -1,12 +1,14 @@
-﻿using GaiaPressShared.Data;
+﻿using GaiaPressShared.Logic;
+using GaiaPressShared.Data;
 using GaiaPressShared.Models;
 using GaiaPressShared.Services;
 using Microsoft.AspNetCore.Mvc;
+using QuestPDF;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.IO;
 
-namespace GaiaPressCoreV17.Controllers
+namespace GaiaPressShared.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
@@ -16,7 +18,7 @@ namespace GaiaPressCoreV17.Controllers
         private readonly GaiaPress_Db_Context _context;
         private readonly ChantierLogic _ChantierLogic;
         private readonly UnChantier _ChantierAssocie;
-        private readonly Liste_Chantier _ListeChantierAssocie;
+        private readonly ChantierListe _ListeChantierAssocie;
         private readonly DataService _dataService;  // Ajout de la dépendance
         private readonly PdfService _pdfService;    // ✅ Déclaration
 

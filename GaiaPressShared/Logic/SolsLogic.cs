@@ -2,16 +2,17 @@
 using Microsoft.EntityFrameworkCore;
 using GaiaPressShared.Services;
 using GaiaPressShared.Data;
+using GaiaPressShared.Models;
 using System.Threading.Tasks;
 
-namespace GaiaPressCoreV17.Services
+namespace GaiaPressShared.Services
 {
     /// <summary>
     /// Logique métier pour la gestion des sols.
     /// </summary>
     public class SolsLogic : ControllerBase
     {
-        private readonly SolsService _solService;
+        private readonly SolService _solService;
         private readonly GaiaPress_Db_Context _dbContext;
 
         /// <summary>
@@ -19,7 +20,7 @@ namespace GaiaPressCoreV17.Services
         /// </summary>
         /// <param name="solService">Service pour les sols.</param>
         /// <param name="dbContext">Contexte de base de données.</param>
-        public SolsLogic(SolsService solService, GaiaPress_Db_Context dbContext)
+        public SolsLogic(SolService solService, GaiaPress_Db_Context dbContext)
         {
             _solService = solService;
             _dbContext = dbContext;

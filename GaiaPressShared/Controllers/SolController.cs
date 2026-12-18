@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace GaiaPressCoreV17.Controllers
+namespace GaiaPressShared.Controllers
 {
     /// <summary>
     /// Contrôleur API pour la gestion des sols.
