@@ -1,17 +1,18 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+﻿using GaiaPressShared.Interfaces;
 using GaiaPressShared.Models;
-using GaiaPressShared.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
+using System.Data;
 
 namespace GaiaPressShared.Services
 {
     /// <summary>
     /// Service pour la gestion des sols.
     /// </summary>
-    public class SolService
+    public class SolService : ISolService
     {
         private readonly GaiaPressShared.Interfaces.IGaiaPressDbContext _dbContext;
 
@@ -81,7 +82,7 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="refSol">Référence du sol à supprimer.</param>
         /// <returns>True si la suppression a réussi, False sinon.</returns>
-        public async Task<bool> DeleteSol(string refSol)
+        public async Task<bool> DeleteSolByRefSol(string refSol)
         {
             var solToDelete = await _dbContext.ListeSolDb.FirstOrDefaultAsync(s => s.RefSol == refSol);
 
@@ -100,18 +101,18 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="RefChantier">Référence du Chantier.</param>
         /// <returns>True si la suppression a réussi, False sinon.</returns>
-        public async Task<bool> DeleteSolsByRefChantier(string RefChantier)
-        {
-            var solsToDelete = await _dbContext.ListeSolDb.Where(s => s.RefChantier == RefChantier).ToListAsync();
+        //public async Task<bool> DeleteSolsByRefChantier(string RefChantier)
+        //{
+        //    var solsToDelete = await _dbContext.ListeSolDb.Where(s => s.RefChantier == RefChantier).ToListAsync();
 
-            if (solsToDelete.Count == 0)
-            {
-                return false;
-            }
+        //    if (solsToDelete.Count == 0)
+        //    {
+        //        return false;
+        //    }
 
-            _dbContext.ListeSolDb.RemoveRange(solsToDelete);
-            await _dbContext.SaveChangesAsync();
-            return true;
-        }
+        //    _dbContext.ListeSolDb.RemoveRange(solsToDelete);
+        //    await _dbContext.SaveChangesAsync();
+        //    return true;
+        //}
     }
 }

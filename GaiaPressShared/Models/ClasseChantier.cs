@@ -356,11 +356,11 @@ namespace GaiaPressShared.Models
                 forage.NumeroForage = forageModifie.NumeroForage;
                 forage.NomForage = forageModifie.NomForage;
                 forage.DateForage = forageModifie.DateForage;
-                forage.Materiel = forageModifie.materiel;
+                forage.Materiel = forageModifie.Materiel;
                 forage.Outil = forageModifie.Outil;
                 forage.AbscisseX = forageModifie.AbscisseX;
                 forage.OrdonneeY = forageModifie.OrdonneeY;
-                forage.AltitudeZ = forageModifie.altitudeZ;
+                forage.AltitudeZ = forageModifie.AltitudeZ;
                 forage.CoteInit = forageModifie.CoteInit;
                 forage.CoteFinale = forageModifie.CoteFinale;
                 forage.EventsSuspendus = forageModifie.EventsSuspendus;

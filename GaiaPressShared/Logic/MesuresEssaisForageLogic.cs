@@ -314,15 +314,15 @@ namespace GaiaPressShared.Logic
                             // En-tête du tableau des mesures
                             column.Item().Row(row =>
                             {
-                                row.RelativeItem().Column(col => col.Text("Indice").FontSize(12).Bold());
-                                row.RelativeItem().Column(col => col.Text("Pression").FontSize(12).Bold());
-                                row.RelativeItem().Column(col => col.Text("Volume15").FontSize(12).Bold());
-                                row.RelativeItem().Column(col => col.Text("Volume30").FontSize(12).Bold());
-                                row.RelativeItem().Column(col => col.Text("Volume60").FontSize(12).Bold());
-                                row.RelativeItem().Column(col => col.Text("Contrainte Radiale").FontSize(12).Bold());
-                                row.RelativeItem().Column(col => col.Text("Déformation").FontSize(12).Bold());
-                                row.RelativeItem().Column(col => col.Text("PNF").FontSize(12).Bold());
-                                row.RelativeItem().Column(col => col.Text("VNF").FontSize(12).Bold());
+                                row.RelativeItem().Column(col => col.Item().Text("Indice").FontSize(12).Bold());
+                                row.RelativeItem().Column(col => col.Item().Text("Pression").FontSize(12).Bold());
+                                row.RelativeItem().Column(col => col.Item().Text("Volume15").FontSize(12).Bold());
+                                row.RelativeItem().Column(col => col.Item().Text("Volume30").FontSize(12).Bold());
+                                row.RelativeItem().Column(col => col.Item().Text("Volume60").FontSize(12).Bold());
+                                row.RelativeItem().Column(col => col.Item().Text("Contrainte Radiale").FontSize(12).Bold());
+                                row.RelativeItem().Column(col => col.Item().Text("Déformation").FontSize(12).Bold());
+                                row.RelativeItem().Column(col => col.Item().Text("PNF").FontSize(12).Bold());
+                                row.RelativeItem().Column(col => col.Item().Text("VNF").FontSize(12).Bold());
                             });
 
                             // Espacement
@@ -333,7 +333,7 @@ namespace GaiaPressShared.Logic
                             {
                                 for (int i = 0; i < 9; i++)
                                 {
-                                    row.RelativeItem().Column(col => col.Text("-----").FontSize(12));
+                                    row.RelativeItem().Column(col => col.Item().Text("-----").FontSize(12));
                                 }
                             });
 
@@ -345,15 +345,15 @@ namespace GaiaPressShared.Logic
                             {
                                 column.Item().Row(row =>
                                 {
-                                    row.RelativeItem().Column(col => col.Text(m.indiceMesure.ToString()).FontSize(10));
-                                    row.RelativeItem().Column(col => col.Text(m.pression.HasValue ? m.pression.Value.ToString("0.00") : "N/A").FontSize(10));
-                                    row.RelativeItem().Column(col => col.Text(m.volume15.HasValue ? m.volume15.Value.ToString("0.00") : "N/A").FontSize(10));
-                                    row.RelativeItem().Column(col => col.Text(m.volume30.HasValue ? m.volume30.Value.ToString("0.00") : "N/A").FontSize(10));
-                                    row.RelativeItem().Column(col => col.Text(m.volume60.HasValue ? m.volume60.Value.ToString("0.00") : "N/A").FontSize(10));
-                                    row.RelativeItem().Column(col => col.Text(m.contrainteRadiale.HasValue ? m.contrainteRadiale.Value.ToString("0.00") : "N/A").FontSize(10));
-                                    row.RelativeItem().Column(col => col.Text(m.deformation.HasValue ? m.deformation.Value.ToString("0.0000") : "N/A").FontSize(10));
-                                    row.RelativeItem().Column(col => col.Text(m.PNF.HasValue ? m.PNF.Value.ToString("0.00") : "N/A").FontSize(10));
-                                    row.RelativeItem().Column(col => col.Text(m.VNF.HasValue ? m.VNF.Value.ToString("0.00") : "N/A").FontSize(10));
+                                    row.RelativeItem().Column(col => col.Item().Text(m.IndiceMesure.ToString()).FontSize(10));
+                                    row.RelativeItem().Column(col => col.Item().Text(m.Pression.HasValue ? m.Pression.Value.ToString("0.00") : "N/A").FontSize(10));
+                                    row.RelativeItem().Column(col => col.Item().Text(m.Volume15.HasValue ? m.Volume15.Value.ToString("0.00") : "N/A").FontSize(10));
+                                    row.RelativeItem().Column(col => col.Item().Text(m.Volume30.HasValue ? m.Volume30.Value.ToString("0.00") : "N/A").FontSize(10));
+                                    row.RelativeItem().Column(col => col.Item().Text(m.Volume60.HasValue ? m.Volume60.Value.ToString("0.00") : "N/A").FontSize(10));
+                                    row.RelativeItem().Column(col => col.Item().Text(m.ContrainteRadiale.HasValue ? m.ContrainteRadiale.Value.ToString("0.00") : "N/A").FontSize(10));
+                                    row.RelativeItem().Column(col => col.Item().Text(m.Deformation.HasValue ? m.Deformation.Value.ToString("0.0000") : "N/A").FontSize(10));
+                                    row.RelativeItem().Column(col => col.Item().Text(m.PNF.HasValue ? m.PNF.Value.ToString("0.00") : "N/A").FontSize(10));
+                                    row.RelativeItem().Column(col => col.Item().Text(m.VNF.HasValue ? m.VNF.Value.ToString("0.00") : "N/A").FontSize(10));
                                 });
                             }
                         });

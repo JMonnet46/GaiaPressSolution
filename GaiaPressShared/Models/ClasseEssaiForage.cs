@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using GaiaPressShared.Services;
+using static GaiaPressShared.Services.ModBibliothequeService;
 
 namespace GaiaPressShared.Models;
 
@@ -96,10 +97,10 @@ public class Essai_Forage
 
     public void InitialiserDepuisContexte()
     {
-        RefChantier = MyChantier.GetRefChantier();
-        RefForage = MyForage.GetRefForage();
-        RefEssai = MyForage.GiveMeANewRefEssai();
-        NomEssai = MyForage.GiveMeANewNomEssai();
+        RefChantier = ModBibliothequeService.MyChantier.GetRefChantier();
+        RefForage = ModBibliothequeService.MyForage.GetRefForage();
+        RefEssai = ModBibliothequeService.MyForage.GiveMeANewRefEssai();
+        NomEssai = ModBibliothequeService.MyForage.GiveMeANewNomEssai();
 
         MaSonde = new Sonde();
         RefSonde = MaSonde.RefSonde;
@@ -454,9 +455,9 @@ public class Essai_Forage
     {
         int k = 0;
         string nomType = typeEssai == EssaiCalib.Resistance ? "Resistance" : "Expansion";
-        var listeEssais = new ListeEssaiForage { ListeEssaiForageSession = MyListeEssaiForageSession };
 
-        while (!listeEssais.IsNomEssaiUnique($"{nomType} {k}"))
+        while (MyListeEssaiForageSession.Any(e =>
+            string.Equals(e.NomEssai, $"{nomType} {k}", StringComparison.OrdinalIgnoreCase)))
             k++;
 
         return $"{nomType} {k}";

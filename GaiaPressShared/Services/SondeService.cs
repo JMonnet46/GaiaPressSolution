@@ -1,5 +1,7 @@
-﻿using GaiaPressShared.Models;
+﻿using GaiaPressShared.Interfaces;
+using GaiaPressShared.Models;
 using System;
+using System.Collections.Generic;
 using System.Data;
 
 namespace GaiaPressShared.Services
@@ -7,7 +9,7 @@ namespace GaiaPressShared.Services
     /// <summary>
     /// Service pour la gestion des sondes et des essais associés.
     /// </summary>
-    public class SondeService
+    public class SondeService : ISondeService
     {
         // ✅ Variable statique pour gérer les événements suspendus
         public static bool EventsSuspendus { get; set; } = false;
@@ -15,6 +17,49 @@ namespace GaiaPressShared.Services
         //**************************************************************************
         // Gestion des Sondes
         //**************************************************************************
+
+        /// <summary>
+        /// Récupère toutes les sondes depuis ObjetDataListeSonde.
+        /// </summary>
+        /// <returns>Liste de toutes les sondes.</returns>
+        public List<Sonde> GetAllSondes()
+        {
+            var sondes = new List<Sonde>();
+            foreach (DataRow row in ObjetDataListeSonde.Rows)
+            {
+                sondes.Add(new Sonde
+                {
+                    RefSonde = row["refSonde"] == DBNull.Value ? string.Empty : row["refSonde"].ToString(),
+                    TypeSonde = row["typeSonde"] == DBNull.Value ? 0 : Convert.ToInt32(row["typeSonde"]),
+                    TypeDeformee = row["typeDeformee"] == DBNull.Value ? 0 : Convert.ToInt32(row["typeDeformee"]),
+                    TypeContrainte = row["typeContrainte"] == DBNull.Value ? 0 : Convert.ToInt32(row["typeContrainte"]),
+                    Ls = row["ls"] == DBNull.Value ? 0f : Convert.ToSingle(row["ls"]),
+                    Lg = row["lg"] == DBNull.Value ? 0f : Convert.ToSingle(row["lg"]),
+                    Lt = row["lt"] == DBNull.Value ? 0f : Convert.ToSingle(row["lt"]),
+                    LongInjectePompage = row["longInjectPompage"] == DBNull.Value ? 0f : Convert.ToSingle(row["longInjectPompage"]),
+                    Vs = row["Vs"] == DBNull.Value ? 0f : Convert.ToSingle(row["Vs"]),
+                    Ds = row["ds"] == DBNull.Value ? 0f : Convert.ToSingle(row["ds"]),
+                    ClassPrecis = row["ClassPrecis"] == DBNull.Value ? 0 : Convert.ToInt32(row["ClassPrecis"]),
+                    EpMembraneGarde = row["epMembraneGarde"] == DBNull.Value ? 0f : Convert.ToSingle(row["epMembraneGarde"]),
+                    PrEpMembraneGarde = row["PrEpMembraneGarde"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrEpMembraneGarde"]),
+                    EpMembraneMesure = row["epMembraneMesure"] == DBNull.Value ? 0f : Convert.ToSingle(row["epMembraneMesure"]),
+                    PrEpMembraneMesure = row["PrEpMembraneMesure"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrEpMembraneMesure"]),
+                    EpTubeFendu = row["epTubeFendu"] == DBNull.Value ? 0f : Convert.ToSingle(row["epTubeFendu"]),
+                    PrEpTubeFendu = row["PrEpTubeFendu"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrEpTubeFendu"]),
+                    EpInitMembrane = row["epaisInitMembrane"] == DBNull.Value ? 0f : Convert.ToSingle(row["epaisInitMembrane"]),
+                    PrEpInitMembrane = row["PrEpaisInitMembrane"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrEpaisInitMembrane"]),
+                    PrLong = row["PrLong"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrLong"]),
+                    PrDiam = row["PrDiam"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrDiam"]),
+                    PrP = row["PrP"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrP"]),
+                    PrV = row["PrV"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrV"]),
+                    PrPV = row["PrPV"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrPV"]),
+                    PrZ = row["PrZ"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrZ"]),
+                    Prt = row["PrT"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrT"]),
+                    Pm = row["Pm"] == DBNull.Value ? 0f : Convert.ToSingle(row["Pm"])
+                });
+            }
+            return sondes;
+        }
 
         /// <summary>
         /// Ajoute une nouvelle sonde à la DataTable ObjetDataListeSonde.

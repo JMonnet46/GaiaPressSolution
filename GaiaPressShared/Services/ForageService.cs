@@ -2,9 +2,8 @@
 using GaiaPressShared.Models;
 using Microsoft.EntityFrameworkCore;
 using GaiaPressShared.Interfaces;
-using GaiaPressShared.Services; // <-- Ajout pour AuthService
 
-namespace Services
+namespace GaiaPressShared.Services
 {
     public class ForageService : IForageService
     {

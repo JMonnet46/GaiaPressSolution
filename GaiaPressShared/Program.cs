@@ -18,7 +18,7 @@ builder.Services.AddScoped<FileService>();
 builder.Services.AddScoped<LocalizationService>();
 builder.Services.AddScoped<SondeService>();
 builder.Services.AddScoped<SolService>();
-builder.Services.AddScoped<ForageService>();
+builder.Services.AddScoped<IForageService, ForageService>();
 
 // =============================================
 // 2. Configuration des contrôleurs (API)

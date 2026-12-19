@@ -12,7 +12,7 @@ namespace GaiaPressShared.Services
     /// Service centralisant les structures, variables et fonctions communes
     /// issues de ModBibliotheque.vb (GaiaPressCoreV17).
     /// </summary>
-    public static class MobBibliothequeService
+    public static class ModBibliothequeService
     {
         // ******************************************************************************
         // Structures de données

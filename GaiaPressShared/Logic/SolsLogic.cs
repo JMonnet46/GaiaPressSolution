@@ -1,6 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using GaiaPressShared.Services;
 using GaiaPressShared.Data;
 using GaiaPressShared.Models;
 using System.Threading.Tasks;
@@ -27,7 +25,7 @@ namespace GaiaPressShared.Services
         }
 
         /// <summary>
-        /// Récupère tous les sols avec une logique métier spécifique.
+        /// Récupère tous les sols.
         /// </summary>
         /// <returns>Liste de tous les sols.</returns>
         public async Task<IActionResult> GetAllSols()
@@ -44,7 +42,7 @@ namespace GaiaPressShared.Services
         }
 
         /// <summary>
-        /// Récupère un sol par sa référence avec une logique métier spécifique.
+        /// Récupère un sol par sa référence.
         /// </summary>
         /// <param name="refSol">Référence du sol.</param>
         /// <returns>Sol correspondant ou NotFound.</returns>
@@ -66,7 +64,7 @@ namespace GaiaPressShared.Services
         }
 
         /// <summary>
-        /// Ajoute un nouveau sol avec une logique métier spécifique.
+        /// Ajoute un nouveau sol.
         /// </summary>
         /// <param name="sol">Sol à ajouter.</param>
         /// <returns>Sol ajouté ou BadRequest en cas d'erreur.</returns>
@@ -74,20 +72,14 @@ namespace GaiaPressShared.Services
         {
             try
             {
-                // Logique métier spécifique avant l'ajout
-                if (string.IsNullOrEmpty(sol.RefSol))
+                if (string.IsNullOrWhiteSpace(sol.RefSol))
                 {
                     return BadRequest(new { Message = "La référence du sol ne peut pas être vide." });
                 }
 
-                if (string.IsNullOrEmpty(sol.nomSol))
+                if (string.IsNullOrWhiteSpace(sol.nomSol))
                 {
                     sol.nomSol = "Sol sans nom";
-                }
-
-                if (string.IsNullOrEmpty(sol.nomSol))
-                {
-                    sol.nomSol = "Inconnu";
                 }
 
                 var newSol = await _solService.AddSol(sol);
@@ -100,7 +92,7 @@ namespace GaiaPressShared.Services
         }
 
         /// <summary>
-        /// Met à jour un sol avec une logique métier spécifique.
+        /// Met à jour un sol.
         /// </summary>
         /// <param name="refSol">Référence du sol à mettre à jour.</param>
         /// <param name="sol">Sol avec les nouvelles valeurs.</param>
@@ -109,15 +101,9 @@ namespace GaiaPressShared.Services
         {
             try
             {
-                // Logique métier spécifique avant la mise à jour
-                if (string.IsNullOrEmpty(sol.nomSol))
+                if (string.IsNullOrWhiteSpace(sol.nomSol))
                 {
                     sol.nomSol = "Sol sans nom";
-                }
-
-                if (string.IsNullOrEmpty(sol.nomSol))
-                {
-                    sol.nomSol = "Inconnu";
                 }
 
                 var success = await _solService.UpdateSol(refSol, sol);
@@ -134,7 +120,7 @@ namespace GaiaPressShared.Services
         }
 
         /// <summary>
-        /// Supprime un sol par sa référence avec une logique métier spécifique.
+        /// Supprime un sol par sa référence.
         /// </summary>
         /// <param name="refSol">Référence du sol à supprimer.</param>
         /// <returns>Ok si la suppression a réussi, NotFound sinon.</returns>
@@ -156,7 +142,7 @@ namespace GaiaPressShared.Services
         }
 
         /// <summary>
-        /// Supprime tous les sols associés à un chantier avec une logique métier spécifique.
+        /// Supprime tous les sols associés à un chantier.
         /// </summary>
         /// <param name="refSol">Référence du chantier.</param>
         /// <returns>Ok si la suppression a réussi, NotFound sinon.</returns>
@@ -164,7 +150,7 @@ namespace GaiaPressShared.Services
         {
             try
             {
-                var success = await _solService.DeleteSolsByrefSol(refSol);
+                var success = await _solService.DeleteSol(refSol);
                 if (!success)
                 {
                     return NotFound(new { Message = $"Aucun sol trouvé pour le chantier {refSol}." });

@@ -36,6 +36,8 @@
     <!-- Data -->
     <Compile Include="Data\ClasseGaiaPressDbContext.cs" />
     <Compile Include="Data\DbContext.cs" />
+    <Compile Include="Interfaces\ISolService.cs" />
+    <Compile Include="Interfaces\ISondeService.cs" />
 
     <!-- Logic -->
     <Compile Include="Logic\ChantierLogic.cs" />
@@ -44,7 +46,7 @@
     <Compile Include="Logic\ForageLogic.cs" />
     <Compile Include="Logic\MesuresEssaisForageLogic.cs" />
     <Compile Include="Logic\SolsLogic.cs" />
-    <Compile Include="Logic\SondeLogic.cs" />
+    <Compile Include="Logic\SondesLogic.cs" />
 
     <!-- Modèles -->
     <Compile Include="Models\ClasseChantier.cs" />
