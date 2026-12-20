@@ -1,10 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace GaiaPressShared.Models
 {
     public class Sol
     {
         public string RefEntreprise { get; set; }
+        public string RefChantier { get; set; }
 
         // Définition de la clé primaire de la table Sols
         [Key]

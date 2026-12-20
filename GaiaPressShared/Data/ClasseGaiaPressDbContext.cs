@@ -20,6 +20,10 @@ namespace GaiaPressShared.Data
         public DbSet<Sol> ListeSolDb { get; set; }
         public DbSet<Sonde> ListeSondeDb { get; set; }
 
+        // Alias : le code existant utilise "ForagesDb" (ClasseListeForage.cs).
+        // Pointe vers le même DbSet => aucune table dupliquée côté EF Core.
+        public DbSet<UnForage> ForagesDb => LesForagesDb;
+
         // Constructeur (inchangé)
         public GaiaPress_Db_Context(DbContextOptions<GaiaPress_Db_Context> options) : base(options)
         {

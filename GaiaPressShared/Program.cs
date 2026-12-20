@@ -1,4 +1,5 @@
 ﻿using GaiaPressShared.Services;
+using GaiaPressShared.Interfaces;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,7 +16,6 @@ builder.Services.AddScoped<ChantierService>();
 builder.Services.AddScoped<ConnectionService>();
 builder.Services.AddScoped<DialogService>();
 builder.Services.AddScoped<FileService>();
-builder.Services.AddScoped<LocalizationService>();
 builder.Services.AddScoped<SondeService>();
 builder.Services.AddScoped<SolService>();
 builder.Services.AddScoped<IForageService, ForageService>();

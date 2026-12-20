@@ -1,11 +1,6 @@
 ﻿using GaiaPressShared.Interfaces;
 using GaiaPressShared.Models;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Threading.Tasks;
-using System.Collections.Generic;
-using System.Linq;
-using System.Data;
 
 namespace GaiaPressShared.Services
 {
@@ -14,12 +9,8 @@ namespace GaiaPressShared.Services
     /// </summary>
     public class SolService : ISolService
     {
-        private readonly GaiaPressShared.Interfaces.IGaiaPressDbContext _dbContext;
+        private readonly IGaiaPressDbContext _dbContext;
 
-        /// <summary>
-        /// Initialise une nouvelle instance de SolService.
-        /// </summary>
-        /// <param name="dbContext">Contexte de base de données.</param>
         public SolService(IGaiaPressDbContext dbContext)
         {
             _dbContext = dbContext;
@@ -28,7 +19,6 @@ namespace GaiaPressShared.Services
         /// <summary>
         /// Récupère tous les sols.
         /// </summary>
-        /// <returns>Liste de tous les sols.</returns>
         public async Task<List<Sol>> GetAllSols()
         {
             return await _dbContext.ListeSolDb.ToListAsync();
@@ -37,9 +27,7 @@ namespace GaiaPressShared.Services
         /// <summary>
         /// Récupère un sol par sa référence.
         /// </summary>
-        /// <param name="refSol">Référence du sol.</param>
-        /// <returns>Sol correspondant ou null.</returns>
-        public async Task<Sol> GetSolByRefSol(string refSol)
+        public async Task<Sol?> GetSolByRefSol(string refSol)
         {
             return await _dbContext.ListeSolDb.FirstOrDefaultAsync(s => s.RefSol == refSol);
         }
@@ -47,8 +35,6 @@ namespace GaiaPressShared.Services
         /// <summary>
         /// Ajoute un nouveau sol.
         /// </summary>
-        /// <param name="sol">Sol à ajouter.</param>
-        /// <returns>Sol ajouté.</returns>
         public async Task<Sol> AddSol(Sol sol)
         {
             _dbContext.ListeSolDb.Add(sol);
@@ -59,9 +45,6 @@ namespace GaiaPressShared.Services
         /// <summary>
         /// Met à jour un sol existant.
         /// </summary>
-        /// <param name="refSol">Référence du sol à mettre à jour.</param>
-        /// <param name="sol">Sol avec les nouvelles valeurs.</param>
-        /// <returns>True si la mise à jour a réussi, False sinon.</returns>
         public async Task<bool> UpdateSol(string refSol, Sol sol)
         {
             var existingSol = await _dbContext.ListeSolDb.FirstOrDefaultAsync(s => s.RefSol == refSol);
@@ -71,7 +54,6 @@ namespace GaiaPressShared.Services
                 return false;
             }
 
-            // Mise à jour des propriétés (remplacement des valeurs)
             _dbContext.Entry(existingSol).CurrentValues.SetValues(sol);
             await _dbContext.SaveChangesAsync();
             return true;
@@ -80,9 +62,7 @@ namespace GaiaPressShared.Services
         /// <summary>
         /// Supprime un sol par sa référence.
         /// </summary>
-        /// <param name="refSol">Référence du sol à supprimer.</param>
-        /// <returns>True si la suppression a réussi, False sinon.</returns>
-        public async Task<bool> DeleteSolByRefSol(string refSol)
+        public async Task<bool> DeleteSol(string refSol)
         {
             var solToDelete = await _dbContext.ListeSolDb.FirstOrDefaultAsync(s => s.RefSol == refSol);
 
@@ -97,22 +77,30 @@ namespace GaiaPressShared.Services
         }
 
         /// <summary>
+        /// Supprime un sol par sa référence (alias historique).
+        /// </summary>
+        public async Task<bool> DeleteSolByRefSol(string refSol)
+        {
+            return await DeleteSol(refSol);
+        }
+
+        /// <summary>
         /// Supprime tous les sols associés à un Chantier.
         /// </summary>
-        /// <param name="RefChantier">Référence du Chantier.</param>
-        /// <returns>True si la suppression a réussi, False sinon.</returns>
-        //public async Task<bool> DeleteSolsByRefChantier(string RefChantier)
-        //{
-        //    var solsToDelete = await _dbContext.ListeSolDb.Where(s => s.RefChantier == RefChantier).ToListAsync();
+        public async Task<bool> DeleteSolsByRefChantier(string refChantier)
+        {
+            var solsToDelete = await _dbContext.ListeSolDb
+                .Where(s => s.RefChantier == refChantier)
+                .ToListAsync();
 
-        //    if (solsToDelete.Count == 0)
-        //    {
-        //        return false;
-        //    }
+            if (solsToDelete.Count == 0)
+            {
+                return false;
+            }
 
-        //    _dbContext.ListeSolDb.RemoveRange(solsToDelete);
-        //    await _dbContext.SaveChangesAsync();
-        //    return true;
-        //}
+            _dbContext.ListeSolDb.RemoveRange(solsToDelete);
+            await _dbContext.SaveChangesAsync();
+            return true;
+        }
     }
 }

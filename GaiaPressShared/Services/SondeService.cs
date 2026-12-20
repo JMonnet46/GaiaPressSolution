@@ -13,6 +13,8 @@ namespace GaiaPressShared.Services
     {
         // ✅ Variable statique pour gérer les événements suspendus
         public static bool EventsSuspendus { get; set; } = false;
+        public static DataTable ObjetDataListeSonde { get; } = new DataTable();
+        public static DataTable ObjetDataLesEssaisExpansionPropre { get; } = new DataTable();
 
         //**************************************************************************
         // Gestion des Sondes

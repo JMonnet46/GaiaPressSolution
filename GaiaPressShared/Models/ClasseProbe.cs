@@ -10,7 +10,6 @@ namespace GaiaPressShared.Models
     {
         public string RefEntreprise { get; set; }
 
-        // Définition de la clé primaire de la table LesSonde
         [Key]
         public string RefSonde { get; set; }
 
@@ -22,18 +21,21 @@ namespace GaiaPressShared.Models
         public Essai_Expansion MaExpansion { get; set; }
         public Essai_Resistance MaResistance { get; set; }
 
+        // AJOUT : propriété utilisée par ClasseEssaiResistance.cs (lignes 273-297, 396-397)
+        public Essai_Resistance MyResistance { get; set; }
+
         public string RefEssai { get; set; }
         public int ClassPrecis { get; set; }
         public float PrecisVolSonde { get; set; }
         public int TypeSonde { get; set; }
         public int TypeDeformee { get; set; }
         public int TypeContrainte { get; set; }
-        public float Ls { get; set; }  // Longueur de la cellule de mesure
-        public float Lg { get; set; }   // Longueur des cellules de garde
-        public float Lt { get; set; }  // Longueur totale de la partie déformable de la sonde
+        public float Ls { get; set; }
+        public float Lg { get; set; }
+        public float Lt { get; set; }
         public float LongInjectePompage { get; set; }
-        public float Vs { get; set; }    // Volume de la sonde
-        public float Ds { get; set; }    // Diamètre intérieur du Tube de calibration
+        public float Vs { get; set; }
+        public float Ds { get; set; }
         public float EpMembraneGarde { get; set; }
         public float PrEpMembraneGarde { get; set; }
         public float EpMembraneMesure { get; set; }
@@ -66,14 +68,8 @@ namespace GaiaPressShared.Models
         public int ResistanceCount => Resistance?.Count ?? 0;
         public int ExpansionCount => Expansion?.Count ?? 0;
 
-        //private DatabaseReadService _readService;
-
-        // === NAVIGATION VERS LES ESSAIS PARENTS ===
-        // Aucune relation explicite ici, car gérée par les listes Resistance/Expansion
-
-        // ============================================
-        // CONSTRUCTEUR
-        // ============================================
+        // Champ utilisé par GetFirstResistanceEssai / GetFirstExpansionEssai
+        private readonly DatabaseReadService _readService;
 
         public Sonde()
         {
@@ -84,21 +80,24 @@ namespace GaiaPressShared.Models
             SetRefSonde(RefSonde);
         }
 
-        /// <summary>
-        /// Initialise les paramètres dimensionnels par défaut
-        /// </summary>
+        // Constructeur avec injection du service de lecture
+        public Sonde(DatabaseReadService readService) : this()
+        {
+            _readService = readService;
+        }
+
         private void InitialiserParametresParDefaut()
         {
             RefSonde = "RefSonde";
             TypeSonde = TypeDeSonde.SoupleTypeE;
             TypeDeformee = TypeDeDeformee.BallonRugby;
             TypeContrainte = TypeDeContrainte.Moyenne;
-            Lt = 450;      // Longueur totale
-            Lg = 120;      // Longueur des cellules de garde
-            Ls = 210;      // Longueur de la cellule de mesure
+            Lt = 450;
+            Lg = 120;
+            Ls = 210;
             LongInjectePompage = 700;
-            Vs = 650;      // Volume de la sonde
-            Ds = 60;       // Diamètre intérieur du Tube
+            Vs = 650;
+            Ds = 60;
             EpMembraneGarde = 5;
             EpMembraneMesure = 1;
             EpInitMembrane = 6;
@@ -109,17 +108,17 @@ namespace GaiaPressShared.Models
             EventsSuspendus = false;
         }
 
-        /// <summary>
-        /// Réinitialise la sonde aux valeurs par défaut
-        /// </summary>
         public void ResetToDefaults()
         {
             InitialiserParametresParDefaut();
         }
 
-        // ============================================
-        // PROPRIÉTÉS ET MÉTHODES DE MODIFICATION
-        // ============================================
+        // AJOUT : méthode appelée par ClasseListeSonde.cs ligne 167
+        public void SetMyListe(SondeListe liste)
+        {
+            MyListe = liste;
+            IHaveBeenModified();
+        }
 
         public void SetRefSonde(string refSond)
         {
@@ -145,111 +144,23 @@ namespace GaiaPressShared.Models
             IHaveBeenModified();
         }
 
-        public void SetLt(float longTotal)
-        {
-            Lt = longTotal;
-            IHaveBeenModified();
-        }
-
-        public void SetLg(float longCelGard)
-        {
-            Lg = longCelGard;
-            IHaveBeenModified();
-        }
-
-        public void SetLs(float longCelMesur)
-        {
-            Ls = longCelMesur;
-            IHaveBeenModified();
-        }
-
-        public void SetLongInjectePompage(float longInjectePompag)
-        {
-            LongInjectePompage = longInjectePompag;
-            IHaveBeenModified();
-        }
-
-        public void SetDs(float diamInitia)
-        {
-            Ds = diamInitia;
-            IHaveBeenModified();
-        }
-
-        public void SetEpMembraneGarde(float epaisMenbrane)
-        {
-            EpMembraneGarde = epaisMenbrane;
-            IHaveBeenModified();
-        }
-
-        public void SetEpMembraneMesure(float epMembraneMes)
-        {
-            EpMembraneMesure = epMembraneMes;
-            IHaveBeenModified();
-        }
-
-        public void SetEpaisTubeFendu(float epaisTubeFend)
-        {
-            EpTubeFendu = epaisTubeFend;
-            IHaveBeenModified();
-        }
-
-        public void SetVc(float volume)
-        {
-            Vc = volume;
-            IHaveBeenModified();
-        }
-
-        public void SetVs(float volume)
-        {
-            Vs = volume;
-            IHaveBeenModified();
-        }
-
-        public void SetPm(int p)
-        {
-            Pm = p;
-            IHaveBeenModified();
-        }
-
-        public void SetPrecisVolSonde(float p)
-        {
-            PrecisVolSonde = p;
-            IHaveBeenModified();
-        }
-
-        public void SetPrDiam(float pr)
-        {
-            PrDiam = pr;
-            IHaveBeenModified();
-        }
-
-        public void SetPrEpMembraneGarde(float pr)
-        {
-            PrEpMembraneGarde = pr;
-            IHaveBeenModified();
-        }
-
-        public void SetPrEpTubeFendu(float pr)
-        {
-            PrEpTubeFendu = pr;
-            IHaveBeenModified();
-        }
-
-        public void SetPrEpMembraneMesure(float pr)
-        {
-            PrEpMembraneMesure = pr;
-            IHaveBeenModified();
-        }
-
-        public void SetClassPrecis(int p)
-        {
-            ClassPrecis = p;
-            IHaveBeenModified();
-        }
-
-        // ============================================
-        // GESTION DES ESSAIS
-        // ============================================
+        public void SetLt(float longTotal) { Lt = longTotal; IHaveBeenModified(); }
+        public void SetLg(float longCelGard) { Lg = longCelGard; IHaveBeenModified(); }
+        public void SetLs(float longCelMesur) { Ls = longCelMesur; IHaveBeenModified(); }
+        public void SetLongInjectePompage(float v) { LongInjectePompage = v; IHaveBeenModified(); }
+        public void SetDs(float diamInitia) { Ds = diamInitia; IHaveBeenModified(); }
+        public void SetEpMembraneGarde(float v) { EpMembraneGarde = v; IHaveBeenModified(); }
+        public void SetEpMembraneMesure(float v) { EpMembraneMesure = v; IHaveBeenModified(); }
+        public void SetEpaisTubeFendu(float v) { EpTubeFendu = v; IHaveBeenModified(); }
+        public void SetVc(float volume) { Vc = volume; IHaveBeenModified(); }
+        public void SetVs(float volume) { Vs = volume; IHaveBeenModified(); }
+        public void SetPm(int p) { Pm = p; IHaveBeenModified(); }
+        public void SetPrecisVolSonde(float p) { PrecisVolSonde = p; IHaveBeenModified(); }
+        public void SetPrDiam(float pr) { PrDiam = pr; IHaveBeenModified(); }
+        public void SetPrEpMembraneGarde(float pr) { PrEpMembraneGarde = pr; IHaveBeenModified(); }
+        public void SetPrEpTubeFendu(float pr) { PrEpTubeFendu = pr; IHaveBeenModified(); }
+        public void SetPrEpMembraneMesure(float pr) { PrEpMembraneMesure = pr; IHaveBeenModified(); }
+        public void SetClassPrecis(int p) { ClassPrecis = p; IHaveBeenModified(); }
 
         public Essai_Resistance GetFirstResistanceEssai()
         {
@@ -266,7 +177,6 @@ namespace GaiaPressShared.Models
                         NomEssai = firstRow["NomEssai"].ToString(),
                         DateEssai = Convert.ToDateTime(firstRow["DateEssai"]),
                         ClassPrecis = Convert.ToInt32(firstRow["ClassPrecis"]),
-                        // Autres propriétés...
                     };
                 }
                 return null;
@@ -293,7 +203,6 @@ namespace GaiaPressShared.Models
                         NomEssai = firstRow["NomEssai"].ToString(),
                         DateEssai = Convert.ToDateTime(firstRow["DateEssai"]),
                         ClassPrecis = Convert.ToInt32(firstRow["ClassPrecis"]),
-                        // Autres propriétés...
                     };
                 }
                 return null;
@@ -305,15 +214,8 @@ namespace GaiaPressShared.Models
             }
         }
 
-        public void SuspendreEvents()
-        {
-            EventsSuspendus = true;
-        }
-
-        public void RetablirEvents()
-        {
-            EventsSuspendus = false;
-        }
+        public void SuspendreEvents() { EventsSuspendus = true; }
+        public void RetablirEvents() { EventsSuspendus = false; }
 
         public void IHaveBeenModified()
         {
@@ -324,10 +226,6 @@ namespace GaiaPressShared.Models
                 HasBeenModified?.Invoke();
             }
         }
-
-        // ============================================
-        // MÉTHODES DE CALCUL
-        // ============================================
 
         public void CalculeVol()
         {
@@ -359,19 +257,18 @@ namespace GaiaPressShared.Models
                     Vs = (float)Math.Round(0.001 * Math.PI * Ls * Math.Pow(Di / 2, 2), 1) - Vc;
                     MaExpansion.Vs = Vs;
                     MaExpansion.SetVs(Vs);
-                    MySonde.Expansion = MaExpansion;
+                    SondeListe.MySonde.MaExpansion = MaExpansion;   // était : MySonde.Expansion = MaExpansion;
                     Vs = MaExpansion.Vs;
                     PrecisVs = MaExpansion.PrecisVs;
                 }
                 else
                 {
-                    Vc = MySonde.Vc;
-                    Vs = MySonde.Vs;
+                    Vc = SondeListe.MySonde.Vc;                     // était : MySonde.Vc
+                    Vs = SondeListe.MySonde.Vs;                     // était : MySonde.Vs
                 }
             }
         }
 
-        // Méthodes utilitaires pour la conversion des valeurs
         private float Valeurs(object value)
         {
             if (value == null || value == DBNull.Value) return 0;
@@ -379,13 +276,13 @@ namespace GaiaPressShared.Models
         }
     }
 
-    // Classes utilitaires pour les types
     public static class TypeDeSonde
     {
         public const int SoupleTypeE = 0;
         public const int SoupleTypeG = 1;
         public const int TubeFenduCourte = 2;
         public const int TubeFenduLongue = 3;
+        public const int Autre = 4;   // AJOUT : corrige le CS0117 ligne 332 de ClasseEssaiResistance.cs
     }
 
     public static class TypeDeDeformee

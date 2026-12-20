@@ -1,4 +1,5 @@
 ﻿using GaiaPressShared.Models;
+using GaiaPressShared.Services;
 
 namespace GaiaPressShared.Interfaces
 {
