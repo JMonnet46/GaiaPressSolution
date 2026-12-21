@@ -8,10 +8,8 @@ namespace GaiaPressShared.Interfaces
     public interface IChantierService
     {
         IEnumerable<UnChantier> GetAllChantiers();
-        UnChantier GetChantierById(int id);
         IEnumerable<UnChantier> GetChantiersByRefEntreprise(string refEntreprise);
         void AddChantier(UnChantier chantier);
         void UpdateChantier(UnChantier chantier);
-        void DeleteChantier(int id);
     }
 }

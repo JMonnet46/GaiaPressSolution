@@ -357,6 +357,7 @@ public class Essai_Resistance
             Pe = (float)Math.Round(Pression, 0);
     }
 
+    
     public void CalculeCoef()
     {
         var poly = RegPolynome(MesureCount, GetPressions(), GetVolumes(), 3);

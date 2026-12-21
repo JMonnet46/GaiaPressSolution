@@ -88,8 +88,8 @@ namespace GaiaPressShared.Services
             existingMesure.IndiceMesure = mesure.IndiceMesure;
             existingMesure.Pression = mesure.Pression;
             existingMesure.Volume = mesure.Volume;
-            existingMesure.Expansion = mesure.Expansion;
-            existingMesure.Deformation = mesure.Deformation;
+            //existingMesure.Expansion = mesure.Expansion;
+            //existingMesure.Deformation = mesure.Deformation;
 
             await _dbContext.SaveChangesAsync();
             return true;

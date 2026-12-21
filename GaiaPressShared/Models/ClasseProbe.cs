@@ -51,7 +51,7 @@ namespace GaiaPressShared.Models
         public float PrPV { get; set; }
         public float PrZ { get; set; }
         public float Prt { get; set; }
-        public int Pm { get; set; }
+        public float Pm { get; set; }
         public float A { get; set; }
         public float B { get; set; }
         public float Vc { get; set; }

@@ -13,6 +13,9 @@ namespace GaiaPressShared.Models
             // Initialisation déjà faite par la déclaration de la propriété
         }
 
+        // Méthode pour déclarer un Chantier
+        public UnChantier MyChantier { get; set; }
+
         // Méthode pour vérifier l'unicité d'une référence de chantier
         public bool IsRefChantierUnique(string refChantier)
         {

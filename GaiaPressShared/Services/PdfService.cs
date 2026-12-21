@@ -35,13 +35,10 @@ namespace GaiaPressShared.Services
                             column.Item().Text($"Référence : {chantier.RefChantier ?? "Non spécifiée"}")
                                 .FontSize(12);
 
-                            column.Item().Text($"Localisation : {chantier.Localisation ?? "Non spécifiée"}")
+                            column.Item().Text($"Adresse : {chantier.Adresse ?? "Non spécifiée"}")
                                 .FontSize(12);
 
-                            column.Item().Text($"Date de début : {chantier.DateDebut:dd/MM/yyyy}")
-                                .FontSize(12);
-
-                            column.Item().Text($"Date de fin prévue : {chantier.DateFinPrevue:dd/MM/yyyy}")
+                            column.Item().Text($"Date de début : {chantier.DateChantier:dd/MM/yyyy}")
                                 .FontSize(12);
 
                             column.Item().PaddingTop(20).AlignCenter().Text($"Généré le : {DateTime.Now:dd/MM/yyyy HH:mm:ss}")

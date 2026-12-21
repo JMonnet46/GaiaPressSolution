@@ -70,9 +70,6 @@ namespace GaiaPressShared.Models
             var essaiExpansion = GetEssaiExpansionParRefEssai(refEssai);
             if (essaiExpansion != null)
             {
-                // Mise à jour des propriétés de l'essai existant
-                essaiExpansion.RefForage = nouvelEssai.RefForage;
-                essaiExpansion.RefChantier = nouvelEssai.RefChantier;
                 essaiExpansion.DateEssai = nouvelEssai.DateEssai;
                 // ... ajouter d'autres propriétés si nécessaire
             }
@@ -87,7 +84,7 @@ namespace GaiaPressShared.Models
             // ActivationMenus(false);
 
             // Effacement de la référence vers le chantier
-            MyListeEssaiExpansionSession = null;
+            ModBibliothequeService.MyListeEssaiExpansionSession.Clear();
 
             // Nettoyage de l'arborescence
             // TreeViewArbo.Nodes.Clear();
@@ -95,7 +92,7 @@ namespace GaiaPressShared.Models
 
         public void Show()
         {
-            MyListeSonde.Show();
+            ModBibliothequeService.MyListeSonde.Show();
         }
 
         public string GetFichierName()

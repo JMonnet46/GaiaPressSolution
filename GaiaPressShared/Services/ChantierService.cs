@@ -92,11 +92,6 @@ namespace GaiaPressShared.Services
                 .ToList();
         }
 
-        public UnChantier GetChantierById(int id)
-        {
-            return _dbContext.LesChantiersDb.FirstOrDefault(c => c.Id == id);
-        }
-
         /// <summary>
         /// Génère une nouvelle référence de chantier unique.
         /// </summary>
@@ -156,15 +151,6 @@ namespace GaiaPressShared.Services
             }
         }
 
-        public void DeleteChantier(int id)
-        {
-            var chantier = GetChantierById(id);
-            if (chantier != null)
-            {
-                DeleteChantier(chantier);
-            }
-        }
-
         public void SaveChantier(UnChantier chantier)
         {
             chantier.RefEntreprise = _authService.CurrentRefEntreprise; // Assure que RefEntreprise est toujours à jour
@@ -199,7 +185,7 @@ namespace GaiaPressShared.Services
         {
             try
             {
-                _dataService.SaveAllChantiers();
+                _dataService.SaveAllChantiers(LesChantier);
                 return true;
             }
             catch

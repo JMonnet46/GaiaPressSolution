@@ -88,9 +88,9 @@ namespace GaiaPressShared.Services
             existingMesure.IndiceMesure = mesure.IndiceMesure;
             existingMesure.Pression = mesure.Pression;
             existingMesure.Volume = mesure.Volume;
-            existingMesure.ContrainteRadiale = mesure.ContrainteRadiale;
-            existingMesure.ContrainteVerticale = mesure.ContrainteVerticale;
-            existingMesure.Deformation = mesure.Deformation;
+            //existingMesure.ContrainteRadiale = mesure.ContrainteRadiale;
+            //existingMesure.ContrainteVerticale = mesure.ContrainteVerticale;
+            //existingMesure.Deformation = mesure.Deformation;
 
             await _dbContext.SaveChangesAsync();
             return true;

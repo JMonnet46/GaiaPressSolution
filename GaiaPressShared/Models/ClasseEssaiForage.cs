@@ -327,7 +327,7 @@ public class Essai_Forage
             Pi = pi,
             Qp = qp,
             Pp = pp,
-            EssaiForage = this
+            //EssaiForage = this
         };
 
         Mesures.Add(mesure);
@@ -443,7 +443,7 @@ public class Essai_Forage
     {
         int k = 1;
         string refType = typeEssai == EssaiCalib.Resistance ? "Resistance" : "Expansion";
-        var listeEssais = new ListeEssaiForage { ListeEssaiForageSession = MyListeEssaiForageSession };
+        var listeEssais = new EssaiForageListe { ListeEssaiForageSession = MyListeEssaiForageSession };
 
         while (!listeEssais.IsRefEssaiUnique($"{refType} {k}"))
             k++;

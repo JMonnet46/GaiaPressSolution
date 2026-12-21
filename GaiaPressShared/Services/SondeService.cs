@@ -41,7 +41,7 @@ namespace GaiaPressShared.Services
                     LongInjectePompage = row["longInjectPompage"] == DBNull.Value ? 0f : Convert.ToSingle(row["longInjectPompage"]),
                     Vs = row["Vs"] == DBNull.Value ? 0f : Convert.ToSingle(row["Vs"]),
                     Ds = row["ds"] == DBNull.Value ? 0f : Convert.ToSingle(row["ds"]),
-                    ClassPrecis = row["ClassPrecis"] == DBNull.Value ? 0 : Convert.ToInt32(row["ClassPrecis"]),
+                    ClassPrecis = row["ClassPrecis"] == DBNull.Value ? 0 : (int)Convert.ToSingle(row["ClassPrecis"]),
                     EpMembraneGarde = row["epMembraneGarde"] == DBNull.Value ? 0f : Convert.ToSingle(row["epMembraneGarde"]),
                     PrEpMembraneGarde = row["PrEpMembraneGarde"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrEpMembraneGarde"]),
                     EpMembraneMesure = row["epMembraneMesure"] == DBNull.Value ? 0f : Convert.ToSingle(row["epMembraneMesure"]),
@@ -127,7 +127,7 @@ namespace GaiaPressShared.Services
                 LongInjectePompage = row["longInjectPompage"] == DBNull.Value ? 0f : Convert.ToSingle(row["longInjectPompage"]),
                 Vs = row["Vs"] == DBNull.Value ? 0f : Convert.ToSingle(row["Vs"]),
                 Ds = row["ds"] == DBNull.Value ? 0f : Convert.ToSingle(row["ds"]),
-                ClassPrecis = row["ClassPrecis"] == DBNull.Value ? 0 : Convert.ToInt32(row["ClassPrecis"]),
+                ClassPrecis = row["ClassPrecis"] == DBNull.Value ? 0 : (int)Convert.ToSingle(row["ClassPrecis"]),
                 EpMembraneGarde = row["epMembraneGarde"] == DBNull.Value ? 0f : Convert.ToSingle(row["epMembraneGarde"]),
                 PrEpMembraneGarde = row["PrEpMembraneGarde"] == DBNull.Value ? 0f : Convert.ToSingle(row["PrEpMembraneGarde"]),
                 EpMembraneMesure = row["epMembraneMesure"] == DBNull.Value ? 0f : Convert.ToSingle(row["epMembraneMesure"]),
@@ -254,7 +254,7 @@ namespace GaiaPressShared.Services
             return new Essai_Expansion
             {
                 RefSonde = row["refSonde"] == DBNull.Value ? string.Empty : row["refSonde"].ToString(),
-                ClassPrecis = row["ClassPrecis"] == DBNull.Value ? 0 : Convert.ToInt32(row["ClassPrecis"]),
+                ClassPrecis = row["ClassPrecis"] == DBNull.Value ? 0 : (int)Convert.ToSingle(row["ClassPrecis"]),
                 NomEssai = row["NomEssai"] == DBNull.Value ? string.Empty : row["NomEssai"].ToString(),
                 DateEssai = row["DateEssai"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(row["DateEssai"]),
                 DifPresEauAir = row["difPresEauAir"] == DBNull.Value ? 0f : Convert.ToSingle(row["difPresEauAir"]),
