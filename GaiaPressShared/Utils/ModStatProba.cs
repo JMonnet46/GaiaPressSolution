@@ -1,5 +1,7 @@
 ﻿Using System;
 
+namespace GaiaPressShared.Utils
+
 Public Static Class ModStatProba
 {
     Private Const Long GclMaxDF = 16384;
@@ -192,3 +194,5 @@ Public Static Class ModStatProba
     /// <summary>Renvoie la probabilité de queue supérieure selon la loi du Khi-deux.</summary>
     Public Static float ProbKhi2(Double khi2, Long df) => df > 0 ? ProbFisher(khi2 / df, df, GclMaxDF) : -1.0f;
 }
+
+end namespace

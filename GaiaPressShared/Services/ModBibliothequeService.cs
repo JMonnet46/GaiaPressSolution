@@ -275,17 +275,17 @@ namespace GaiaPressShared.Services
         public static bool AncienneSonde = false;
 
         // Variables d'Essai — **Celles-ci résolvent ton erreur CS0103**
-        public static List<Essai_Forage> MyListeEssaiForageSession = new List<Essai_Forage>();
-        public static List<Essai_Expansion> MyListeEssaiExpansionSession = new List<Essai_Expansion>();
-        public static List<Essai_Resistance> MyListeEssaiResistanceSession = new List<Essai_Resistance>();
-        public static List<Essai_Forage> MyListeMesureEssaiForageSession = new List<Essai_Forage>();
-        public static List<Essai_Expansion> MyListeMesureEssaiExpansionSession = new List<Essai_Expansion>();
-        public static List<Essai_Resistance> MyListeMesureEssaiResistanceSession = new List<Essai_Resistance>();
-        public static Essai_Forage MyEssaiForage = new Essai_Forage();
-        public static Essai_Forage MyTest = new Essai_Forage();
-        public static Essai_Forage MonEssai = new Essai_Forage();
-        public static Essai_Resistance MyResistance = new Essai_Resistance();
-        public static Essai_Expansion MyExpansion = new Essai_Expansion();
+        public static List<EssaiForage> MyListeEssaiForageSession = new List<EssaiForage>();
+        public static List<EssaiExpansion> MyListeEssaiExpansionSession = new List<EssaiExpansion>();
+        public static List<EssaiResistance> MyListeEssaiResistanceSession = new List<EssaiResistance>();
+        public static List<EssaiForage> MyListeMesureEssaiForageSession = new List<EssaiForage>();
+        public static List<EssaiExpansion> MyListeMesureEssaiExpansionSession = new List<EssaiExpansion>();
+        public static List<EssaiResistance> MyListeMesureEssaiResistanceSession = new List<EssaiResistance>();
+        public static EssaiForage MyEssaiForage = new EssaiForage();
+        public static EssaiForage MyTest = new EssaiForage();
+        public static EssaiForage MonEssai = new EssaiForage();
+        public static EssaiResistance MyResistance = new EssaiResistance();
+        public static EssaiExpansion MyExpansion = new EssaiExpansion();
         public static string MyRefEssai = "";
         public static string refEssaiResistancePropre = "";
         public static string refEssaiExpansionPropre = "";

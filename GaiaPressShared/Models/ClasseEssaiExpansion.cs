@@ -7,7 +7,7 @@ using GaiaPressShared.Services;
 
 namespace GaiaPressShared.Models;
 
-    public class Essai_Expansion
+    public class EssaiExpansion
     {
         [Key]
         public string RefEssai { get; set; }
@@ -45,7 +45,7 @@ namespace GaiaPressShared.Models;
     //-------------------------------------------------------------------------------
     // Constructeur
     //-------------------------------------------------------------------------------
-    public void EssaiExpansion()
+    public void Essai_Expansion()
     {
         DateEssai = DateTime.Today;
     }

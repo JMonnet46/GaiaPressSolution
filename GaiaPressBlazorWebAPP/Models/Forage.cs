@@ -33,7 +33,7 @@ namespace GaiaPressBlazorWebAPP.Models
         public string RefChantier { get; set; } = string.Empty;
 
         // Liste des essais associés (depuis GaiaPressCoreV17)
-        public List<Essai_Forage> MesEssais { get; set; } = new List<Essai_Forage>();
+        public List<EssaiForage> MesEssais { get; set; } = new List<EssaiForage>();
 
         public void IHaveBeenModified()
         {

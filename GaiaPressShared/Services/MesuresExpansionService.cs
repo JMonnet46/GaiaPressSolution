@@ -13,13 +13,13 @@ namespace GaiaPressShared.Services
     /// </summary>
     public class MesuresExpansionService
     {
-        private readonly GaiaPress_Db_Context _dbContext;
+        private readonly GaiaPressDbContext _dbContext;
 
         /// <summary>
         /// Initialise une nouvelle instance de MesureExpansionService.
         /// </summary>
         /// <param name="dbContext">Contexte de base de données.</param>
-        public MesuresExpansionService(GaiaPress_Db_Context dbContext)
+        public MesuresExpansionService(GaiaPressDbContext dbContext)
         {
             _dbContext = dbContext;
         }

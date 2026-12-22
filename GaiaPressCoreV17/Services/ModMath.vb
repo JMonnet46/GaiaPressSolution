@@ -1,4 +1,6 @@
 ﻿Imports System.Math
+Imports GaiaPressShared.Services.ModBibliothequeService
+
 
 Namespace Services
     Module ModMath
@@ -177,7 +179,7 @@ Namespace Services
         'fonction qui convertie des degrés en radiant
         '*********************************************
         Public Function DTOR(ByVal Phi As Single) As Single
-            DTOR = Phi * Pi / 180
+            DTOR = Phi * Math.PI / 180
         End Function
 
         '**********************************************

@@ -8,18 +8,18 @@ namespace GaiaPressShared.Services
 {
     public class EssaiForageService : IEssaiForageService
     {
-        private readonly GaiaPress_Db_Context _context;
+        private readonly GaiaPressDbContext _context;
         private readonly AuthService _authService; // Injection de AuthService
 
         public EssaiForageService(
-            GaiaPress_Db_Context context,
+            GaiaPressDbContext context,
             AuthService authService)
         {
             _context = context;
             _authService = authService;
         }
 
-        public async Task<IEnumerable<Essai_Forage>> GetAllEssaisForageAsync()
+        public async Task<IEnumerable<EssaiForage>> GetAllEssaisForageAsync()
         {
             var currentRefEntreprise = _authService.CurrentRefEntreprise;
             return await _context.ListeEssaiForageDb
@@ -27,7 +27,7 @@ namespace GaiaPressShared.Services
                 .ToListAsync();
         }
 
-        public async Task<Essai_Forage> GetEssaiForageByIdAsync(int id)
+        public async Task<EssaiForage> GetEssaiForageByIdAsync(int id)
         {
             var currentRefEntreprise = _authService.CurrentRefEntreprise;
             return await _context.ListeEssaiForageDb
@@ -35,14 +35,14 @@ namespace GaiaPressShared.Services
                 ?? throw new KeyNotFoundException($"EssaiForage avec Id {id} introuvable.");
         }
 
-        public async Task AddEssaiForageAsync(Essai_Forage essai)
+        public async Task AddEssaiForageAsync(EssaiForage essai)
         {
             essai.RefEntreprise = _authService.CurrentRefEntreprise; // <-- Ajout de RefEntreprise
             _context.ListeEssaiForageDb.Add(essai);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpDateEssaiForageAsync(Essai_Forage essai)
+        public async Task UpDateEssaiForageAsync(EssaiForage essai)
         {
             essai.RefEntreprise = _authService.CurrentRefEntreprise; // <-- Mise à jour de RefEntreprise
             _context.ListeEssaiForageDb.Update(essai);
@@ -79,7 +79,7 @@ namespace GaiaPressShared.Services
 
 
         // <-- Nouvelle méthode pour filtrer par RefEntreprise
-        public async Task<IEnumerable<Essai_Forage>> GetEssaisForageByRefEntrepriseAsync(string refEntreprise)
+        public async Task<IEnumerable<EssaiForage>> GetEssaisForageByRefEntrepriseAsync(string refEntreprise)
         {
             return await _context.ListeEssaiForageDb
                 .Where(e => e.RefEntreprise == refEntreprise)
@@ -87,7 +87,7 @@ namespace GaiaPressShared.Services
         }
 
         // <-- Nouvelle méthode pour filtrer par RefEssai
-        public async Task<IEnumerable<Essai_Forage>> GetEssaisForageByRefEssaiAsync(string refEssai)
+        public async Task<IEnumerable<EssaiForage>> GetEssaisForageByRefEssaiAsync(string refEssai)
         {
             return await _context.ListeEssaiForageDb
                 .Where(e => e.RefEssai == refEssai)

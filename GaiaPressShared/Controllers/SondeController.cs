@@ -13,13 +13,13 @@ namespace GaiaPressShared.Controllers
     [Route("api/[controller]")]
     public class SondeController : ControllerBase
     {
-        private readonly GaiaPress_Db_Context _context;
+        private readonly GaiaPressDbContext _context;
         private readonly ChantierService _chantierService;
 
         /// <summary>
         /// Constructeur avec injection de dépendances.
         /// </summary>
-        public SondeController(GaiaPress_Db_Context context, ChantierService chantierService)
+        public SondeController(GaiaPressDbContext context, ChantierService chantierService)
         {
             _context = context;
             _chantierService = chantierService;
@@ -204,7 +204,7 @@ namespace GaiaPressShared.Controllers
                 // Charger les essais d'expansion associés
                 var essais = await _context.ListeEssaiExpansionsDb
                     .Where(e => e.RefSonde == id)
-                    .Select(e => new Essai_Expansion
+                    .Select(e => new EssaiExpansion
                     {
                         RefEssai = e.RefEssai,
                         NomEssai = e.NomEssai,
@@ -245,7 +245,7 @@ namespace GaiaPressShared.Controllers
                 // Charger les essais de résistance associés
                 var essais = await _context.ListeEssaiResistanceDb
                     .Where(e => e.RefSonde == id)
-                    .Select(e => new Essai_Resistance
+                    .Select(e => new EssaiResistance
                     {
                         RefEssai = e.RefEssai,
                         NomEssai = e.NomEssai,
@@ -285,7 +285,7 @@ namespace GaiaPressShared.Controllers
                     return NotFound($"Essai d'expansion {essaiId} non trouvé pour la sonde {id}.");
                 }
 
-                var essaiDto = new Essai_Expansion
+                var essaiDto = new EssaiExpansion
                 {
                     RefEssai = essai.RefEssai,
                     NomEssai = essai.NomEssai,
@@ -324,7 +324,7 @@ namespace GaiaPressShared.Controllers
                     return NotFound($"Essai de résistance {essaiId} non trouvé pour la sonde {id}.");
                 }
 
-                var essaiDto = new Essai_Resistance
+                var essaiDto = new EssaiResistance
                 {
                     RefEssai = essai.RefEssai,
                     NomEssai = essai.NomEssai,

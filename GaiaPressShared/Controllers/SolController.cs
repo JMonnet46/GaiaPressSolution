@@ -15,13 +15,13 @@ namespace GaiaPressShared.Controllers
     [Route("api/[controller]")]
     public class SolController : ControllerBase
     {
-        private readonly GaiaPress_Db_Context _context;
+        private readonly GaiaPressDbContext _context;
         private readonly ChantierService _chantierService;
 
         /// <summary>
         /// Constructeur avec injection de dépendances.
         /// </summary>
-        public SolController(GaiaPress_Db_Context context, ChantierService chantierService)
+        public SolController(GaiaPressDbContext context, ChantierService chantierService)
         {
             _context = context;
             _chantierService = chantierService;

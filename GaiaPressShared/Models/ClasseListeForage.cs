@@ -22,7 +22,7 @@ namespace GaiaPressShared.Models
         /// <summary>
         /// Charge tous les forages depuis la base de données
         /// </summary>
-        public void LoadForages(GaiaPress_Db_Context context)
+        public void LoadForages(GaiaPressDbContext context)
         {
             LesForagesDbSession = context.ForagesDb.ToList();
         }
@@ -30,7 +30,7 @@ namespace GaiaPressShared.Models
         /// <summary>
         /// Ajoute un nouveau forage à la liste et à la base de données
         /// </summary>
-        public void AddForage(UnForage forage, GaiaPress_Db_Context context)
+        public void AddForage(UnForage forage, GaiaPressDbContext context)
         {
             context.ForagesDb.Add(forage);
             context.SaveChanges();
@@ -38,7 +38,7 @@ namespace GaiaPressShared.Models
             LesForagesDbSession.Add(forage);
         }
 
-        public bool IsRefForageUnique(string refForage, GaiaPress_Db_Context context)
+        public bool IsRefForageUnique(string refForage, GaiaPressDbContext context)
         {
             return !context.ForagesDb.Any(f => f.RefForage == refForage);
         }
@@ -46,7 +46,7 @@ namespace GaiaPressShared.Models
         /// <summary>
         /// Met à jour un forage existant dans la liste et en base de données
         /// </summary>
-        public void UpDateForage(UnForage forageToUpdate, GaiaPress_Db_Context context)
+        public void UpDateForage(UnForage forageToUpdate, GaiaPressDbContext context)
         {
             var existingForage = LesForagesDbSession.FirstOrDefault(
                 f => f.RefForage == forageToUpdate.RefForage
@@ -66,7 +66,7 @@ namespace GaiaPressShared.Models
         /// <summary>
         /// Supprime un forage de la liste et de la base de données
         /// </summary>
-        public void DeleteForage(string refForage, GaiaPress_Db_Context context)
+        public void DeleteForage(string refForage, GaiaPressDbContext context)
         {
             var forageToDelete = LesForagesDbSession.FirstOrDefault(
                 f => f.RefForage == refForage

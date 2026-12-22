@@ -79,7 +79,7 @@
         }
     }
 
-    private static TestDetailModel MapVersModel(Essai_Forage e) => new()
+    private static TestDetailModel MapVersModel(EssaiForage e) => new()
     {
         Reference = e.RefEssai,
         NomEssai = e.nomEssai,
@@ -148,7 +148,7 @@
 
         try
         {
-            var essai = new Essai_Forage
+            var essai = new EssaiForage
             {
                 RefEssai = test.Reference,
                 RefChantier = ChantierAssocie,

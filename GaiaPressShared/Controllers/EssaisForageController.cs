@@ -12,9 +12,9 @@ namespace GaiaPressShared.Controllers
     [Route("api/[controller]")]
     public class EssaiForageController : ControllerBase
     {
-        private readonly GaiaPress_Db_Context _dbContext;
+        private readonly GaiaPressDbContext _dbContext;
 
-        public EssaiForageController(GaiaPress_Db_Context dbContext)
+        public EssaiForageController(GaiaPressDbContext dbContext)
         {
             _dbContext = dbContext;
         }

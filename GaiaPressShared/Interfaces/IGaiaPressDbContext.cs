@@ -15,11 +15,11 @@ namespace GaiaPressShared.Interfaces
         // DbSet pour chaque entité
         DbSet<UnForage> LesForagesDb { get; set; }
         DbSet<UnChantier> LesChantiersDb { get; set; }
-        DbSet<Essai_Forage> ListeEssaiForageDb { get; set; }
+        DbSet<EssaiForage> ListeEssaiForageDb { get; set; }
         DbSet<MesureEssaiForage> ListeMesureEssaiForageDb { get; set; }
-        DbSet<Essai_Expansion> ListeEssaiExpansionsDb { get; set; }
+        DbSet<EssaiExpansion> ListeEssaiExpansionsDb { get; set; }
         DbSet<MesureExpansion> ListeMesureEssaiExpansionsDb { get; set; }
-        DbSet<Essai_Resistance> ListeEssaiResistanceDb { get; set; }
+        DbSet<EssaiResistance> ListeEssaiResistanceDb { get; set; }
         DbSet<MesureResistance> ListeMesureEssaiResistanceDb { get; set; }
         DbSet<Sol> ListeSolDb { get; set; }
         DbSet<Sonde> ListeSondeDb { get; set; }

@@ -9,13 +9,13 @@ namespace GaiaPressShared.Interfaces
     /// </summary>
     public interface IEssaiExpansionService
     {
-        Task<List<Essai_Expansion>> GetAllEssaisExpansionAsync();
-        Task<Essai_Expansion> GetEssaiExpansionByRefAsync(string refEssai);
-        Task<Essai_Expansion> AddEssaiExpansionAsync(Essai_Expansion essai);
-        Task<bool> UpDateEssaiExpansionAsync(string refEssai, Essai_Expansion essai);
+        Task<List<EssaiExpansion>> GetAllEssaisExpansionAsync();
+        Task<EssaiExpansion> GetEssaiExpansionByRefAsync(string refEssai);
+        Task<EssaiExpansion> AddEssaiExpansionAsync(EssaiExpansion essai);
+        Task<bool> UpDateEssaiExpansionAsync(string refEssai, EssaiExpansion essai);
         Task<bool> DeleteEssaiExpansionAsync(string refEssai);
-        Task<List<Essai_Expansion>> GetEssaisExpansionByRefEssaiAsync(string refEssai);
-        Task<List<Essai_Expansion>> GetEssaisExpansionByRefSondeAsync(string refSonde);
-        Task<List<Essai_Expansion>> GetEssaisExpansionByRefEntrepriseAsync(string refEntreprise); // <-- Ajout
+        Task<List<EssaiExpansion>> GetEssaisExpansionByRefEssaiAsync(string refEssai);
+        Task<List<EssaiExpansion>> GetEssaisExpansionByRefSondeAsync(string refSonde);
+        Task<List<EssaiExpansion>> GetEssaisExpansionByRefEntrepriseAsync(string refEntreprise); // <-- Ajout
     }
 }

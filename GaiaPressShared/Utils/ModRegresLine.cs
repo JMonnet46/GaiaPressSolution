@@ -1,5 +1,7 @@
 Using System;
 
+namespace GaiaPressShared.Utils
+
 Public Static Class ModRegresLine
 {
     /// <summary>Calcule la régression linéaire d'une série de mesures.</summary>
@@ -73,3 +75,5 @@ Public Static Class ModRegresLine
         Return regression;
     }
 }
+
+end namespace

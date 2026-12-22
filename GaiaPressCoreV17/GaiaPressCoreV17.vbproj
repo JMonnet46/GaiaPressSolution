@@ -74,7 +74,6 @@
         <Compile Include="Services\ModuleElasticite.vb" />
         <Compile Include="Services\ModFrottement.vb" />
         <Compile Include="Services\ModLectureFichExcel.vb" />
-        <Compile Include="Services\ModLectureFichText.vb" />
         <Compile Include="Services\ModMath.vb" />
         <Compile Include="Services\ModMoyVar.vb" />
         <Compile Include="Services\ModOptimisation.vb" />

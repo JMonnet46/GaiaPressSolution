@@ -1,8 +1,10 @@
+Imports System.Threading
+Imports GaiaPressCoreV17
+Imports GaiaPressCoreV17.Models
+Imports GaiaPressShared.Models
+Imports GaiaPressShared.Services.ModBibliothequeService
 Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17
-Imports System.Threading
-Imports GaiaPressCoreV17.Models
 
 Namespace Services
 
@@ -62,7 +64,7 @@ Namespace Services
         End Function
 
 
-        Public Function ModuleCohe(ByVal Pfexp As Single, Essai As Essai_Forage) As Cisaillement
+        Public Function ModuleCohe(ByVal Pfexp As Single, Essai As EssaiForage) As Cisaillement
 
             Dim i, J, k As Integer
             Dim X() As Single
@@ -79,12 +81,12 @@ Namespace Services
             ReDim X(0 To 10)
             ReDim Y(0 To 10)
 
-            HSonde = Essai. profSonde
-            Hnappe = Essai. profNappe
-            Gamma = Essai. poidsVol
-            Gammadej = Essai. poidsVolDejauge
-            Eelast = Essai. modElastique
-            Nu = Essai. coefPoisson
+            HSonde = Essai.ProfSonde
+            Hnappe = Essai.ProfNappe
+            Gamma = Essai.PoidsVol
+            Gammadej = Essai.PoidsVolDejauge
+            Eelast = Essai.ModElastique
+            Nu = Essai.CoefPoisson
             Nu = 0.343
             '  Dext = Essai.MaSonde.ds
             Dext = Essai.MaSonde.Ds
@@ -97,7 +99,7 @@ Namespace Services
 
 
             'Ndp = _Chantier. ListMesuresForage.count
-            Ndp = Essai. Mesures.Count
+            Ndp = Essai.Mesures.Count
 
             k = -1
             Pmax = 0
@@ -105,8 +107,8 @@ Namespace Services
             If Ndp > 0 Then
                 For i = 0 To Ndp - 1
                     ' GetMesures(Ligne, Colonne, valeur)
-                    Pres = Essai. Mesures(i).ContrainteRadiale
-                    Def = Essai. Mesures(i).Deformation
+                    Pres = Essai.Mesures(i).ContrainteRadiale
+                    Def = Essai.Mesures(i).Deformation
                     If Pmax < Pres Then
                         Pmax = Pres
                     End If
@@ -160,7 +162,7 @@ Namespace Services
                             ModuleCohe.Erreur = False
 
                             'Mémorisation du frottement
-                            Essai. Cohesion = Math.Round(Coh, 1)
+                            Essai.Cohesion = Math.Round(Coh, 1)
                         Else
                             ModuleCohe.Erreur = True
                         End If

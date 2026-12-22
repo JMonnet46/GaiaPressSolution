@@ -16,14 +16,14 @@ namespace GaiaPressShared.Logic
     public class EssaiExpansionLogic : ControllerBase
     {
         private readonly EssaiExpansionService _essaisExpansionService;
-        private readonly GaiaPress_Db_Context _dbContext;
+        private readonly GaiaPressDbContext _dbContext;
 
         /// <summary>
         /// Initialise une nouvelle instance de EssaiExpansionLogic.
         /// </summary>
         /// <param name="essaisExpansionService">Service pour les essais d'expansion.</param>
         /// <param name="dbContext">Contexte de base de données.</param>
-        public EssaiExpansionLogic(EssaiExpansionService essaisExpansionService, GaiaPress_Db_Context dbContext)
+        public EssaiExpansionLogic(EssaiExpansionService essaisExpansionService, GaiaPressDbContext dbContext)
         {
             _essaisExpansionService = essaisExpansionService;
             _dbContext = dbContext;
@@ -73,7 +73,7 @@ namespace GaiaPressShared.Logic
         /// </summary>
         /// <param name="essai">Essai d'expansion à ajouter.</param>
         /// <returns>Essai d'expansion ajouté ou BadRequest en cas d'erreur.</returns>
-        public async Task<IActionResult> AddEssaiExpansion(Essai_Expansion essai)
+        public async Task<IActionResult> AddEssaiExpansion(EssaiExpansion essai)
         {
             try
             {
@@ -103,7 +103,7 @@ namespace GaiaPressShared.Logic
         /// <param name="refEssai">Référence de l'essai à mettre à jour.</param>
         /// <param name="essai">Essai d'expansion avec les nouvelles valeurs.</param>
         /// <returns>Ok si la mise à jour a réussi, NotFound ou BadRequest sinon.</returns>
-        public async Task<IActionResult> UpDateEssaiExpansion(string refEssai, Essai_Expansion essai)
+        public async Task<IActionResult> UpDateEssaiExpansion(string refEssai, EssaiExpansion essai)
         {
             try
             {

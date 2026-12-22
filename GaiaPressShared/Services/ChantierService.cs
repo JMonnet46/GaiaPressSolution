@@ -17,7 +17,7 @@ namespace GaiaPressShared.Services
     public class ChantierService : IChantierService
     {
         private readonly DataService _dataService;
-        private readonly GaiaPress_Db_Context _dbContext;
+        private readonly GaiaPressDbContext _dbContext;
         private readonly AuthService _authService; // Injection de AuthService
 
         public List<UnChantier> LesChantier { get; set; }
@@ -29,7 +29,7 @@ namespace GaiaPressShared.Services
 
         public ChantierService(
             DataService dataService,
-            GaiaPress_Db_Context dbContext,
+            GaiaPressDbContext dbContext,
             AuthService authService) // Injection de AuthService
         {
             _dataService = dataService;

@@ -1,4 +1,4 @@
-﻿// GaiaPress_Db_Context.cs
+﻿// GaiaPressDbContext.cs
 using GaiaPressShared.Interfaces;
 using GaiaPressShared.Models;
 using Microsoft.EntityFrameworkCore;
@@ -6,16 +6,16 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace GaiaPressShared.Data
 {
-    public class GaiaPress_Db_Context : DbContext, IGaiaPressDbContext
+    public class GaiaPressDbContext : DbContext, IGaiaPressDbContext
     {
         // DbSet publics (doivent correspondre exactement à ceux de l'interface)
         public DbSet<UnForage> LesForagesDb { get; set; }
         public DbSet<UnChantier> LesChantiersDb { get; set; }
-        public DbSet<Essai_Forage> ListeEssaiForageDb { get; set; }
+        public DbSet<EssaiForage> ListeEssaiForageDb { get; set; }
         public DbSet<MesureEssaiForage> ListeMesureEssaiForageDb { get; set; }
-        public DbSet<Essai_Expansion> ListeEssaiExpansionsDb { get; set; }
+        public DbSet<EssaiExpansion> ListeEssaiExpansionsDb { get; set; }
         public DbSet<MesureExpansion> ListeMesureEssaiExpansionsDb { get; set; }
-        public DbSet<Essai_Resistance> ListeEssaiResistanceDb { get; set; }
+        public DbSet<EssaiResistance> ListeEssaiResistanceDb { get; set; }
         public DbSet<MesureResistance> ListeMesureEssaiResistanceDb { get; set; }
         public DbSet<Sol> ListeSolDb { get; set; }
         public DbSet<Sonde> ListeSondeDb { get; set; }
@@ -25,7 +25,7 @@ namespace GaiaPressShared.Data
         public DbSet<UnForage> ForagesDb => LesForagesDb;
 
         // Constructeur (inchangé)
-        public GaiaPress_Db_Context(DbContextOptions<GaiaPress_Db_Context> options) : base(options)
+        public GaiaPressDbContext(DbContextOptions<GaiaPressDbContext> options) : base(options)
         {
         }
 

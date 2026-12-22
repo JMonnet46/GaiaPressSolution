@@ -15,7 +15,7 @@
         Public Property coteFinale As Single
 
         ' Déclaration de ClassForage
-        'Public Property  ListEssais As New List(Of Essai_Forage)
+        'Public Property  ListEssais As New List(Of EssaiForage)
 
         '' les proprietes
         'Public  RefChantier As String

@@ -7,28 +7,28 @@ namespace GaiaPressShared.Models
     public class EssaiExpansionListe
     {
         // Propriétés de la liste
-        public List<Essai_Expansion> ListeEssaiExpansionsDb { get; set; } = new List<Essai_Expansion>();
+        public List<EssaiExpansion> ListeEssaiExpansionsDb { get; set; } = new List<EssaiExpansion>();
         public string FichierListeEssaiExpansionsDb { get; set; }
         public bool EventsSuspendus { get; set; }
         public bool IsSaved { get; set; }
 
         // Liste interne
-        private List<Essai_Expansion> _items;
+        private List<EssaiExpansion> _items;
 
         public event Action HasBeenModified;
 
         public EssaiExpansionListe()
         {
-            _items = new List<Essai_Expansion>();
+            _items = new List<EssaiExpansion>();
         }
 
         // Gestion des essais d'expansion
-        public void AddExpansion(Essai_Expansion essaiExpansion)
+        public void AddExpansion(EssaiExpansion essaiExpansion)
         {
             ListeEssaiExpansionsDb.Add(essaiExpansion);
         }
 
-        public Essai_Expansion GetEssaiExpansionParRefEssai(string refEssai)
+        public EssaiExpansion GetEssaiExpansionParRefEssai(string refEssai)
         {
             foreach (var essai in ListeEssaiExpansionsDb)
             {
@@ -40,7 +40,7 @@ namespace GaiaPressShared.Models
             return null;
         }
 
-        public Essai_Expansion GetEssaiExpansionParRefSonde(string refSonde, int rang)
+        public EssaiExpansion GetEssaiExpansionParRefSonde(string refSonde, int rang)
         {
             int i = 0;
             foreach (var essai in ListeEssaiExpansionsDb)
@@ -65,7 +65,7 @@ namespace GaiaPressShared.Models
         }
 
         // Mise à jour d'un essai
-        public void MettreAJourEssaiExpansion(string refEssai, Essai_Expansion nouvelEssai)
+        public void MettreAJourEssaiExpansion(string refEssai, EssaiExpansion nouvelEssai)
         {
             var essaiExpansion = GetEssaiExpansionParRefEssai(refEssai);
             if (essaiExpansion != null)

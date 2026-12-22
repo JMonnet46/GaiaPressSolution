@@ -1,4 +1,6 @@
-﻿Namespace Services
+﻿Imports GaiaPressShared.Services.ModBibliothequeService
+
+Namespace Services
 
     Module ModDilatance
         Public Function Dilatance(ByVal Phi As Single, ByVal Phimu As Single, ByVal TypeDilatance As Integer) As Single

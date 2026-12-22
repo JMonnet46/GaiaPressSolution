@@ -2,7 +2,7 @@
 using Azure.Identity;
 using GaiaPressBlazorWebAPP.Services;
 using GaiaPressBlazorWebAPP.Interfaces;
-using GaiaPressCoreV17.Data;
+using GaiaPressShared.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
 

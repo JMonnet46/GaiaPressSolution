@@ -9,10 +9,10 @@ namespace GaiaPressShared.Models
     public class EssaiForageListe
     {
         // Propriétés de la liste
-        public List<Essai_Forage> ListeEssaiForageSession { get; set; }
+        public List<EssaiForage> ListeEssaiForageSession { get; set; }
 
         // Méthode pour charger les essais depuis la base de données
-        public List<Essai_Forage> LoadEssaiForage(GaiaPress_Db_Context context)
+        public List<EssaiForage> LoadEssaiForage(GaiaPressDbContext context)
         {
             ListeEssaiForageSession = context.ListeEssaiForageDb.ToList();
             return ListeEssaiForageSession;
@@ -26,11 +26,11 @@ namespace GaiaPressShared.Models
 
         public EssaiForageListe()
         {
-            ListeEssaiForageSession = new List<Essai_Forage>();
+            ListeEssaiForageSession = new List<EssaiForage>();
         }
 
         // Gestion des essais de forage
-        public bool AddEssai(GaiaPress_Db_Context context, Essai_Forage essai)
+        public bool AddEssai(GaiaPressDbContext context, EssaiForage essai)
         {
             try
             {
@@ -44,7 +44,7 @@ namespace GaiaPressShared.Models
             }
         }
 
-        public Essai_Forage GetEssaiForageByRef(GaiaPress_Db_Context context, string refEssai)
+        public EssaiForage GetEssaiForageByRef(GaiaPressDbContext context, string refEssai)
         {
             return context.ListeEssaiForageDb.FirstOrDefault(e => e.RefEssai == refEssai);
         }
@@ -55,7 +55,7 @@ namespace GaiaPressShared.Models
         }
 
         // Suppression d'un essai par référence
-        public void DeleteEssaiForage(GaiaPress_Db_Context context, string refEssai)
+        public void DeleteEssaiForage(GaiaPressDbContext context, string refEssai)
         {
             var essaiADelete = GetEssaiForageByRef(context, refEssai);
             if (essaiADelete != null)
@@ -65,7 +65,7 @@ namespace GaiaPressShared.Models
         }
 
         // Méthode pour modifier un essai
-        public bool ModifyEssaiForage(GaiaPress_Db_Context context, Essai_Forage essai)
+        public bool ModifyEssaiForage(GaiaPressDbContext context, EssaiForage essai)
         {
             try
             {

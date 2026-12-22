@@ -5,28 +5,28 @@ using GaiaPressShared.Services;
 
 namespace GaiaPressShared.Models
 {
-    public class EssaiResistanceListe : ICollection<Essai_Resistance>
+    public class EssaiResistanceListe : ICollection<EssaiResistance>
     {
         // Propriétés de la liste
-        private List<Essai_Resistance> _items = new List<Essai_Resistance>();
+        private List<EssaiResistance> _items = new List<EssaiResistance>();
         public event EventHandler HasBeenModified;
 
-        // Implémentation de ICollection<Essai_Resistance>
+        // Implémentation de ICollection<EssaiResistance>
         public int Count => _items.Count;
         public bool IsReadOnly => false;
 
         // Indexeur
-        public Essai_Resistance this[int index]
+        public EssaiResistance this[int index]
         {
             get => _items[index];
             set => _items[index] = value;
         }
 
         // ====================================================================================
-        // Méthodes de ICollection<Essai_Resistance>
+        // Méthodes de ICollection<EssaiResistance>
         // ====================================================================================
 
-        public void Add(Essai_Resistance item)
+        public void Add(EssaiResistance item)
         {
             _items.Add(item);
             HasBeenModified?.Invoke(this, EventArgs.Empty);
@@ -38,17 +38,17 @@ namespace GaiaPressShared.Models
             HasBeenModified?.Invoke(this, EventArgs.Empty);
         }
 
-        public bool Contains(Essai_Resistance item)
+        public bool Contains(EssaiResistance item)
         {
             return _items.Contains(item);
         }
 
-        public void CopyTo(Essai_Resistance[] array, int arrayIndex)
+        public void CopyTo(EssaiResistance[] array, int arrayIndex)
         {
             _items.CopyTo(array, arrayIndex);
         }
 
-        public bool Remove(Essai_Resistance item)
+        public bool Remove(EssaiResistance item)
         {
             bool result = _items.Remove(item);
             if (result)
@@ -58,7 +58,7 @@ namespace GaiaPressShared.Models
             return result;
         }
 
-        public IEnumerator<Essai_Resistance> GetEnumerator()
+        public IEnumerator<EssaiResistance> GetEnumerator()
         {
             return _items.GetEnumerator();
         }
@@ -72,12 +72,12 @@ namespace GaiaPressShared.Models
         // Méthodes spécifiques à la gestion des essais de résistance
         // ====================================================================================
 
-        public void AddResistance(Essai_Resistance essaiResistance)
+        public void AddResistance(EssaiResistance essaiResistance)
         {
             _items.Add(essaiResistance);
         }
 
-        public Essai_Resistance GetEssaiResistance(string refEssai)
+        public EssaiResistance GetEssaiResistance(string refEssai)
         {
             foreach (var essai in _items)
             {
@@ -89,7 +89,7 @@ namespace GaiaPressShared.Models
             return null;
         }
 
-        public Essai_Resistance GetEssaiResistanceParRefEssai(string refEssai)
+        public EssaiResistance GetEssaiResistanceParRefEssai(string refEssai)
         {
             foreach (var essai in _items)
             {
@@ -101,7 +101,7 @@ namespace GaiaPressShared.Models
             return null;
         }
 
-        public Essai_Resistance GetEssaiResistanceParRefSonde(string refSonde, int rang)
+        public EssaiResistance GetEssaiResistanceParRefSonde(string refSonde, int rang)
         {
             int i = 0;
             foreach (var essai in _items)
@@ -126,7 +126,7 @@ namespace GaiaPressShared.Models
         }
 
         // Mise à jour d'un essai
-        public void MettreAJourEssaiResistance(string refEssai, Essai_Resistance nouvelEssai)
+        public void MettreAJourEssaiResistance(string refEssai, EssaiResistance nouvelEssai)
         {
             var essaiResistance = GetEssaiResistance(refEssai);
             if (essaiResistance != null)

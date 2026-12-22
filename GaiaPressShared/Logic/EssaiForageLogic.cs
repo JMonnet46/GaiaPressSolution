@@ -21,17 +21,17 @@ namespace GaiaPressShared.Logic
     public class EssaiForageLogic : ControllerBase
     {
         // Déclarations avec les bons types
-        public GaiaPress_Db_Context _dbContext { get; set; }
-        public GaiaPress_Db_Context _context { get; set; }
+        public GaiaPressDbContext _dbContext { get; set; }
+        public GaiaPressDbContext _context { get; set; }
 
         private readonly IForageService _service;
 
         // Propriétés pour stocker les données
-        public Essai_Forage MonEssaiForage { get; set; }
-        public Essai_Forage MyEssaiForage { get; set; }
+        public EssaiForage MonEssaiForage { get; set; }
+        public EssaiForage MyEssaiForage { get; set; }
 
         // Constructeur avec injection de dépendances
-        public EssaiForageLogic(GaiaPress_Db_Context dbContext, IForageService service)
+        public EssaiForageLogic(GaiaPressDbContext dbContext, IForageService service)
         {
             _dbContext = dbContext;
             _service = service;
@@ -42,19 +42,19 @@ namespace GaiaPressShared.Logic
         public EssaiForageLogic()
         {
             // Créer une instance de DbContextOptionsBuilder
-            var optionsBuilder = new DbContextOptionsBuilder<GaiaPress_Db_Context>();
+            var optionsBuilder = new DbContextOptionsBuilder<GaiaPressDbContext>();
             // Configurer la connexion (exemple avec SQL Server)
             optionsBuilder.UseSqlServer("GaiaPress");
 
             // Instancier _dbContext avec les options
-            _dbContext = new GaiaPress_Db_Context(optionsBuilder.Options);
+            _dbContext = new GaiaPressDbContext(optionsBuilder.Options);
             _context = _dbContext;
         }
 
         /// <summary>
         /// Définit l'essai de forage actuel.
         /// </summary>
-        public void SetMyEssaiForage(Essai_Forage essai)
+        public void SetMyEssaiForage(EssaiForage essai)
         {
             MyEssaiForage = essai;
         }
@@ -94,7 +94,7 @@ namespace GaiaPressShared.Logic
         /// <param name="refEssai">Référence de l'essai à mettre à jour.</param>
         /// <param name="essai">Données de l'essai mises à jour.</param>
         /// <returns>Résultat de l'opération.</returns>
-        public async Task<IActionResult> UpDateEssaiForage(string refEssai, Essai_Forage essai)
+        public async Task<IActionResult> UpDateEssaiForage(string refEssai, EssaiForage essai)
         {
             var existingEssai = await _context.ListeEssaiForageDb
                 .FirstOrDefaultAsync(e => e.RefEssai == refEssai);
@@ -141,7 +141,7 @@ namespace GaiaPressShared.Logic
             return Ok(mesures);
         }
 
-        public async Task<IActionResult> AddEssaiForage(Essai_Forage essai)
+        public async Task<IActionResult> AddEssaiForage(EssaiForage essai)
         {
             try
             {

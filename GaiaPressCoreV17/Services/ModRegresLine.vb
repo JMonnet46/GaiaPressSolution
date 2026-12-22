@@ -1,4 +1,6 @@
 
+Imports GaiaPressShared.Services
+
 Namespace Services
     Module ModRegresLine
 
@@ -6,13 +8,13 @@ Namespace Services
         'fonction qui calcule une regression linéaire
         'd'une série de mesure
         '*********************************************
-        Public Function RegresLine(ByVal N As Integer, ByRef X() As Single, ByRef Y() As Single) As Regression
+        Public Function RegresLine(ByVal N As Integer, ByRef X() As Single, ByRef Y() As Single) As ModBibliothequeService.Regression
             Dim i, J As Integer
             Dim SomX, SomY, SomX2, SomXY, MoyX, MoyY, Exi, Eyi As Double
             Dim Precis, PrecisA, PrecisB As Single
             Dim AArray(0 To 1, 0 To 1) As Double
             Dim BArray(0 To 1) As Double
-            Dim Resultat As Diagonalisation
+            Dim Resultat As ModBibliothequeService.Diagonalisation
 
             SomX = 0
             SomY = 0
@@ -70,7 +72,7 @@ Namespace Services
 
                 'passage de paramètres
                 With Resultat
-                    RegresLine.b = .B(1) 'ordonnée à l'origine
+                    RegresLine.B = .B(1) 'ordonnée à l'origine
                     RegresLine.A = .B(0) 'pente
                     RegresLine.SigR = Precis ' Précision de la régression linéaire
                     RegresLine.SigA = PrecisA

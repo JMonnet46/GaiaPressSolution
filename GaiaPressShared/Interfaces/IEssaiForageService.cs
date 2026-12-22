@@ -4,11 +4,11 @@ namespace GaiaPressShared.Interfaces
 {
     public interface IEssaiForageService
     {
-        Task<IEnumerable<Essai_Forage>> GetAllEssaisForageAsync();
-        Task<Essai_Forage> GetEssaiForageByIdAsync(int id);
-        Task AddEssaiForageAsync(Essai_Forage essai);
-        Task UpDateEssaiForageAsync(Essai_Forage essai);
+        Task<IEnumerable<EssaiForage>> GetAllEssaisForageAsync();
+        Task<EssaiForage> GetEssaiForageByIdAsync(int id);
+        Task AddEssaiForageAsync(EssaiForage essai);
+        Task UpDateEssaiForageAsync(EssaiForage essai);
         Task DeleteEssaiForageAsync(int id);
-        Task<IEnumerable<Essai_Forage>> GetEssaisForageByRefEntrepriseAsync(string refEntreprise); // <-- Ajout pour RefEntreprise
+        Task<IEnumerable<EssaiForage>> GetEssaisForageByRefEntrepriseAsync(string refEntreprise); // <-- Ajout pour RefEntreprise
     }
 }

@@ -1,6 +1,9 @@
 'Imports Microsoft.Office.Interop
 Imports System.Math
 Imports GaiaPressCoreV17.Models
+Imports GaiaPressShared.Models
+Imports GaiaPressShared.Services
+Imports GaiaPressShared.Services.ModBibliothequeService
 
 
 Namespace Services
@@ -17,14 +20,15 @@ Namespace Services
         '    Calcul de la pression limite sur les valeurs totalement corrigées
         '***********************************************************************
 
-        Public Function ModulePresLim(ByVal Pini As Single, ByVal Pfexp As Single, Essai As Essai_Forage) As Single
+        Public Function ModulePresLim(ByVal Pini As Single, ByVal Pfexp As Single, Essai As EssaiForage) As Single
 
             Dim i, J, k, Ndp, Ie As Integer
             Dim Pres, Def, Pmax, PlimExp, A0L, A1L, U0 As Single
             Dim xMoy, yMoy, Num, Sig2Y, Sig2X, SigrX2, SigX, xCalc, ResStudent, Defe, DefPl As Single
+            Dim PrVariance As Single
             Dim Pe As Single
-            Dim Regres As Regression
-            Dim Resultat As Statistique
+            Dim Regres As ModBibliothequeService.Regression
+            Dim Resultat As ModBibliothequeService.Statistique
             Dim x() As Single
             Dim Y() As Single
             Dim Erreur, PeTrouve As Boolean
@@ -74,7 +78,7 @@ Namespace Services
 
                 ' Calcul de la pente moyenne
                 Regres = RegresLine(k, x, Y)
-                A0L = Regres.b
+                A0L = Regres.B
                 A1L = Regres.A
 
                 ' Valeur du volume limite Vl
@@ -109,7 +113,7 @@ Namespace Services
                 '        RegresLine(k, Abscisse, Ordonnée)
                 Regres = RegresLine(k, Y, x)
 
-                A0L = Regres.b
+                A0L = Regres.B
                 A1L = Regres.A
                 SigX = Regres.SigR
                 PrRegresPl = Regres.SigR
@@ -152,7 +156,7 @@ Namespace Services
                 'DVi = ResStudent / (1 + 1 / (k + 1) + (VL ^ -1 - YMoy) ^ 2 / Sig2Y) ^ 0.5
                 'DVi = DVi * ((VL ^ -1 - YMoy) ^ 2 / Sig2Y ^ 2) * Num
 
-                PrPl = ResStudent * SigX * (1 + 1 / (k + 1) + (DefPl ^ -1 - yMoy) ^ 2 / Sig2Y) ^ 0.5
+                ModBibliothequeService.PrPl = ResStudent * SigX * (1 + 1 / (k + 1) + (DefPl ^ -1 - yMoy) ^ 2 / Sig2Y) ^ 0.5
                 'PrPlMenard = PrPlMenard + (DVL ^ 2 * PrVl ^ 2 + DVi ^ 2 * PrV ^ 2) ^ 0.5
 
             Else
@@ -172,48 +176,48 @@ errFind:
         ' iFin est l'indice correspondant à V2
         ' k est le nombre de points de mesure dans la partie linéaire de la relation V-1 = A.p + B
         ' *************************************************************************************************************************
-        Public Function PrecisionVariablesUnitaires(ByVal iDebut As Integer, iFin As Integer) As PrecisionElast
+        Public Function PrecisionVariablesUnitaires(ByVal iDebut As Integer, iFin As Integer) As ModBibliothequeService.PrecisionElast
             Dim Di, Ls, A0, A1, A2, A3, A, Pr1, Pr2, PV, Vr1, Vr2, Pe As Single
             Dim Pmax, Pmin, Vmax, Vmin, VL, PrVl As Single
             '  Mesures(  Colonne, Ligne, Valeur)
-            Pmax = MyEssaiForage.Mesures(iFin).PNF
-            Pmin = MyEssaiForage.Mesures(iDebut).PNF
-            Vmax = MyEssaiForage.Mesures(iFin).VNF
-            Vmin = MyEssaiForage.Mesures(iDebut).VNF
-            Pr1 = MyEssaiForage.Mesures(iDebut).Pression
-            Vr1 = MyEssaiForage.Mesures(iDebut).Volume60
-            Pr2 = MyEssaiForage.Mesures(iFin).Pression
-            Vr2 = MyEssaiForage.Mesures(iFin).Volume60
-            Di = MyEssaiForage.MaExpansion.Di / 10
-            Ls = MySonde.ls / 10
-            Vs = MySonde.Vs
-            A0 = MyEssaiForage.MaResistance.A0
-            A1 = MyEssaiForage.MaResistance.A1
-            A2 = MyEssaiForage.MaResistance.A2
-            A3 = MyEssaiForage.MaResistance.A3
-            A = MyEssaiForage.MaExpansion.coefficientA
-            MyEssaiForage.MaResistance.CalculePel(Vr1)
-            Pe = MyEssaiForage.MaResistance.Pe
-            If MyEssaiForage.profSonde < MyEssaiForage.profNappe Then
-                PV = MyEssaiForage.poidsVol
+            Pmax = ModBibliothequeService.MyEssaiForage.Mesures(iFin).PNF
+            Pmin = ModBibliothequeService.MyEssaiForage.Mesures(iDebut).PNF
+            Vmax = ModBibliothequeService.MyEssaiForage.Mesures(iFin).VNF
+            Vmin = ModBibliothequeService.MyEssaiForage.Mesures(iDebut).VNF
+            Pr1 = ModBibliothequeService.MyEssaiForage.Mesures(iDebut).Pression
+            Vr1 = ModBibliothequeService.MyEssaiForage.Mesures(iDebut).Volume60
+            Pr2 = ModBibliothequeService.MyEssaiForage.Mesures(iFin).Pression
+            Vr2 = ModBibliothequeService.MyEssaiForage.Mesures(iFin).Volume60
+            Di = ModBibliothequeService.MyEssaiForage.MaExpansion.Di / 10
+            Ls = ModBibliothequeService.MySonde.Ls / 10
+            ModBibliothequeService.Vs = ModBibliothequeService.MySonde.Vs
+            A0 = ModBibliothequeService.MyEssaiForage.MaResistance.A0
+            A1 = ModBibliothequeService.MyEssaiForage.MaResistance.A1
+            A2 = ModBibliothequeService.MyEssaiForage.MaResistance.A2
+            A3 = ModBibliothequeService.MyEssaiForage.MaResistance.A3
+            A = ModBibliothequeService.MyEssaiForage.MaExpansion.CoefficientA
+            ModBibliothequeService.MyEssaiForage.MaResistance.CalculePel(Vr1)
+            Pe = ModBibliothequeService.MyEssaiForage.MaResistance.Pe
+            If ModBibliothequeService.MyEssaiForage.ProfSonde < ModBibliothequeService.MyEssaiForage.ProfNappe Then
+                PV = ModBibliothequeService.MyEssaiForage.PoidsVol
             Else
-                PV = MyEssaiForage.poidsVolDejauge
+                PV = ModBibliothequeService.MyEssaiForage.PoidsVolDejauge
             End If
 
             ' Calcul de la Précision sur les variables uniataires 
             'PrVs = (0.0625 * Pi ^ 2 * Di ^ 4 * PrLong ^ 2 + 0.25 * (Pi * Ls * Di * PrDiam) ^ 2 + PrVol ^ 2) ^ 0.5
-            PrP = 0
+            ModBibliothequeService.PrP = 0
             If A1 * A2 * A3 <> 0 Then
-                PrP = (PrP ^ 2 + PrV ^ 2 / (A1 + 2 * A2 * Pe + 3 * A3 * Pe ^ 2) + (PoidsVol * PrProf) ^ 2) ^ 0.5
+                ModBibliothequeService.PrP = (ModBibliothequeService.PrP ^ 2 + ModBibliothequeService.PrV ^ 2 / (A1 + 2 * A2 * Pe + 3 * A3 * Pe ^ 2) + (ModBibliothequeService.PoidsVol * ModBibliothequeService.PrProf) ^ 2) ^ 0.5
             End If
-            PrV = (PrV ^ 2 + (A * PrP) ^ 2 + Pr1 ^ 2 * PrA ^ 2) ^ 0.5
+            ModBibliothequeService.PrV = (ModBibliothequeService.PrV ^ 2 + (A * ModBibliothequeService.PrP) ^ 2 + Pr1 ^ 2 * ModBibliothequeService.PrA ^ 2) ^ 0.5
             With PrecisionVariablesUnitaires
                 .PMax = Pmax
                 .PMin = Pmin
                 .VMax = Vmax
                 .VMin = Vmin
-                VL = (Vs + 2 * Vmin)
-                PrVl = PrVs + 2 * PrV
+                VL = (ModBibliothequeService.Vs + 2 * Vmin)
+                PrVl = ModBibliothequeService.PrVs + 2 * ModBibliothequeService.PrV
 
                 ' Précision pour la détermination de la Pression limite
                 '.DEPl_Vs = 2.66 * (Pmax - Pmin) / (Vmax - Vmin)
@@ -237,17 +241,17 @@ errFind:
         '***********************************************************************
 
         Public Function ModulePresLimNF(ByVal Pinit As Single, ByVal Pf As Single,
-                                    Essai As Essai_Forage) As Single
+                                    Essai As EssaiForage) As Single
 
             Dim i, J, k, IP1, Ndp, Ie As Integer
             Dim Pmax, Plimi, Plimh, PlimExp, A0L, A1L, Vs, Ve, Pres, Vol, V1, VL, Pe, ResStudent As Single
             Dim Sig2Y, Sig2X, SigrX2, SigX, Num, XMoy, YMoy, XCalc, PrVl, DVL, DVi As Single
-            Dim Regres As Regression
-            Dim Resultat As Statistique
+            Dim Regres As ModBibliothequeService.Regression
+            Dim Resultat As ModBibliothequeService.Statistique
             Dim Erreur, Trouve, ErrTrouvee As Boolean
             Dim x() As Single
             Dim Y() As Single
-            Dim Precision As PrecisionElast
+            Dim Precision As ModBibliothequeService.PrecisionElast
 
             ' Initialisation
             ModulePresLimNF = 0
@@ -261,7 +265,7 @@ errFind:
             Pmax = 0
             Ndp = Essai.GetMesureCount
             'Vs = Pi * ((Essai.GetMySonde.Getds / 10) ^ 2 / 4) * (Essai.GetMySonde.Getls / 10)
-            Vs = Essai.MaSonde.GetVs
+            Vs = Essai.MaSonde.Vs
             Ie = Essai.Ie
             Pe = Essai.Pe
             Ve = Essai.Mesures(Ie).VNF
@@ -363,14 +367,14 @@ errFind:
                     Next i
                     SigX = 0
                     If k > 1 Then SigX = (SigrX2 / (k - 1)) ^ 0.5
-                    PrRegresPl = SigX
+                    ModBibliothequeService.PrRegresPl = SigX
 
                     ' Calcul de la precision des variables unitaires et des dérivées partielles
                     Precision = PrecisionVariablesUnitaires(Ie, k)
 
                     ' Valeur du volume limite Vl
                     VL = (Vs + 2 * Ve)
-                    PrVl = PrVs + 2 * PrV
+                    PrVl = ModBibliothequeService.PrVs + 2 * ModBibliothequeService.PrV
                     'PrVariance = 1 - 0.341
 
                     ''Student = XlApp.WorksheetFunction.loi.student.bilaterale((PrVariance) / 2, k - 2)
@@ -384,7 +388,7 @@ errFind:
                     '    xlAppCreated = True
                     'End If
 
-                    PrVariance = 0.341 * 2
+                    ModBibliothequeService.PrVariance = 0.341 * 2
                     'ResStudent = ProbStudent_Inverse(PrVariance, k - 1)    ' Loi de Student bilatérale
                     'ResStudent = xlApp.loi.Student(0.1, k - 1)
                     'ResStudent = xlApp.WorksheetFunction.
@@ -394,8 +398,8 @@ errFind:
                     DVi = ResStudent / (1 + 1 / (k + 1) + (VL ^ -1 - YMoy) ^ 2 / Sig2Y) ^ 0.5
                     DVi = DVi * ((VL ^ -1 - YMoy) ^ 2 / Sig2Y ^ 2) * Num
 
-                    PrPlMenard = ResStudent * SigX * (1 + 1 / (k + 1) + (VL ^ -1 - YMoy) ^ 2 / Sig2Y) ^ 0.5 + PrP
-                    PrPlMenard = PrPlMenard + (DVL ^ 2 * PrVl ^ 2 + DVi ^ 2 * PrV ^ 2) ^ 0.5
+                    ModBibliothequeService.PrPlMenard = ResStudent * SigX * (1 + 1 / (k + 1) + (VL ^ -1 - YMoy) ^ 2 / Sig2Y) ^ 0.5 + ModBibliothequeService.PrP
+                    ModBibliothequeService.PrPlMenard = ModBibliothequeService.PrPlMenard + (DVL ^ 2 * PrVl ^ 2 + DVi ^ 2 * ModBibliothequeService.PrV ^ 2) ^ 0.5
 
                     '' Calcul de la precision des variables unitaires et des dérivées partielles
                     'Precision = PrecisionVariablesUnitaires(iDebut, iFin)

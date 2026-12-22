@@ -1,4 +1,6 @@
 ﻿Imports GaiaPressCoreV17.Models
+Imports GaiaPressShared.Services.ModBibliothequeService
+Imports GaiaPressShared.Models
 
 
 Namespace Services
@@ -6,7 +8,7 @@ Namespace Services
     Module ModOptimisation
 
         'Fonction d'optimisation des paramètres d'essai pressiométrique
-        Public Function Optimisation(Essai As Essai_Forage, ByVal U0 As Double,
+        Public Function Optimisation(Essai As EssaiForage, ByVal U0 As Double,
               ByVal OptimiseE As Boolean, ByVal OptimiseC As Boolean,
               ByVal OptimisePhi As Boolean, ByVal OptimiseU0 As Boolean) As Optimise
 

@@ -7,33 +7,33 @@ namespace GaiaPressShared.Interfaces
 {
     public class TestService : ITestService
     {
-        private readonly GaiaPress_Db_Context _context;
+        private readonly GaiaPressDbContext _context;
 
-        public TestService(GaiaPress_Db_Context context)
+        public TestService(GaiaPressDbContext context)
         {
             _context = context;
         }
 
-        public async Task<List<Essai_Forage>> GetEssaisByForageRefAsync(string refForage)
+        public async Task<List<EssaiForage>> GetEssaisByForageRefAsync(string refForage)
         {
             return await _context.ListeEssaiForageDb
                 .Where(e => e.RefForage == refForage)
                 .ToListAsync();
         }
 
-        public async Task<Essai_Forage> GetEssaiByRefAsync(string refEssai)
+        public async Task<EssaiForage> GetEssaiByRefAsync(string refEssai)
         {
             return await _context.ListeEssaiForageDb
                 .FirstOrDefaultAsync(e => e.RefEssai == refEssai);
         }
 
-        public async Task AddEssaiAsync(Essai_Forage essai)
+        public async Task AddEssaiAsync(EssaiForage essai)
         {
             _context.ListeEssaiForageDb.Add(essai);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpDateEssaiAsync(Essai_Forage essai)
+        public async Task UpDateEssaiAsync(EssaiForage essai)
         {
             var existant = await _context.ListeEssaiForageDb
                 .FirstOrDefaultAsync(e => e.RefEssai == essai.RefEssai);

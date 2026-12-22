@@ -7,7 +7,7 @@ namespace GaiaPressShared.Models
     {
         public List<MesureEssaiForage> ListeMesureEssaiForageSession { get; set; } = new List<MesureEssaiForage>();
         public string RefEssai { get; set; }
-        public virtual Essai_Forage Essai { get; set; }
+        public virtual EssaiForage Essai { get; set; }
 
         private List<MesureEssaiForage> _items;
 

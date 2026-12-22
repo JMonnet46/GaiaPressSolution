@@ -1,9 +1,11 @@
 ﻿Imports GaiaPressCoreV17.Models
+Imports GaiaPressShared.Models
+Imports GaiaPressShared.Services.ModBibliothequeService
 
 Namespace Services
     Module ModPressionNF
         'Dim ObjExcel As excel.
-        Public Sub PressionNF(Essai As Essai_Forage)
+        Public Sub PressionNF(Essai As EssaiForage)
 
             '***************************************************
             ' Calcul de la pression normalisée
@@ -23,9 +25,9 @@ Namespace Services
             Erreur = False
             Const GammaW = 9.81
             With Essai
-                Zc = .hauteurCpv
-                Zs = .profSonde
-                dPInert = .difPresEauAir
+                Zc = .HauteurCpv
+                Zs = .ProfSonde
+                dPInert = .DifPresEauAir
             End With
 
             Ph = GammaW * (Zc + Zs)

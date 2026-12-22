@@ -1,11 +1,13 @@
 ﻿'Imports Microsoft.EntityFrameworkCore.ChangeTracking.Internal
-Imports GaiaPressCoreV17.Models
+
+Imports GaiaPressShared.Models
+Imports GaiaPressShared.Services.ModBibliothequeService
 
 Namespace Services
 
     Module ModPresLanterne
 
-        Public Function PresLanterne(Essai As Essai_Forage)
+        Public Function PresLanterne(Essai As EssaiForage)
 
             Dim indice1 As Integer
             Dim PmembMax, Psol, Rsol, DRsol, Pair As Single
@@ -64,23 +66,23 @@ Namespace Services
 
             With Essai.MaExpansion
                 A = .coefficientA
-                B = .coefficientB
-                TypeDefo = Essai.MaSonde.GetTypeDeformee
-                TypeCont = Essai.MaSonde.GetTypeContrainte
+                B = .CoefficientB
+                TypeDefo = Essai.MaSonde.TypeDeformee
+                TypeCont = Essai.MaSonde.TypeContrainte
             End With
 
             ' Passage des dimensions en cm
-            Lt = Essai.MaSonde.Getlt / 10
-            Lcel = Essai.MaSonde.Getlg / 10
-            Lmes = Essai.MaSonde.Getls / 10
-            Vext0 = Essai.MaSonde.GetVs
+            Lt = Essai.MaSonde.Lt / 10
+            Lcel = Essai.MaSonde.Lg / 10
+            Lmes = Essai.MaSonde.Ls / 10
+            Vext0 = Essai.MaSonde.Vs
             Lcel = 2 * Lcel + Lmes
-            Rext0 = Essai.MaSonde.Getds / 20
+            Rext0 = Essai.MaSonde.Ds / 20
 
             ' Passage des épaisseurs en cm
-            EpEau = Essai.MaSonde.GetEpMembraneMesure / 10
-            EpAir = Essai.MaSonde.GetEpMembraneGarde / 10
-            EpTube = Essai.MaSonde.GetEpaisTubeFendu / 10
+            EpEau = Essai.MaSonde.EpMembraneMesure / 10
+            EpAir = Essai.MaSonde.EpMembraneGarde / 10
+            EpTube = Essai.MaSonde.EpTubeFendu / 10
             EpTotCentre0 = Essai.MaSonde.EpInitMembrane / 10
 
             dPInert = Essai.difPresEauAir
@@ -117,7 +119,7 @@ Namespace Services
             PmembMax = result.PresInertie
 
             ' Pression de membrane d'eau
-            Pmemb = Essai.MaSonde.GetPm
+            Pmemb = Essai.MaSonde.Pm
             MySonde = Essai.MaSonde
             EpTotCentre = EpEau + EpAir + EpTube
             EpTotExtre = EpAir + EpTube

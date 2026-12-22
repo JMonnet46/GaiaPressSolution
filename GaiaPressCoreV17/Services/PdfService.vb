@@ -1,11 +1,12 @@
 ﻿Imports System.IO ' ✅ Pour MemoryStream
+Imports System.Threading
+Imports GaiaPressCoreV17.Models
+Imports GaiaPressShared.Models
 Imports iText.Kernel.Pdf ' ✅ Pour PdfWriter, PdfDocument
 Imports iText.Layout ' ✅ Pour Document
 Imports iText.Layout.Element ' ✅ Pour Paragraph
-Imports Microsoft.EntityFrameworkCore
 Imports Microsoft.AspNetCore.Mvc
-Imports GaiaPressCoreV17.Models
-Imports System.Threading
+Imports Microsoft.EntityFrameworkCore
 
 Namespace Services
     Public Class PdfService

@@ -11,14 +11,14 @@ namespace GaiaPressShared.Services
     public class SolsLogic : ControllerBase
     {
         private readonly SolService _solService;
-        private readonly GaiaPress_Db_Context _dbContext;
+        private readonly GaiaPressDbContext _dbContext;
 
         /// <summary>
         /// Initialise une nouvelle instance de SolsLogic.
         /// </summary>
         /// <param name="solService">Service pour les sols.</param>
         /// <param name="dbContext">Contexte de base de données.</param>
-        public SolsLogic(SolService solService, GaiaPress_Db_Context dbContext)
+        public SolsLogic(SolService solService, GaiaPressDbContext dbContext)
         {
             _solService = solService;
             _dbContext = dbContext;

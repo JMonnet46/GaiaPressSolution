@@ -7,12 +7,12 @@ namespace GaiaPressShared.Services
 {
     public class ForageService : IForageService
     {
-        private readonly GaiaPress_Db_Context _context;
+        private readonly GaiaPressDbContext _context;
         private readonly AuthService _authService; // <-- Injection de AuthService
         public UnForage? CurrentForage { get; set; }
 
         public ForageService(
-            GaiaPress_Db_Context context,
+            GaiaPressDbContext context,
             AuthService authService) // <-- Injection de AuthService
         {
             _context = context;

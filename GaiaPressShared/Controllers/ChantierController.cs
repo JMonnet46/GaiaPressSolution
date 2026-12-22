@@ -18,7 +18,7 @@ namespace GaiaPressShared.Controllers
     public class ChantierController : ControllerBase
     {
         // Déclaration des dépendances avec injection de dépendances
-        private readonly GaiaPress_Db_Context _context;
+        private readonly GaiaPressDbContext _context;
         private readonly ChantierLogic _ChantierLogic;
         private readonly UnChantier _ChantierAssocie;
         private readonly ChantierListe _ListeChantierAssocie;
@@ -26,7 +26,7 @@ namespace GaiaPressShared.Controllers
         private readonly PdfService _pdfService;    // ✅ Déclaration
 
         // Constructeur avec injection de dépendances
-        public ChantierController(GaiaPress_Db_Context context)
+        public ChantierController(GaiaPressDbContext context)
         {
             _context = context;
             _dataService = new DataService(_context);  // ✅ Passage de _context à DataService

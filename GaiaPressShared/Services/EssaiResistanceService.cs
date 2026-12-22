@@ -15,7 +15,7 @@ namespace GaiaPressShared.Services
     /// </summary>
     public class EssaiResistanceService : IEssaiResistanceService
     {
-        private readonly GaiaPress_Db_Context _dbContext;
+        private readonly GaiaPressDbContext _dbContext;
         private readonly AuthService _authService; // Injection de AuthService
 
         /// <summary>
@@ -24,7 +24,7 @@ namespace GaiaPressShared.Services
         /// <param name="dbContext">Contexte de base de données.</param>
         /// <param name="authService">Service d'authentification pour récupérer RefEntreprise.</param>
         public EssaiResistanceService(
-            GaiaPress_Db_Context dbContext,
+            GaiaPressDbContext dbContext,
             AuthService authService)
         {
             _dbContext = dbContext;
@@ -35,7 +35,7 @@ namespace GaiaPressShared.Services
         /// Récupère tous les essais de résistance.
         /// </summary>
         /// <returns>Liste de tous les essais de résistance.</returns>
-        public async Task<List<Essai_Resistance>> GetAllEssaisResistanceAsync()
+        public async Task<List<EssaiResistance>> GetAllEssaisResistanceAsync()
         {
             var currentRefEntreprise = _authService.CurrentRefEntreprise;
             return await _dbContext.ListeEssaiResistanceDb
@@ -43,12 +43,13 @@ namespace GaiaPressShared.Services
                 .ToListAsync();
         }
 
+
         /// <summary>
         /// Récupère un essai de résistance par sa référence.
         /// </summary>
         /// <param name="refEssai">Référence de l'essai de résistance.</param>
         /// <returns>Essai de résistance correspondant ou null.</returns>
-        public async Task<Essai_Resistance> GetEssaiResistanceByRefAsync(string refEssai)
+        public async Task<EssaiResistance> GetEssaiResistanceByRefAsync(string refEssai)
         {
             var currentRefEntreprise = _authService.CurrentRefEntreprise;
             return await _dbContext.ListeEssaiResistanceDb
@@ -60,7 +61,7 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="essai">Essai de résistance à ajouter.</param>
         /// <returns>Essai de résistance ajouté.</returns>
-        public async Task<Essai_Resistance> AddEssaiResistanceAsync(Essai_Resistance essai)
+        public async Task<EssaiResistance> AddEssaiResistanceAsync(EssaiResistance essai)
         {
             essai.RefEntreprise = _authService.CurrentRefEntreprise; // <-- Ajout de RefEntreprise
             _dbContext.ListeEssaiResistanceDb.Add(essai);
@@ -74,7 +75,7 @@ namespace GaiaPressShared.Services
         /// <param name="refEssai">Référence de l'essai à mettre à jour.</param>
         /// <param name="essai">Essai de résistance avec les nouvelles valeurs.</param>
         /// <returns>True si la mise à jour a réussi, False sinon.</returns>
-        public async Task<bool> UpDateEssaiResistanceAsync(string refEssai, Essai_Resistance essai)
+        public async Task<bool> UpDateEssaiResistanceAsync(string refEssai, EssaiResistance essai)
         {
             var existingEssai = await _dbContext.ListeEssaiResistanceDb
                 .FirstOrDefaultAsync(e => e.RefEssai == refEssai && e.RefEntreprise == _authService.CurrentRefEntreprise);
@@ -115,7 +116,7 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="refEssai">Référence de l'essai.</param>
         /// <returns>Liste des essais de résistance pour l'essai spécifié.</returns>
-        public async Task<List<Essai_Resistance>> GetEssaisResistanceByRefEssaiAsync(string refEssai)
+        public async Task<List<EssaiResistance>> GetEssaisResistanceByRefEssaiAsync(string refEssai)
         {
             var currentRefEntreprise = _authService.CurrentRefEntreprise;
             return await _dbContext.ListeEssaiResistanceDb
@@ -128,7 +129,7 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="refSonde">Référence de la sonde.</param>
         /// <returns>Liste des essais de résistance pour la sonde spécifiée.</returns>
-        public async Task<List<Essai_Resistance>> GetEssaisResistanceByRefSondeAsync(string refSonde)
+        public async Task<List<EssaiResistance>> GetEssaisResistanceByRefSondeAsync(string refSonde)
         {
             var currentRefEntreprise = _authService.CurrentRefEntreprise;
             return await _dbContext.ListeEssaiResistanceDb
@@ -141,7 +142,7 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="refEntreprise">Référence de l'entreprise.</param>
         /// <returns>Liste des essais de résistance pour l'entreprise spécifiée.</returns>
-        public async Task<List<Essai_Resistance>> GetEssaisResistanceByRefEntrepriseAsync(string refEntreprise)
+        public async Task<List<EssaiResistance>> GetEssaisResistanceByRefEntrepriseAsync(string refEntreprise)
         {
             return await _dbContext.ListeEssaiResistanceDb
                 .Where(e => e.RefEntreprise == refEntreprise)

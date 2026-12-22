@@ -9,13 +9,13 @@ namespace GaiaPressShared.interfaces
     /// </summary>
     public interface IEssaiResistanceService
     {
-        Task<List<Essai_Resistance>> GetAllEssaisResistanceAsync();
-        Task<Essai_Resistance> GetEssaiResistanceByRefAsync(string refEssai);
-        Task<Essai_Resistance> AddEssaiResistanceAsync(Essai_Resistance essai);
-        Task<bool> UpDateEssaiResistanceAsync(string refEssai, Essai_Resistance essai);
+        Task<List<EssaiResistance>> GetAllEssaisResistanceAsync();
+        Task<EssaiResistance> GetEssaiResistanceByRefAsync(string refEssai);
+        Task<EssaiResistance> AddEssaiResistanceAsync(EssaiResistance essai);
+        Task<bool> UpDateEssaiResistanceAsync(string refEssai, EssaiResistance essai);
         Task<bool> DeleteEssaiResistanceAsync(string refEssai);
-        Task<List<Essai_Resistance>> GetEssaisResistanceByRefEssaiAsync(string refEssai);
-        Task<List<Essai_Resistance>> GetEssaisResistanceByRefSondeAsync(string refSonde);
-        Task<List<Essai_Resistance>> GetEssaisResistanceByRefEntrepriseAsync(string refEntreprise); // <-- Ajout
+        Task<List<EssaiResistance>> GetEssaisResistanceByRefEssaiAsync(string refEssai);
+        Task<List<EssaiResistance>> GetEssaisResistanceByRefSondeAsync(string refSonde);
+        Task<List<EssaiResistance>> GetEssaisResistanceByRefEntrepriseAsync(string refEntreprise); // <-- Ajout
     }
 }

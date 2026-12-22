@@ -17,8 +17,8 @@ namespace GaiaPressShared.Logic
     public class ForageLogic : ControllerBase
     {
         // Déclarations avec les bons types
-        public GaiaPress_Db_Context _dbContext { get; set; }
-        public GaiaPress_Db_Context _context { get; set; }
+        public GaiaPressDbContext _dbContext { get; set; }
+        public GaiaPressDbContext _context { get; set; }
 
         // Propriétés pour stocker les données
         public UnForage MonForage { get; set; }
@@ -38,13 +38,13 @@ namespace GaiaPressShared.Logic
         public ForageLogic()
         {
             // Créer une instance de DbContextOptionsBuilder
-            var optionsBuilder = new DbContextOptionsBuilder<GaiaPress_Db_Context>();
+            var optionsBuilder = new DbContextOptionsBuilder<GaiaPressDbContext>();
 
             // Configurer la connexion (exemple avec SQL Server)
             optionsBuilder.UseSqlServer("GaiaPress");
 
             // Instancier _dbContext avec les options
-            _dbContext = new GaiaPress_Db_Context(optionsBuilder.Options);
+            _dbContext = new GaiaPressDbContext(optionsBuilder.Options);
             _context = _dbContext;
         }
 
@@ -58,7 +58,7 @@ namespace GaiaPressShared.Logic
         /// <param name="refForage">Référence du forage.</param>
         /// <param name="essai">Essai à ajouter.</param>
         /// <returns>Résultat de l'opération.</returns>
-        public async Task<IActionResult> AddEssaiToForage(string refForage, Essai_Forage essai)
+        public async Task<IActionResult> AddEssaiToForage(string refForage, EssaiForage essai)
         {
             try
             {

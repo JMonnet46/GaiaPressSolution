@@ -15,14 +15,14 @@ namespace GaiaPressShared.Models
 
         public string NomSonde { get; set; }
 
-        public List<Essai_Resistance> Resistance { get; set; }
-        public List<Essai_Expansion> Expansion { get; set; }
+        public List<EssaiResistance> Resistance { get; set; }
+        public List<EssaiExpansion> Expansion { get; set; }
 
-        public Essai_Expansion MaExpansion { get; set; }
-        public Essai_Resistance MaResistance { get; set; }
+        public EssaiExpansion MaExpansion { get; set; }
+        public EssaiResistance MaResistance { get; set; }
 
         // AJOUT : propriété utilisée par ClasseEssaiResistance.cs (lignes 273-297, 396-397)
-        public Essai_Resistance MyResistance { get; set; }
+        public EssaiResistance MyResistance { get; set; }
 
         public string RefEssai { get; set; }
         public int ClassPrecis { get; set; }
@@ -73,8 +73,8 @@ namespace GaiaPressShared.Models
 
         public Sonde()
         {
-            Resistance = new List<Essai_Resistance>();
-            Expansion = new List<Essai_Expansion>();
+            Resistance = new List<EssaiResistance>();
+            Expansion = new List<EssaiExpansion>();
             InitialiserParametresParDefaut();
             RefSonde = "refSonde";
             SetRefSonde(RefSonde);
@@ -162,7 +162,7 @@ namespace GaiaPressShared.Models
         public void SetPrEpMembraneMesure(float pr) { PrEpMembraneMesure = pr; IHaveBeenModified(); }
         public void SetClassPrecis(int p) { ClassPrecis = p; IHaveBeenModified(); }
 
-        public Essai_Resistance GetFirstResistanceEssai()
+        public EssaiResistance GetFirstResistanceEssai()
         {
             try
             {
@@ -170,7 +170,7 @@ namespace GaiaPressShared.Models
                 if (dataTable.Rows.Count > 0)
                 {
                     var firstRow = dataTable.Rows[0];
-                    return new Essai_Resistance
+                    return new EssaiResistance
                     {
                         RefEssai = firstRow["refEssai"].ToString(),
                         RefSonde = firstRow["refSonde"].ToString(),
@@ -188,7 +188,32 @@ namespace GaiaPressShared.Models
             }
         }
 
-        public Essai_Expansion GetFirstExpansionEssai()
+        public EssaiResistance? GetFirstResistanceEssai(string refEssai)
+        {
+            try
+            {
+                var row = _readService.GetEssaiResistanceByRef(refEssai);
+                if (row != null)
+                {
+                    return new EssaiResistance
+                    {
+                        RefEssai = row["refEssai"].ToString(),
+                        RefSonde = row["refSonde"].ToString(),
+                        NomEssai = row["NomEssai"].ToString(),
+                        DateEssai = Convert.ToDateTime(row["DateEssai"]),
+                        ClassPrecis = Convert.ToInt32(row["ClassPrecis"]),
+                    };
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"❌ Erreur GetFirstResistanceEssai: {ex.Message}");
+                return null;
+            }
+        }
+
+        public EssaiExpansion GetFirstExpansionEssai()
         {
             try
             {
@@ -196,7 +221,7 @@ namespace GaiaPressShared.Models
                 if (dataTable.Rows.Count > 0)
                 {
                     var firstRow = dataTable.Rows[0];
-                    return new Essai_Expansion
+                    return new EssaiExpansion
                     {
                         RefEssai = firstRow["refEssai"].ToString(),
                         RefSonde = firstRow["refSonde"].ToString(),

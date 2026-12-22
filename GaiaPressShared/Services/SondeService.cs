@@ -210,7 +210,7 @@ namespace GaiaPressShared.Services
         /// Ajoute un nouvel essai d'expansion à la DataTable ObjetDataLesEssaisExpansionPropre.
         /// </summary>
         /// <param name="nouvelEssai">Essai à ajouter.</param>
-        public void AddEssaiExpansion(Essai_Expansion nouvelEssai)
+        public void AddEssaiExpansion(EssaiExpansion nouvelEssai)
         {
             DataRow row = ObjetDataLesEssaisExpansionPropre.NewRow();
             row["refEssai"] = nouvelEssai.RefEssai;
@@ -241,7 +241,7 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="refEssai">Référence de l'essai.</param>
         /// <returns>Essai d'expansion correspondant ou null.</returns>
-        public Essai_Expansion GetEssaiExpansionByRef(string refEssai)
+        public EssaiExpansion GetEssaiExpansionByRef(string refEssai)
         {
             DataRow[] rows = ObjetDataLesEssaisExpansionPropre.Select($"refEssai = '{refEssai}'");
 
@@ -251,7 +251,7 @@ namespace GaiaPressShared.Services
             }
 
             DataRow row = rows[0];
-            return new Essai_Expansion
+            return new EssaiExpansion
             {
                 RefSonde = row["refSonde"] == DBNull.Value ? string.Empty : row["refSonde"].ToString(),
                 ClassPrecis = row["ClassPrecis"] == DBNull.Value ? 0 : (int)Convert.ToSingle(row["ClassPrecis"]),
@@ -279,7 +279,7 @@ namespace GaiaPressShared.Services
         /// Met à jour un essai d'expansion existant dans la DataTable ObjetDataLesEssaisExpansionPropre.
         /// </summary>
         /// <param name="nouvelEssai">Essai avec les nouvelles valeurs.</param>
-        public void UpDateEssaiExpansion(Essai_Expansion nouvelEssai)
+        public void UpDateEssaiExpansion(EssaiExpansion nouvelEssai)
         {
             foreach (DataRow row in ObjetDataLesEssaisExpansionPropre.Rows)
             {

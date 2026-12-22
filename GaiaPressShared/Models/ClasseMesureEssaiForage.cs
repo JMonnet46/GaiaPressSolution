@@ -36,7 +36,7 @@ namespace GaiaPressShared.Models
 
         // === NAVIGATION VERS L'ESSAI PARENT ===
         [ForeignKey("RefEssai")]
-        public virtual Essai_Forage Essai_Forage { get; set; }
+        public virtual EssaiForage EssaiForage { get; set; }
 
         /// <summary>
         /// Constructeur par défaut.

@@ -16,12 +16,12 @@ namespace GaiaPressShared.Models
 
         public static SondeListe MyListeSonde { get; set; }
         public static Sonde MySonde { get; set; }
-        public static Essai_Forage MyEssaiForage { get; set; }
-        public static Essai_Expansion MyExpansion { get; set; }
-        public static Essai_Resistance MyResistance { get; set; }
+        public static EssaiForage MyEssaiForage { get; set; }
+        public static EssaiExpansion MyExpansion { get; set; }
+        public static EssaiResistance MyResistance { get; set; }
 
         // AJOUT : utilisée par Sonde.CalculeVolNF (MyListe.MaExpansion)
-        public Essai_Expansion MaExpansion { get; set; }
+        public EssaiExpansion MaExpansion { get; set; }
 
         public void AddSonde(Sonde sonde)
         {
@@ -137,7 +137,7 @@ namespace GaiaPressShared.Models
             }
         }
 
-        public Essai_Expansion GetEssaiExpansionParRef(string refSonde, string refExpansion)
+        public EssaiExpansion GetEssaiExpansionParRef(string refSonde, string refExpansion)
         {
             foreach (var sonde in ListeSonde)
             {
@@ -157,7 +157,7 @@ namespace GaiaPressShared.Models
             return null;
         }
 
-        public Essai_Resistance GetEssaiResistanceParRef(string refSonde, string refResistance)
+        public EssaiResistance GetEssaiResistanceParRef(string refSonde, string refResistance)
         {
             foreach (var sonde in ListeSonde)
             {

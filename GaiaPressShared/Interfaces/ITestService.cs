@@ -6,10 +6,10 @@ namespace GaiaPressShared.Interfaces
 {
     public interface ITestService
     {
-        Task<List<Essai_Forage>> GetEssaisByForageRefAsync(string refForage);
-        Task<Essai_Forage> GetEssaiByRefAsync(string refEssai);
-        Task AddEssaiAsync(Essai_Forage essai);
-        Task UpDateEssaiAsync(Essai_Forage essai);
+        Task<List<EssaiForage>> GetEssaisByForageRefAsync(string refForage);
+        Task<EssaiForage> GetEssaiByRefAsync(string refEssai);
+        Task AddEssaiAsync(EssaiForage essai);
+        Task UpDateEssaiAsync(EssaiForage essai);
         Task DeleteEssaiAsync(string refEssai);
     }
 }

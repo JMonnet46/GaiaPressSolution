@@ -24,14 +24,14 @@ namespace GaiaPressShared.Logic
     
     public class ChantierLogic : ControllerBase
     {
-        private readonly GaiaPress_Db_Context _context;
+        private readonly GaiaPressDbContext _context;
         public UnChantier MyChantier { get; set; }
 
         /// <summary>
         /// Constructeur pour injecter le contexte de base de données.
         /// </summary>
         /// <param name="context">Contexte de base de données GaiaPress.</param>
-        public ChantierLogic(GaiaPress_Db_Context context)
+        public ChantierLogic(GaiaPressDbContext context)
         {
             _context = context;
         }

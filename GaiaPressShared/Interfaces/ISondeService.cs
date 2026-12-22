@@ -11,7 +11,7 @@ public interface ISondeService
     void DeleteSonde(string refSonde);
 
     // Essais d'expansion
-    void AddEssaiExpansion(Essai_Expansion nouvelEssai);
-    Essai_Expansion? GetEssaiExpansionByRef(string refEssai);
-    void UpDateEssaiExpansion(Essai_Expansion nouvelEssai);
+    void AddEssaiExpansion(EssaiExpansion nouvelEssai);
+    EssaiExpansion? GetEssaiExpansionByRef(string refEssai);
+    void UpDateEssaiExpansion(EssaiExpansion nouvelEssai);
 }

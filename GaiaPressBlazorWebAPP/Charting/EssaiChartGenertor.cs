@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using GaiaPressCoreV17.Models;
+using GaiaPressShared.Models;
 
 namespace GaiaPressBlazorWebAPP.Charting  // ← Vérifier la casse exacte (APP ou App)
 {
@@ -13,7 +14,7 @@ namespace GaiaPressBlazorWebAPP.Charting  // ← Vérifier la casse exacte (APP 
         /// <summary>
         /// Génère les données pour le graphique Pression vs Volume.
         /// </summary>
-        public Dictionary<string, List<double>> GeneratePressureVolumeChart(Essai_Forage Test)
+        public Dictionary<string, List<double>> GeneratePressureVolumeChart(EssaiForage Test)
         {
             var data = new Dictionary<string, List<double>>();
 
@@ -39,7 +40,7 @@ namespace GaiaPressBlazorWebAPP.Charting  // ← Vérifier la casse exacte (APP 
         /// Génère les données pour la courbe de fluage (Volume en fonction du temps).
         /// </summary>
         /// <returns>Tuple contenant les valeurs X (temps en secondes) et Y (volume en cm³)</returns>
-        public (double[] xValues, double[] yValues) GenerateCreepCurve(Essai_Forage Test)
+        public (double[] xValues, double[] yValues) GenerateCreepCurve(EssaiForage Test)
         {
             // TODO: Remplacer par les vraies mesures de l'Test si disponibles
             // Exemple avec données simulées basées sur la pression initiale
@@ -62,7 +63,7 @@ namespace GaiaPressBlazorWebAPP.Charting  // ← Vérifier la casse exacte (APP 
         /// <summary>
         /// Génère les données pour le graphique Pression vs Volume corrigé (NF).
         /// </summary>
-        public Dictionary<string, List<double>> GeneratePressureVolumeNFChart(Essai_Forage Test)
+        public Dictionary<string, List<double>> GeneratePressureVolumeNFChart(EssaiForage Test)
         {
             var data = new Dictionary<string, List<double>>();
 

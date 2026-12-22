@@ -1,12 +1,13 @@
-﻿using System;
+﻿using GaiaPressShared.Utils;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using GaiaPressShared.Services;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace GaiaPressShared.Models;
 
-public class Essai_Resistance
+public class EssaiResistance
 {
     public string RefEntreprise { get; set; }
 
@@ -44,7 +45,7 @@ public class Essai_Resistance
         get { return MesuresResistanceDb; }
     }
 
-    public Essai_Resistance()
+    public EssaiResistance()
     {
         DateEssai = DateTime.Today;
     }
@@ -357,22 +358,24 @@ public class Essai_Resistance
             Pe = (float)Math.Round(Pression, 0);
     }
 
-    
+
     public void CalculeCoef()
     {
-        var poly = RegPolynome(MesureCount, GetPressions(), GetVolumes(), 3);
-        if (!poly.Erreur)
-        {
-            A0 = (float)Math.Round(poly.A0, 7);
-            A1 = (float)Math.Round(poly.A1, 7);
-            A2 = (float)Math.Round(poly.A2, 7);
-            A3 = (float)Math.Round(poly.A3, 7);
-        }
+        var mesX = GetPressions().ToList();
+        var mesY = GetVolumes().ToList();
+
+        var (coefs, r2) = ModPolynome.RegPolynome(mesX, mesY, 3);
+
+        A0 = (float)Math.Round(coefs[0], 7);
+        A1 = (float)Math.Round(coefs[1], 7);
+        A2 = (float)Math.Round(coefs[2], 7);
+        A3 = (float)Math.Round(coefs[3], 7);
+
         MySonde.MaResistance = this;
         IHaveBeenModified();
     }
 
-    private float[] GetPressions()
+    public float[] GetPressions()
     {
         var pressures = new float[MesuresResistanceDb.Count];
         for (int i = 0; i < MesuresResistanceDb.Count; i++)
@@ -380,7 +383,7 @@ public class Essai_Resistance
         return pressures;
     }
 
-    private float[] GetVolumes()
+    public float[] GetVolumes()
     {
         var volumes = new float[MesuresResistanceDb.Count];
         for (int i = 0; i < MesuresResistanceDb.Count; i++)
@@ -395,7 +398,7 @@ public class Essai_Resistance
 
         MesureCount = 0;
         if (MySonde?.MyResistance == null)
-            MySonde.MyResistance = new Essai_Resistance();
+            MySonde.MyResistance = new EssaiResistance();
 
         // Les mesures sont lues depuis la liste de cet essai,
         // filtrées sur la référence demandée.

@@ -13,13 +13,13 @@ namespace GaiaPressShared.Services
     /// </summary>
     public class MesureResistanceService
     {
-        private readonly GaiaPress_Db_Context _dbContext;
+        private readonly GaiaPressDbContext _dbContext;
 
         /// <summary>
         /// Initialise une nouvelle instance de MesureResistanceService.
         /// </summary>
         /// <param name="dbContext">Contexte de base de données.</param>
-        public MesureResistanceService(GaiaPress_Db_Context dbContext)
+        public MesureResistanceService(GaiaPressDbContext dbContext)
         {
             _dbContext = dbContext;
         }

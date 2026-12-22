@@ -3,7 +3,9 @@ Imports System.Threading
 Imports iText.Kernel.Geom
 Imports Microsoft.AspNetCore.Mvc
 Imports Microsoft.EntityFrameworkCore
-Imports GaiaPressCoreV17.Models
+Imports GaiaPressShared.Models
+Imports GaiaPressShared.Services
+Imports GaiaPressShared.Services.ModBibliothequeService
 
 Namespace Services
     Module ModLectureFichText
@@ -12,9 +14,9 @@ Namespace Services
         '  Lecture des anciens fichiers Gaiapress
         ' ******************************************************
         ' Passer l'instance de Sonde (MySonde) à la méthode
-        Dim essaiResistance = MySonde.GetEssaiResistanceParRef("ESSAI_001", 1)
+        Dim essaiResistance = MySonde.GetFirstResistanceEssai()
 
-        Public Function LectureEssaiTexte(FichierChantier As String, Essai As Essai_Forage) As Boolean
+        Public Function LectureEssaiTexte(FichierChantier As String, Essai As EssaiForage) As Boolean
             On Error GoTo errorFind
 
             Dim i, l As Integer
@@ -72,17 +74,17 @@ Namespace Services
                     With Essai
                         Select Case i
                             Case 3
-                                .nomEssai = Chaine
+                                .NomEssai = Chaine
                             Case 4
-                                .dateEssai = StringToDate(Chaine)
+                                .DateEssai = StringToDate(Chaine)
                             Case 6
-                                If Chaine = "TypeDeformee.nue" Then MySonde.TypeDeformee = TypeDeDeformee.BallonRugby
-                                If Chaine = "LANTERNE" Then MySonde.TypeDeformee = TypeDeDeformee.Lanterne
+                                If Chaine = "TypeDeformee.nue" Then MySonde.TypeDeformee = ModBibliothequeService.TypeDeDeformee.BallonRugby
+                                If Chaine = "LANTERNE" Then MySonde.TypeDeformee = ModBibliothequeService.TypeDeDeformee.Lanterne
                             Case 7
-                                If Chaine = "MOYENNE" Then MySonde.TypeContrainte = TypeDeContrainte.Moyenne
-                                If Chaine = "TypeDefo.lame" Then MySonde.TypeContrainte = TypeDeContrainte.Lame
+                                If Chaine = "MOYENNE" Then MySonde.TypeContrainte = ModBibliothequeService.TypeDeContrainte.Moyenne
+                                If Chaine = "TypeDefo.lame" Then MySonde.TypeContrainte = ModBibliothequeService.TypeDeContrainte.Lame
                             Case 9
-                                MySonde.lt = 10 * Val(Chaine)
+                                MySonde.Lt = 10 * Val(Chaine)
                             Case 10
                                 MySonde.Lg = 10 * Val(Chaine)
                             Case 11
@@ -95,33 +97,33 @@ Namespace Services
                                 MySonde.EpMembraneGarde = 10 * Val(Chaine)
                             Case 15
                                 MySonde.RetablirEvents()
-                                MySonde.EpMembraneMesure = 10 * Val(Chaine) - MySonde.GetEpMembraneGarde
+                                MySonde.EpMembraneMesure = 10 * Val(Chaine) - MySonde.EpMembraneGarde
                             Case 16
-                                .difPresEauAir = Val(Chaine)
+                                .DifPresEauAir = Val(Chaine)
                             Case 17
-                                .presP0 = Val(Chaine)
+                                .PresP0 = Val(Chaine)
                             Case 18
-                                .presFluage = Val(Chaine)
+                                .PresFluage = Val(Chaine)
                             Case 19
-                                .presLimite = Math.Round(Val(Chaine))
+                                .PresLimite = Math.Round(Val(Chaine))
                             Case 20
-                                .poidsVol = Val(Chaine)
+                                .PoidsVol = Val(Chaine)
                             Case 21
-                                .poidsVolDejauge = Val(Chaine)
+                                .PoidsVolDejauge = Val(Chaine)
                             Case 22
-                                .coefPoisson = Val(Chaine)
+                                .CoefPoisson = Val(Chaine)
                             Case 23
-                                .modElastique = Math.Round(Val(Chaine))
+                                .ModElastique = Math.Round(Val(Chaine))
                             Case 25
                                 .Cohesion = Val(Chaine)
                             Case 26
                                 .Frottement = Val(Chaine)
                             Case 27
-                                .hauteurCpv = Val(Chaine)
+                                .HauteurCpv = Val(Chaine)
                             Case 28
-                                .profNappe = Val(Chaine)
+                                .ProfNappe = Val(Chaine)
                             Case 29
-                                .profSonde = Val(Chaine)
+                                .ProfSonde = Val(Chaine)
                         End Select
                     End With
                 End If
@@ -174,12 +176,12 @@ errorFind:
 
         Public Function LectureEssaiJeanLutzTexte(ByVal FichierChantier As String) As Boolean
             '    Dim ListeDesEssais() As EssaiForage
-            Dim Essai As Essai_Forage
-            Dim EssaiResistance As Essai_Resistance
-            Dim EssaiExpansion As Essai_Expansion
+            Dim Essai As EssaiForage
+            Dim EssaiResistance As EssaiResistance
+            Dim EssaiExpansion As EssaiExpansion
             Dim Sonde As Sonde
-            Dim MyExpansion As Essai_Expansion
-            Dim MyResistance As Essai_Resistance
+            Dim MyExpansion As EssaiExpansion
+            Dim MyResistance As EssaiResistance
 
             On Error GoTo errorFind
 
@@ -230,7 +232,7 @@ errorFind:
             '    Set Sonde = New Sonde
 
             Call MySonde.SuspendreEvents()
-            Call MyEssaiForage.SuspendreEvents()
+            Call ModBibliothequeService.MyEssaiForage.SuspendreEvents()
 
             'Pass the file path and the file name to the StreamReader constructor.
             objStreamReader = New StreamReader(FichierChantier)
@@ -285,16 +287,17 @@ errorFind:
                                 ' ? Utilisation simple
                                 'MyExpansion = MySonde.P_MaExpansion.NouvelEssai(EssaiCalib)
                                 ' ? Corrigé : Utiliser une instance de EssaiExpansion
-                                Dim essaiCalibInstance As New Essai_Expansion()
+                                Dim essaiCalibInstance As New EssaiExpansion()
                                 essaiCalibInstance.RefEssai = "Calibrag 001" ' Exemple
-                                essaiCalibInstance.nomEssai = "Essai de calibrage"
+                                essaiCalibInstance.NomEssai = "Essai de calibrage"
                                 ' ✅ Corrigé : Utiliser EssaiExpansion.NouvelEssaiExpansion
                                 'Dim essaiCalibInstance As New EssaiExpansion()
                                 essaiCalibInstance.RefEssai = "Expansion_001"
-                                essaiCalibInstance.nomEssai = "Essai de calibrage en Expansion"
+                                essaiCalibInstance.NomEssai = "Essai de calibrage en Expansion"
                                 'MyExpansion = EssaiExpansion.NouvelEssaiExpansion(essaiCalibInstance, MySonde.P_Expansion, True)
                                 ' ✅ Corrigé : Passer MySonde (Sonde) au lieu de MySonde.P_Expansion (List)
-                                MyExpansion = EssaiExpansion.NouvelEssai(True)
+                                'MyExpansion = EssaiExpansion.NouvelEssai(True)
+                                MyExpansion = New EssaiExpansion()
 
                                 ' Enregistrement du nom de l'essai d'expansion
                                 Chaine = TextLine
@@ -345,7 +348,7 @@ errorFind:
                                 Chaine = TextLine
                                 Chaine = RecupApres2Tab(Chaine)
                                 Chaine = RecupAvantTab(Chaine)
-                                Call MySonde.Setls(Valeurs(Chaine))
+                                Call MySonde.SetLs(Valeurs(Chaine))
 
                                 ' On saute 1 ligne pour lire les mesures
                                 J = J + 1
@@ -445,7 +448,7 @@ errorFind:
                                 ' on ne crée pas de nouvelle sonde
 
                                 ' déclaration d'un nouvel essai de resistance propre
-                                Dim NewEssaiResistance As New Essai_Resistance
+                                Dim NewEssaiResistance As New EssaiResistance
 
                                 MyListeEssaiResistanceSession.Add(NewEssaiResistance)
                                 'MyResistance.AddEssaiResistance(NewEssaiResistance)
@@ -505,7 +508,7 @@ errorFind:
                                 Chaine = TextLine
                                 Chaine = RecupApresTab(Chaine)
                                 Chaine = RecupAvantTab(Chaine)
-                                MySonde.Setds(Valeurs(Chaine))
+                                MySonde.SetDs(Valeurs(Chaine))
 
                                 '                        MyResistance = MySonde.GetEssai("TFC", MyExpansion)
 
@@ -518,7 +521,7 @@ errorFind:
                                 Chaine = TextLine
                                 Chaine = RecupApres2Tab(Chaine)
                                 Chaine = RecupAvantTab(Chaine)
-                                Call MySonde.Setls(Valeurs(Chaine))
+                                Call MySonde.SetLs(Valeurs(Chaine))
 
                                 ' On saute 1 ligne pour lire les mesures
                                 J = J + 1
@@ -612,8 +615,8 @@ errorFind:
                             If InStr(Chaine, "Essai") <> 0 Then
 
                                 ' Creation nouvel objet Essai
-                                ' Essai = New Essai_Forage(True)
-                                Essai = New Essai_Forage ' True pour créer la Table
+                                ' Essai = New EssaiForage(True)
+                                Essai = New EssaiForage ' True pour créer la Table
 
                                 Index = 0
                                 ' Déclaration d'un nouvel essai sur MonForage
@@ -625,9 +628,9 @@ errorFind:
                                 'End If
 
                                 Essai.RefForage = MyForage.RefForage
-                                Essai.nomEssai = ""
-                                Essai.refEssai = MyRefEssai
-                                Essai.profSonde = 0
+                                Essai.NomEssai = ""
+                                Essai.RefEssai = MyRefEssai
+                                Essai.ProfSonde = 0
                                 ' Call Essai.Set Mesures.count(0)
                                 'Essai. Mesures.Count = 0
 
@@ -635,7 +638,7 @@ errorFind:
                                 ' Attribution d'une référence au nouvel essai
 
                                 Chaine = RecupAvantTab(Chaine)
-                                Essai.nomEssai = Chaine
+                                Essai.NomEssai = Chaine
 
                                 ' Essai. RefEssai = MyForage. ListEssais(MyEssaiForageCount - 1).RefEssai
                                 ' MyForage ne porte pas de propriété ListEssais dans le modèle fourni.
@@ -645,21 +648,21 @@ errorFind:
                                 Chaine = TextLine
                                 Chaine = RecupApres4Tab(Chaine)
                                 Chaine = RecupAvantTab(Chaine)
-                                Essai.profSonde = Valeurs(Chaine)
+                                Essai.ProfSonde = Valeurs(Chaine)
 
                                 ' Enregistrement de la date de l'MyEssaiForage
                                 Chaine = TextLine
                                 Chaine = RecupApres5Tab(Chaine)
                                 Chaine = RecupAvantTab(Chaine)
                                 Chaine = RecupAvantTab1(Chaine)
-                                Essai.dateEssai = CDate(Chaine)
+                                Essai.DateEssai = CDate(Chaine)
 
                                 ' Enregistrement de l'heure de l'MyEssaiForage
                                 Chaine = TextLine
                                 Chaine = RecupApres5Tab(Chaine)
                                 Chaine = RecupApresTab(Chaine)
                                 Chaine = RecupApresTab1(Chaine)
-                                Essai.heureEssai = CDate(Chaine).TimeOfDay
+                                Essai.HeureEssai = CDate(Chaine).TimeOfDay
 
                                 ' On saute 2 ligne pour lire les paramètres de la sonde
                                 J = J + 1
@@ -716,7 +719,7 @@ errorFind:
                                         Chaine = TextLine
                                         Chaine = RecupApres5Tab(Chaine)
                                         Chaine = RecupAvantTab(Chaine)
-                                        Essai.difPresEauAir = -100 * Valeurs(Chaine)
+                                        Essai.DifPresEauAir = -100 * Valeurs(Chaine)
 
 
                                         ' Récupération du temps de la mesure
@@ -770,7 +773,7 @@ errorFind:
                                 Call Essai.SetMySonde(MySonde)
 
                                 ' assignation de l'Essai Courant à la liste des essais du forage
-                                Call MyForage.UpdateEssaiForage(Essai)
+                                Call MyForage.UpDateEssaiForage(Essai)
 
                                 ' Sauveagrde de la liste des essais du forage
                                 '                        ReDim Preserve ListeDesEssais(MyEssaiForage. . ForageCount - 1)

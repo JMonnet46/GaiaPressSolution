@@ -31,7 +31,7 @@ Namespace Models.Dto
 
         'Public Property MaExpansion As EssaiExpansion
 
-        'Public Property MonEssai As Essai_Forage
+        'Public Property MonEssai As EssaiForage
         'Public Property  refSonde As String
         'Public Property  refEssai As String
         'Public Property  refEssaiResistancePropre As String
@@ -85,7 +85,7 @@ Namespace Models.Dto
 
         'Public Property MaExpansion As EssaiExpansion
 
-        'Public Property MonEssai As Essai_Forage
+        'Public Property MonEssai As EssaiForage
         'Public Property  refSonde As String
         'Public Property  refEssai As String
         'Public Property  refEssaiResistancePropre As String

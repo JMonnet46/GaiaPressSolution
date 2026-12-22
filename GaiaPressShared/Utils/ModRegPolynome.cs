@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace GaiaPressShared.Services
+namespace GaiaPressShared.Utils
 {
     /// <summary>
     /// Régression polynomiale (degré quelconque) en précision simple (float).

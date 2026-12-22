@@ -69,7 +69,7 @@ namespace GaiaPressShared.Controllers
         /// Ajoute un nouvel essai de forage.
         /// </summary>
         [HttpPost]
-        public async Task<IActionResult> AddEssaiForage([FromBody] Essai_Forage essaiModel)
+        public async Task<IActionResult> AddEssaiForage([FromBody] EssaiForage essaiModel)
         {
             try
             {
@@ -91,7 +91,7 @@ namespace GaiaPressShared.Controllers
         /// Met à jour un essai de forage existant.
         /// </summary>
         [HttpPut("{refEssai}")]
-        public IActionResult UpDateEssaiForage(string refEssai, [FromBody] Essai_Forage essaiModel)
+        public IActionResult UpDateEssaiForage(string refEssai, [FromBody] EssaiForage essaiModel)
         {
             try
             {

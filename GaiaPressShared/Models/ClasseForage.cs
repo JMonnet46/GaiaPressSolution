@@ -32,7 +32,7 @@ namespace GaiaPressShared.Models
 
         // Navigation property vers les essais (optimisée pour EF Core)
         [InverseProperty("Forage")]
-        public virtual ICollection<Essai_Forage> Essais { get; set; } = new List<Essai_Forage>();
+        public virtual ICollection<EssaiForage> Essais { get; set; } = new List<EssaiForage>();
 
         // Propriétés NON mappées en base (uniquement en mémoire)
         [NotMapped]
@@ -46,7 +46,7 @@ namespace GaiaPressShared.Models
         // Constructeur
         public UnForage()
         {
-            Essais = new List<Essai_Forage>();
+            Essais = new List<EssaiForage>();
         }
 
         // Méthodes utilitaires
@@ -56,9 +56,9 @@ namespace GaiaPressShared.Models
         public void SetNomForage(string nouveauNom) => NomForage = nouveauNom;
 
         // Méthode pour créer un nouvel essai
-        public Essai_Forage NouveauEssai()
+        public EssaiForage NouveauEssai()
         {
-            var newEssai = new Essai_Forage
+            var newEssai = new EssaiForage
             {
                 RefEssai = GiveMeANewRefEssai(),
                 RefForage = this.RefForage,
@@ -72,7 +72,7 @@ namespace GaiaPressShared.Models
         }
 
         // Méthode pour mettre à jour un essai
-        public void UpDateEssaiForage(Essai_Forage essai)
+        public void UpDateEssaiForage(EssaiForage essai)
         {
             if (essai == null)
                 throw new ArgumentNullException(nameof(essai), "L'essai ne peut pas être null");

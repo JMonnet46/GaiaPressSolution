@@ -22,6 +22,6 @@ namespace GaiaPressShared.Models
 
         // === NAVIGATION VERS L'ESSAI PARENT ===
         [ForeignKey("RefEssai")]
-        public virtual Essai_Resistance EssaiResistance { get; set; }
+        public virtual EssaiResistance EssaiResistance { get; set; }
     }
 }

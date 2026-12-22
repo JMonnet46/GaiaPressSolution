@@ -3,10 +3,16 @@
 ' Description : Module de calcul du module élastique avec accès aux données depuis la base SQL internet.
 ' Namespace : GaiaPressCoreV17.Models
 ' =============================================
-Imports Microsoft.EntityFrameworkCore
+Imports GaiaPressCoreV17.Data
 Imports GaiaPressCoreV17.Models
 Imports GaiaPressCoreV17.Models.Dto
-Imports GaiaPressCoreV17.Data
+Imports GaiaPressShared.Data
+Imports GaiaPressShared.Models
+Imports GaiaPressShared.Models.EssaiForageListe
+Imports GaiaPressShared.Models.MesureEssaiForageListe
+Imports GaiaPressShared.Services
+Imports GaiaPressShared.Services.ModBibliothequeService
+Imports Microsoft.EntityFrameworkCore
 
 ''' <summary>
 ''' Module de calcul du module élastique avec accès aux données depuis la base SQL internet.
@@ -20,13 +26,13 @@ Namespace Services
         ' 🔹 DÉPENDANCES (À CONSERVER)
         ' =============================================
 
-        Private ReadOnly _context As GaiaPress_Db_Context
-        Private ReadOnly _mesureForageService As Liste_MesureEssaiForage
+        Private ReadOnly _context As GaiaPressDbContext
+        Private ReadOnly _mesureForageService As MesureEssaiForageListe
 
         ''' <summary>
         ''' Service pour accéder aux mesures de forage en session
         ''' </summary>
-        Public ReadOnly Property MesureForageService As Liste_MesureEssaiForage
+        Public ReadOnly Property MesureForageService As MesureEssaiForageListe
             Get
                 Return _mesureForageService
             End Get
@@ -54,7 +60,7 @@ Namespace Services
         ''' </summary>
         ''' <param name="context">Contexte Entity Framework</param>
         ''' <param name="mesureForageService">Service pour les mesures de forage</param>
-        Public Sub New(context As GaiaPress_Db_Context, mesureForageService As Liste_MesureEssaiForage)
+        Public Sub New(context As GaiaPressDbContext, mesureForageService As MesureEssaiForageListe)
             If context Is Nothing Then Throw New ArgumentNullException(NameOf(context))
             If mesureForageService Is Nothing Then Throw New ArgumentNullException(NameOf(mesureForageService))
 
@@ -94,15 +100,15 @@ Namespace Services
         '*********************************************
         'fonction de calcul du module pressiométrique
         '*********************************************
-        Public Function ModuleEPressio(ByVal Pini As Single, ByVal Pfexp As Single, Essai As Essai_Forage) As Single
+        Public Function ModuleEPressio(ByVal Pini As Single, ByVal Pfexp As Single, Essai As EssaiForage) As Single
 
             Dim i, J, J1, k, Ndp As Integer
             Dim A0L, A1L, Moy, Sigma, Pmax, Dmoy As Single
             Dim PMin, VMax, VMin, DEm_db, DEm_V, PrecisB As Single
             Dim Dext, Nu, Pres, Def As Single
             Dim Erreur As Boolean
-            Dim Resultat As Statistique
-            Dim Regres As Regression
+            Dim Resultat As ModBibliothequeService.Statistique
+            Dim Regres As ModBibliothequeService.Regression
             Dim x() As Single
             Dim Y() As Single
             Dim essaiRef As String = Essai.RefEssai
@@ -122,7 +128,7 @@ Namespace Services
             Pmax = 0
             ' Dext = Essai.MaSonde.ds
             Dext = MySonde.Ds
-            Nu = Essai.coefPoisson
+            Nu = Essai.CoefPoisson
 
             'Calcul du module pressiométrique
             If Ndp > 1 Then
@@ -229,7 +235,7 @@ Namespace Services
                 Return 0
             End If
 
-            Dim Essai As Essai_Forage = essais(0)
+            Dim Essai As EssaiForage = essais(0)
             Dim Ndp As Integer = essais.Count
 
             ' ✅ Remplacez les tableaux locaux par des requêtes LINQ
@@ -241,7 +247,7 @@ Namespace Services
             Dim EelastD As Single = 0
             Dim EelastR As Single = 0
             Dim Dext As Single = Essai.MaSonde.Ds ' Assurez-vous que MySonde est accessible
-            Dim Nu As Single = Essai.coefPoisson
+            Dim Nu As Single = Essai.CoefPoisson
             Dim k As Integer = -1
             Dim J As Integer = 10
 
@@ -279,7 +285,7 @@ Namespace Services
             ' Dext = Essai.MaSonde.Ds
             Dext = MySonde.Ds
 
-            Nu = Essai.coefPoisson
+            Nu = Essai.CoefPoisson
 
             NbCycle = -1
             Cycle = False
@@ -457,7 +463,7 @@ Namespace Services
 
 
                 PrEelast = Math.Round(PrEelast, 1)
-                Essai.modElastique = Math.Round(ModuleEelast, 1)
+                Essai.ModElastique = Math.Round(ModuleEelast, 1)
 
             Else
                 Err.Raise(vbObjectError + 604, "Module élastique", "Calcul impossible: Nombre de points insuffisants!")
@@ -487,7 +493,7 @@ Namespace Services
         '                            Eelastr = 2 * (1 + Nu) * (Vs + Moy) * A1L
 
         Public Function ModuleEelastNF(ByVal PDebC As Single, ByVal PFinC As Single,
-                Essai As Essai_Forage) As Single
+                Essai As EssaiForage) As Single
 
             Dim i, J, J1, k, K1, L, NbCycle, Ndp, iMax, iMin As Integer
             Dim A0L, A1L, Moy, Sigma, Pmax, Pmin, Vs, Deb, DEEpsr, Precis As Single
@@ -529,8 +535,8 @@ Namespace Services
             Pmax = 0
 
             ' Dext = Essai.GetMySonde.GetDs
-            Dext = MySonde.Getds
-            Nu = Essai.coefPoisson
+            Dext = MySonde.Ds
+            Nu = Essai.CoefPoisson
 
             NbCycle = -1
             Cycle = False
@@ -685,7 +691,7 @@ Namespace Services
                 PrEelastNF = (Deb ^ 2 * PrB ^ 2 + DEEpsr ^ 2 * PrEps ^ 2 / k) ^ 0.5
 
                 PrEelastNF = Math.Round(PrEelastNF, 1)
-                Essai.modElastique = Math.Round(ModuleEelastNF, 1)
+                Essai.ModElastique = Math.Round(ModuleEelastNF, 1)
 
             Else
                 Err.Raise(vbObjectError + 604, "Module élastique", "Calcul impossible: Nombre de points insuffisants!")
@@ -928,7 +934,7 @@ Namespace Services
         '***********************************************************
         'fonction de calcul du module pressiométrique Ménard NF
         '***********************************************************
-        Public Function ModuleMenard(ByVal Pini As Single, ByVal Pfin As Single, ByVal Pfexp As Single, Essai As Essai_Forage) As Single
+        Public Function ModuleMenard(ByVal Pini As Single, ByVal Pfin As Single, ByVal Pfexp As Single, Essai As EssaiForage) As Single
 
             Dim i, J, J1, k, Ndp, iMax, iEprime, iDebut, iFin As Integer
             Dim EMenard, EMenardNF, Dext, Nu, Mi, MiEprime, Beta, Pmax, Pmin, Vmax, VMin, Vs As Single
@@ -950,7 +956,7 @@ Namespace Services
             ' Dext = Essai.MaSonde.ds
             Dext = MySonde.Ds
 
-            Nu = Essai.coefPoisson
+            Nu = Essai.CoefPoisson
             MiEprime = 10000000000.0#
             'Vs = Pi * ((Essai.MaSonde.ds / 10) ^ 2 / 4) * (Essai.MaSonde.ls / 10)
             MyExpansion = Essai.MaExpansion
@@ -1066,7 +1072,7 @@ Namespace Services
 
 
                 If Vmax > VMin Then
-                    Select Case MySonde.GetTypeSonde
+                    Select Case MySonde.TypeSonde
                         Case 0 To 4
                             ' Calcul du module pressiométrique Ménard en fonction des pentes minimum et maximum
                             EMenard = 2 * (1 + Nu) * (Vs + (Vmax + VMin) / 2) * (Pmax - Pmin) / (Vmax - VMin)
@@ -1125,7 +1131,7 @@ Namespace Services
                 VMin = Essai.Mesures(iDebut).VNF
 
                 If Vmax > VMin Then
-                    Select Case MySonde.GetTypeSonde
+                    Select Case MySonde.TypeSonde
                         Case 0 To 4
                             ' Calcul du module pressiométrique Ménard en fonction des pentes minimum et maximum
                             EMenardNF = 2 * (1 + Nu) * (Vs + (Vmax + VMin) / 2) * (Pmax - Pmin) / (Vmax - VMin)
@@ -1140,7 +1146,7 @@ Namespace Services
                     Err.Raise(vbObjectError + 602, "Module Ménard", "Calcul impossible: Vmax < VMin")
                 End If
 
-                Essai.modPressioNf = Math.Round(EMenardNF, 1)
+                Essai.ModPressioNf = Math.Round(EMenardNF, 1)
             Else
                 Err.Raise(vbObjectError + 603, "Module Ménard", "Calcul impossible: Nombre de points insuffisants!")
             End If

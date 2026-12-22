@@ -15,20 +15,20 @@ namespace GaiaPressShared.Logic
     /// </summary>
     public class MesureEssaiForageLogic : ControllerBase
     {
-        private readonly GaiaPress_Db_Context _context;
+        private readonly GaiaPressDbContext _context;
 
         /// <summary>
         /// Initialise une nouvelle instance de MesureEssaiForageLogic.
         /// </summary>
         /// <param name="context">Contexte de base de données.</param>
-        public MesureEssaiForageLogic(GaiaPress_Db_Context context)
+        public MesureEssaiForageLogic(GaiaPressDbContext context)
         {
             _context = context;
         }
 
         // Propriétés pour stocker la mesure et l'essai associés
         public MesureEssaiForage CurrentMesure { get; set; }
-        public Essai_Forage CurrentEssaiForage { get; set; }
+        public EssaiForage CurrentEssaiForage { get; set; }
 
         /// <summary>
         /// Ajoute une mesure à un essai de forage.

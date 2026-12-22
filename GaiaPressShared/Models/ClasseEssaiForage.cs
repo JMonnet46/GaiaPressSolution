@@ -8,7 +8,7 @@ using static GaiaPressShared.Services.ModBibliothequeService;
 
 namespace GaiaPressShared.Models;
 
-public class Essai_Forage
+public class EssaiForage
 {
     [Key]
     public string RefEssai { get; set; }
@@ -71,8 +71,8 @@ public class Essai_Forage
     public virtual List<MesureEssaiForage> Mesures { get; set; }
 
     // Propriétés de navigation pour les essais de résistance et d'expansion
-    public virtual Essai_Resistance MaResistance { get; set; }
-    public virtual Essai_Expansion MaExpansion { get; set; }
+    public virtual EssaiResistance MaResistance { get; set; }
+    public virtual EssaiExpansion MaExpansion { get; set; }
 
     // Autres propriétés
     public bool EventsSuspendus { get; set; }
@@ -85,7 +85,7 @@ public class Essai_Forage
     public event Action HasBeenModified;
 
     // === CONSTRUCTEURS ===
-    public Essai_Forage()
+    public EssaiForage()
     {
         Mesures = new List<MesureEssaiForage>();
         DateEssai = DateTime.Today;
@@ -193,7 +193,7 @@ public class Essai_Forage
     public float GetEpMembraneMesure() => MaSonde?.EpMembraneMesure ?? 0;
     public float GetEpaisTubeFendu() => MaSonde?.EpTubeFendu ?? 0;
     public float GetPrEpMembraneCentre() => MaSonde?.PrEpMembraneMesure ?? 0;
-    public int GetPm() => MaSonde?.Pm ?? 0;
+    public float GetPm() => MaSonde?.Pm ?? 0;
     public int GetClassPrecis() => MaSonde?.ClassPrecis ?? 0;
     public float GetPrecisVolSonde() => MaSonde?.PrecisVolSonde ?? 0;
 
@@ -208,7 +208,7 @@ public class Essai_Forage
     public bool GetIsSaved() => MaSonde?.IsSaved ?? false;
 
     // Méthodes de gestion des essais
-    public Essai_Resistance GetEssaiResistanceParIndex(int index, int typeEssai)
+    public EssaiResistance GetEssaiResistanceParIndex(int index, int typeEssai)
     {
         if (MaSonde?.Resistance == null || index < 0 || index >= MaSonde.Resistance.Count)
             return null;
@@ -216,7 +216,7 @@ public class Essai_Forage
         return MaSonde.Resistance[index];
     }
 
-    public Essai_Expansion GetEssaiExpansionParIndex(int index, int typeEssai)
+    public EssaiExpansion GetEssaiExpansionParIndex(int index, int typeEssai)
     {
         if (MaSonde?.Expansion == null || index < 0 || index >= MaSonde.Expansion.Count)
             return null;
@@ -224,14 +224,14 @@ public class Essai_Forage
         return MaSonde.Expansion[index];
     }
 
-    public Essai_Expansion GetEssaiExpansionParRef(string @ref, int typeEssai)
+    public EssaiExpansion GetEssaiExpansionParRef(string @ref, int typeEssai)
     {
         if (MaSonde?.Expansion == null) return null;
 
         return MaSonde.Expansion.FirstOrDefault(e => e.RefEssai == @ref);
     }
 
-    public Essai_Resistance GetEssaiResistanceParRef(string @ref, int typeEssai)
+    public EssaiResistance GetEssaiResistanceParRef(string @ref, int typeEssai)
     {
         if (MaSonde?.Resistance == null) return null;
 
@@ -377,7 +377,7 @@ public class Essai_Forage
         switch (typeEssai)
         {
             case EssaiCalib.Resistance:
-                var essaiResistance = new Essai_Resistance
+                var essaiResistance = new EssaiResistance
                 {
                     RefEssai = GiveMeANewRefEssai(typeEssai),
                     MySonde = MaSonde
@@ -387,14 +387,14 @@ public class Essai_Forage
                 MaResistance = essaiResistance;
 
                 if (MaSonde.Resistance == null)
-                    MaSonde.Resistance = new List<Essai_Resistance>();
+                    MaSonde.Resistance = new List<EssaiResistance>();
 
                 MaSonde.Resistance.Add(essaiResistance);
                 nouvelEssai = essaiResistance;
                 break;
 
             case EssaiCalib.Expansion:
-                var essaiExpansion = new Essai_Expansion
+                var essaiExpansion = new EssaiExpansion
                 {
                     RefEssai = GiveMeANewRefEssai(typeEssai),
                     MySonde = MaSonde
@@ -404,7 +404,7 @@ public class Essai_Forage
                 MaExpansion = essaiExpansion;
 
                 if (MaSonde.Expansion == null)
-                    MaSonde.Expansion = new List<Essai_Expansion>();
+                    MaSonde.Expansion = new List<EssaiExpansion>();
 
                 MaSonde.Expansion.Add(essaiExpansion);
                 nouvelEssai = essaiExpansion;

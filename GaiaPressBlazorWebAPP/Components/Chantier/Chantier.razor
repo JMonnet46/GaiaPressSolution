@@ -3,9 +3,9 @@
 @page "/Chantier/{ChantierReference}"
 @rendermode InteractiveServer
 @using System.ComponentModel.DataAnnotations
-@* @using GaiaPressCoreV17.Data *@
-@using ChantierModel = GaiaPressCoreV17.Models.UnChantier
-@using GaiaPressBlazorWebAPP.Services
+@* @using GaiaPressShared.Data *@
+@using ChantierModel = GaiaPressShared.Models.UnChantier
+@using GaiaPressShared.Services
 @using Microsoft.EntityFrameworkCore
 
 @using GaiaPressCoreV17.Services
@@ -15,7 +15,7 @@
 @using GaiaPressBlazorWebAPP.Components.Forage
 @using GaiaPressBlazorWebAPP.Components.Test
 
-@inject GaiaPressCoreV17.Data.GaiaPress_Db_Context Db
+@inject GaiaPressShared.Data.GaiaPressDbContext Db
 @inject FileService FileService
 @inject ConnectionService ConnectionService
 @inject LocalizationService Loc

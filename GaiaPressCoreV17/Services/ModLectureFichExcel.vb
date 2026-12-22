@@ -46,7 +46,7 @@
 'End Sub
 
 
-'    Public Function LectureEssaiExcelGaiaPress(ByVal FichierChantier As String, ByRef Essai As Essai_Forage, ByRef MyForage As Forage) As Boolean
+'    Public Function LectureEssaiExcelGaiaPress(ByVal FichierChantier As String, ByRef Essai As EssaiForage, ByRef MyForage As Forage) As Boolean
 '        Dim wkbObj As Excel.Workbook ' Déclare un objet variable.
 '        Dim XlApp As Excel.Application
 
@@ -130,7 +130,7 @@
 '                            Call MySonde.SetEpMembraneGarde(10 * Valeurs(wkbObj.Worksheets(1).Range("G" & i).Value))
 '                        Case 26
 '                            Call MySonde.RetablirEvents()
-'                            Call MySonde.SetEpMembraneMesure(10 * Valeurs(wkbObj.Worksheets(1).Range("G" & i).Value) - MySonde.GetEpMembraneGarde)
+'                            Call MySonde.SetEpMembraneMesure(10 * Valeurs(wkbObj.Worksheets(1).Range("G" & i).Value) - MySonde.EpMembraneGarde)
 '                        Case 27
 '                            .difPresEauAir = Valeurs(wkbObj.Worksheets(1).Range("G" & i).Value)
 '                        Case 28
@@ -222,7 +222,7 @@
 '        End If
 '    End Function
 
-'    Public Function LectureEssaiExcelApageo(ByVal FichierChantier As String, ByRef Essai As Essai_Forage, ByRef MyForage As Forage) As Boolean
+'    Public Function LectureEssaiExcelApageo(ByVal FichierChantier As String, ByRef Essai As EssaiForage, ByRef MyForage As Forage) As Boolean
 '        Dim wkbObj As Excel.Workbook ' Déclare un objet variable.
 '        Dim XlApp As Excel.Application
 
@@ -400,7 +400,7 @@
 '        End If
 '    End Function
 
-'    Public Function LectureEssaiExcelFondaSol(ByVal FichierChantier As String, ByRef Essai As Essai_Forage, ByRef MyForage As Forage) As Boolean
+'    Public Function LectureEssaiExcelFondaSol(ByVal FichierChantier As String, ByRef Essai As EssaiForage, ByRef MyForage As Forage) As Boolean
 '        Dim wkbObj As Excel.Workbook ' Déclare un objet variable.
 '        Dim XlApp As Excel.Application
 

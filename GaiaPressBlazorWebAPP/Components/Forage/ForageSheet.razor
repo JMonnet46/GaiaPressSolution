@@ -146,7 +146,7 @@
     [Parameter] public global::GaiaPressCoreV17.Models.UnForage Forage { get; set; } = new();
     [Parameter] public EventCallback<global::GaiaPressCoreV17.Models.UnForage?> OnSave { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
-    [Parameter] public Essai_Forage CurrentTest { get; set; } = new();
+    [Parameter] public EssaiForage CurrentTest { get; set; } = new();
 
     private bool IsReadOnly { get; set; } = true;
 

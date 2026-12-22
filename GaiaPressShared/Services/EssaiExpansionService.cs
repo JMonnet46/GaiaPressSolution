@@ -14,7 +14,7 @@ namespace GaiaPressShared.Services
     /// </summary>
     public class EssaiExpansionService : IEssaiExpansionService
     {
-        private readonly GaiaPress_Db_Context _dbContext;
+        private readonly GaiaPressDbContext _dbContext;
         private readonly AuthService _authService; // Injection de AuthService
 
         /// <summary>
@@ -23,7 +23,7 @@ namespace GaiaPressShared.Services
         /// <param name="dbContext">Contexte de base de données.</param>
         /// <param name="authService">Service d'authentification pour récupérer RefEntreprise.</param>
         public EssaiExpansionService(
-            GaiaPress_Db_Context dbContext,
+            GaiaPressDbContext dbContext,
             AuthService authService)
         {
             _dbContext = dbContext;
@@ -34,7 +34,7 @@ namespace GaiaPressShared.Services
         /// Récupère tous les essais d'expansion.
         /// </summary>
         /// <returns>Liste de tous les essais d'expansion.</returns>
-        public async Task<List<Essai_Expansion>> GetAllEssaisExpansionAsync()
+        public async Task<List<EssaiExpansion>> GetAllEssaisExpansionAsync()
         {
             var currentRefEntreprise = _authService.CurrentRefEntreprise;
             return await _dbContext.ListeEssaiExpansionsDb
@@ -47,7 +47,7 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="refEssai">Référence de l'essai d'expansion.</param>
         /// <returns>Essai d'expansion correspondant ou null.</returns>
-        public async Task<Essai_Expansion> GetEssaiExpansionByRefAsync(string refEssai)
+        public async Task<EssaiExpansion> GetEssaiExpansionByRefAsync(string refEssai)
         {
             var currentRefEntreprise = _authService.CurrentRefEntreprise;
             return await _dbContext.ListeEssaiExpansionsDb
@@ -59,7 +59,7 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="essai">Essai d'expansion à ajouter.</param>
         /// <returns>Essai d'expansion ajouté.</returns>
-        public async Task<Essai_Expansion> AddEssaiExpansionAsync(Essai_Expansion essai)
+        public async Task<EssaiExpansion> AddEssaiExpansionAsync(EssaiExpansion essai)
         {
             essai.RefEntreprise = _authService.CurrentRefEntreprise; // <-- Ajout de RefEntreprise
             _dbContext.ListeEssaiExpansionsDb.Add(essai);
@@ -73,7 +73,7 @@ namespace GaiaPressShared.Services
         /// <param name="refEssai">Référence de l'essai à mettre à jour.</param>
         /// <param name="essai">Essai d'expansion avec les nouvelles valeurs.</param>
         /// <returns>True si la mise à jour a réussi, False sinon.</returns>
-        public async Task<bool> UpDateEssaiExpansionAsync(string refEssai, Essai_Expansion essai)
+        public async Task<bool> UpDateEssaiExpansionAsync(string refEssai, EssaiExpansion essai)
         {
             var existingEssai = await _dbContext.ListeEssaiExpansionsDb
                 .FirstOrDefaultAsync(e => e.RefEssai == refEssai && e.RefEntreprise == _authService.CurrentRefEntreprise);
@@ -114,7 +114,7 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="refEssai">Référence de l'essai.</param>
         /// <returns>Liste des essais d'expansion pour l'essai spécifié.</returns>
-        public async Task<List<Essai_Expansion>> GetEssaisExpansionByRefEssaiAsync(string refEssai)
+        public async Task<List<EssaiExpansion>> GetEssaisExpansionByRefEssaiAsync(string refEssai)
         {
             var currentRefEntreprise = _authService.CurrentRefEntreprise;
             return await _dbContext.ListeEssaiExpansionsDb
@@ -127,7 +127,7 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="refSonde">Référence de la sonde.</param>
         /// <returns>Liste des essais d'expansion pour la sonde spécifiée.</returns>
-        public async Task<List<Essai_Expansion>> GetEssaisExpansionByRefSondeAsync(string refSonde)
+        public async Task<List<EssaiExpansion>> GetEssaisExpansionByRefSondeAsync(string refSonde)
         {
             var currentRefEntreprise = _authService.CurrentRefEntreprise;
             return await _dbContext.ListeEssaiExpansionsDb
@@ -140,7 +140,7 @@ namespace GaiaPressShared.Services
         /// </summary>
         /// <param name="refEntreprise">Référence de l'entreprise.</param>
         /// <returns>Liste des essais d'expansion pour l'entreprise spécifiée.</returns>
-        public async Task<List<Essai_Expansion>> GetEssaisExpansionByRefEntrepriseAsync(string refEntreprise)
+        public async Task<List<EssaiExpansion>> GetEssaisExpansionByRefEntrepriseAsync(string refEntreprise)
         {
             return await _dbContext.ListeEssaiExpansionsDb
                 .Where(e => e.RefEntreprise == refEntreprise)

@@ -1,7 +1,9 @@
 ﻿'Imports Microsoft.EntityFrameworkCore.Query.Internal
 'Imports OpenTK.Graphics.ES11
-Imports GaiaPressCoreV17.Models
 Imports System.Math
+Imports GaiaPressCoreV17.Models
+Imports GaiaPressShared.Models
+Imports GaiaPressShared.Services
 
 Namespace Services
 
@@ -28,9 +30,9 @@ Namespace Services
         'Ecrit par F.BOURAHLA le 16/05/2002
         'Procédure de la fonction PresSondeNue
         '********************************************
-        Public Sub Correction(Essai As Essai_Forage)
+        Public Sub Correction(Essai As EssaiForage)
             If Essai.MaSonde Is Nothing Then
-                Select Case Lang
+                Select Case ModBibliothequeService.Lang
                     Case 0 : MsgBox("You must select a Sonde")
                         Exit Sub
                     Case 1 : MsgBox("Vous devez sélectionner une sonde")
@@ -41,7 +43,7 @@ Namespace Services
                 If .TypeDeformee = 0 Then ' Nue = 0
                     Call PresSondeNue(Essai)
                 End If
-                If .GetTypeDeformee = 1 Then ' Lanternee = 1
+                If .TypeDeformee = 1 Then ' Lanternee = 1
                     Call PresLanterne(Essai)
                 End If
                 Call PressionNF(Essai)
@@ -55,7 +57,7 @@ Namespace Services
         ' Manuscrit de référence "Répartition des pressions dans le sol pour une sonde nue"
         ' par J.Monnet, 1990
         '*******************************************************************************************
-        Public Sub PresSondeNue(Essai As Essai_Forage)
+        Public Sub PresSondeNue(Essai As EssaiForage)
             ' Zs remplace Hsonde
             ' Zw remplace Hnappe
 
@@ -63,14 +65,14 @@ Namespace Services
             Dim RextMax, Deno, PsolMax, PsolMin, DFcel As Single
             Dim Heau, DFeau, Feau, Pnappe As Single
             Dim PSolMaxElast, Smes As Single
-            Dim RayonSol As ValeurPression
+            Dim RayonSol As ModBibliothequeService.ValeurPression
             Dim Sz, P0, K0 As Single
             Dim FeauMes, dFeauMes As Single
             Dim Pres, V60 As Single
             Dim Elast As Boolean
             Dim Lame As Boolean
-            Dim solu As Solution
-            Dim result As Inertie
+            Dim solu As ModBibliothequeService.Solution
+            Dim result As ModBibliothequeService.Inertie
 
             ' Variables pour les caractéristiques de l'objet
 
@@ -89,47 +91,47 @@ Namespace Services
             Lame = False
 
             'Pression de membrane d'eau
-            Pmemb = Essai.MaSonde.GetPm
+            Pmemb = Essai.MaSonde.Pm
 
             Dim Pcap, PCAPair As Single
 
             With Essai
                 ' Gestion des types dedéformée et de sonde
-                TypeDefo = .MaSonde.GetTypeDeformee
-                TypeCont = .MaSonde.GetTypeContrainte
+                TypeDefo = .MaSonde.TypeDeformee
+                TypeCont = .MaSonde.TypeContrainte
 
                 ' Dimensions de lasonde  (cm)
-                Lt = .MaSonde.Getlt / 10
-                Lcel = .MaSonde.Getlg / 10
-                Lmes = .MaSonde.Getls / 10
+                Lt = .MaSonde.Lt / 10
+                Lcel = .MaSonde.Lg / 10
+                Lmes = .MaSonde.Ls / 10
                 Lcel = 2 * Lcel + Lmes
-                Rext0 = .MaSonde.Getds / 20
+                Rext0 = .MaSonde.Ds / 20
 
                 ' Epaisseur des membranes (mm)
-                EpEau = .MaSonde.GetEpMembraneMesure
-                EpAir = .MaSonde.GetEpMembraneGarde
-                EpTotale0 = .MaSonde.GetPrEpMembraneCentre
-                dPInert = .difPresEauAir
+                EpEau = .MaSonde.EpMembraneMesure
+                EpAir = .MaSonde.EpMembraneGarde
+                EpTotale0 = EpEau + EpAir
+                dPInert = .DifPresEauAir
                 P0i = .presP0
                 Gamma = .poidsVol
                 Gammadej = .poidsVolDejauge
                 Nu = .coefPoisson
-                Phimu = MySol.Phimu
+                Phimu = ModBibliothequeService.MySol.Phimu
                 Phi = .Frottement
                 If Phi < Phimu Then Phi = Phimu
                 Zc = .hauteurCpv
                 Zw = .profNappe
-                Zs = .profSonde
-                Vext0 = .MaSonde.GetVs
+                Zs = .ProfSonde
+                Vext0 = .MaSonde.Vs
                 Coef1 = .MaResistance.GetA0
                 Coef2 = .MaResistance.GetA1
                 Coef3 = .MaResistance.GetA2
                 Coef4 = .MaResistance.GetA3
                 A = .MaExpansion.coefficientA
-                B = .MaExpansion.coefficientB
-                Sonde = .MaSonde.GetRefSonde
+                B = .MaExpansion.CoefficientB
+                Sonde = .MaSonde.RefSonde
             End With
-            If CompMemb Then
+            If ModBibliothequeService.CompMemb Then
                 ' EpTotale0 = MyExpansion.EpMembrane
                 If EpTotale0 = 0 Then MsgBox("Attention : épaisseur de membrane nulle")
                 EpTotale = EpTotale0
@@ -144,7 +146,7 @@ Namespace Services
             Vint0 = PI * (R0p - EpTotale) ^ 2 * Lmes       ' Volume interne initial de la sonde en cm3
 
             If Coef1 * Coef2 * Coef3 * Coef4 = 0 Then
-                Select Case Lang
+                Select Case ModBibliothequeService.Lang
                     Case 0
                         MsgBox("Calibration Coefficient are null")
                     Case 1
@@ -156,7 +158,7 @@ Namespace Services
             A = Essai.MaExpansion.coefficientA
 
             If A = 0 Then
-                Select Case Lang
+                Select Case ModBibliothequeService.Lang
                     Case 0
                         MsgBox("Dilatation Coefficient is null")
                     Case 1
@@ -179,11 +181,11 @@ Namespace Services
                 ' Prise en compte de la compression des membranes
                 'EpTotale = EpEau + EpAir + B * Pres
 
-                EpEau = Essai.MaSonde.GetEpMembraneMesure
-                EpAir = Essai.MaSonde.GetEpMembraneGarde
+                EpEau = Essai.MaSonde.EpMembraneMesure
+                EpAir = Essai.MaSonde.EpMembraneGarde
                 EpTotale0 = EpEau + EpAir
 
-                If CompMemb Then
+                If ModBibliothequeService.CompMemb Then
                     ' Prise en compte de la compression de membrane
                     EpTotale = EpTotale0 + B * Pres * 10    ' x10 pour passer le coefficient B en mm
                     ' Passage de l'épaisseur en cm
@@ -237,7 +239,7 @@ Namespace Services
                     'CC = C + Pi * (-2 * Rext0 * EpTotale * (Lmes ^ 3) _
                     '     / 3 / Lt ^ 2 + (EpTotale) ^ 2 * Lmes) - VolNF - Vint0
 
-                    If CompMemb Then
+                    If ModBibliothequeService.CompMemb Then
                         ''Calcul de la solution positive X1, de l'équation du second degré, , p.24 manuscrit - Sonde nue
                         'solu = RACINE2(AA, BB, CC)
                         solu = RMembMaxSondeG(Vext0, V60, Lt, Lmes, R0p, EpTotale)
@@ -261,15 +263,15 @@ Namespace Services
                     dVTheo = VolumeG(Vext0, RextMax, Lt, Lmes, R0p, EpTotale)
 
                     Precision = 0.1
-                    If MyEssaiForage.ClassPrecis = 0 Then
+                    If ModBibliothequeService.MyEssaiForage.ClassPrecis = 0 Then
                         Precision = 5
-                    ElseIf MyEssaiForage.ClassPrecis = 1 Then
+                    ElseIf ModBibliothequeService.MyEssaiForage.ClassPrecis = 1 Then
                         Precision = 1
-                    ElseIf MyEssaiForage.ClassPrecis = 2 Then
+                    ElseIf ModBibliothequeService.MyEssaiForage.ClassPrecis = 2 Then
                         Precision = 0.1
                     End If
 
-                    If CompMemb Then
+                    If ModBibliothequeService.CompMemb Then
                         If Math.Abs(dVTheo - V60) > Precision Then
                             'If Math.Abs(dVTheo - V60) > 0.1 Then
 
@@ -289,15 +291,15 @@ Namespace Services
 
                     'Calcul de rayon extérieur moyen du sol au contact de la sonde nue, p.22 manuscrit - Sonde nue
                     Rsol = (R0p - RextMax) * (Lmes) ^ 2 / (3 * Lt ^ 2) + RextMax
-                    RayonSol = RayonMoyenSondeG(R0p, RextMax, Lt, Lmes, PrDiam / 2, PrDiam / 2, PrLong, PrLong)
+                    RayonSol = RayonMoyenSondeG(R0p, RextMax, Lt, Lmes, ModBibliothequeService.PrDiam / 2, ModBibliothequeService.PrDiam / 2, ModBibliothequeService.PrLong, ModBibliothequeService.PrLong)
                     Rsol = RayonSol.Valeur
 
                     ' rayon moyen
                     DRsol = (Rsol - R0p) / R0p
-
-                    PrEps = Math.Sqrt(1 / R0p ^ 2 * PrDiam ^ 2 / 4 + (1 / R0p + (Rsol - R0p) / R0p ^ 2) ^ 2 * PrDiam ^ 2 / 4)
-                    'Calcul de la surface de mesure au contact du sol, p.22 manuscrit
-                    Smes = 2 * Pi * Rsol * Lmes
+                    ModBibliothequeService.
+                    PrEps = Math.Sqrt(1 / R0p ^ 2 * ModBibliothequeService.PrDiam ^ 2 / 4 + (1 / R0p + (Rsol - R0p) / R0p ^ 2) ^ 2 * ModBibliothequeService.PrDiam ^ 2 / 4)
+                    'Calcul de la surface de mesure au contact du sol, p.22 manuscritModBibliothequeService.
+                    Smes = 2 * PI * Rsol * Lmes
 
                     'Calcul de l'etat de contrainte vertical et horizontal
 
@@ -357,13 +359,13 @@ Namespace Services
 
                     ' Force totale due à la contrepression hydraulique, p.19 manuscrit - Sonde Nue
                     DFeau = 9.81 * Heau * ((R0p - RextMax) / 3 + RextMax) * Lt
-                    Feau = 2 * Pi * DFeau
+                    Feau = 2 * PI * DFeau
                     Pnappe = 9.81 * Heau
                     Feau = FNappeSondeG(Lt, RextMax, R0p, Pnappe)
 
                     ' Force sur la partie mesure due à la contrepression hydraulique, p.19 manuscrit - Sonde nue
                     dFeauMes = 9.81 * Heau * ((R0p - RextMax) / 3 + RextMax) * Lt
-                    FeauMes = 2 * Pi * dFeauMes
+                    FeauMes = 2 * PI * dFeauMes
 
                     '   Calcul de la pression maximum de réaction du sol, p.20 manuscrit - Sonde Nue
                     '    Dénominateur
@@ -432,18 +434,18 @@ Namespace Services
             PsolMin = 0
 
             ' Intégrale I1 manuscrit p.30
-            Fsol = 64 / 5 * Pi / Lt ^ 4 * (PsolMin - PsolMax) * (Rext0 - RMAX)
+            Fsol = 64 / 5 * PI / Lt ^ 4 * (PsolMin - PsolMax) * (Rext0 - RMAX)
             Fsol = Fsol * ((Lmes ^ 5) / 32 - (X3 ^ 5))
             ' + Intégrale I2 manuscrit p.30
-            Fsol = Fsol + 16 / 3 * Pi / Lt ^ 2 * (PsolMin - PsolMax) * ((Lmes ^ 3) / 8 - (X3 ^ 3)) * RMAX
+            Fsol = Fsol + 16 / 3 * PI / Lt ^ 2 * (PsolMin - PsolMax) * ((Lmes ^ 3) / 8 - (X3 ^ 3)) * RMAX
             ' + Intégrale I3 manuscrit p.31
-            Fsol = Fsol + 16 / 3 * Pi / Lt ^ 2 * (Rext0 - RMAX) * ((Lmes ^ 3) / 8 - (X3 ^ 3)) * PsolMax
+            Fsol = Fsol + 16 / 3 * PI / Lt ^ 2 * (Rext0 - RMAX) * ((Lmes ^ 3) / 8 - (X3 ^ 3)) * PsolMax
             ' + Intégrale I4 manuscrit p.31
-            Fsol = Fsol + 4 * Pi * PsolMax * RMAX * ((Lmes / 2) - X3)
+            Fsol = Fsol + 4 * PI * PsolMax * RMAX * ((Lmes / 2) - X3)
             ' + Intégrale I5 manuscrit p.31
-            Fsol = Fsol + 16 / 3 / Lt ^ 2 * Pi * PsolPlast * (X3 ^ 3) * (Rext0 - RMAX)
+            Fsol = Fsol + 16 / 3 / Lt ^ 2 * PI * PsolPlast * (X3 ^ 3) * (Rext0 - RMAX)
             ' + Intégrale I6 manuscrit p.31
-            Fsol = Fsol + 4 * Pi * PsolPlast * RMAX * X3
+            Fsol = Fsol + 4 * PI * PsolPlast * RMAX * X3
 
             FSolNueElastPlast = Fsol
         End Function
@@ -465,7 +467,7 @@ Namespace Services
             ' Formule 83, p.13 formulaire Sonde Nue du manuscrit
             'Fsol = 256 * 11 / 315 * Pi * PSolMax * (Rext0 - RMAX) * Lt
             'Fsol = Fsol + 64 / 3 * Pi * PSolMax * Lt * Rext0
-            Fsol = Pi * PMax * (2 / 3 * (Rext0 - Rmax) * Lt + 2 * Rmax * Lt _
+            Fsol = PI * PMax * (2 / 3 * (Rext0 - Rmax) * Lt + 2 * Rmax * Lt _
            - 2 / 5 * (Rext0 - Rmax) * Lt - 2 / 3 * Rmax * Lt)
 
             FSolSondeGElastique = Fsol
@@ -628,11 +630,11 @@ Namespace Services
         '*********************************************
         Public Function PresMembrane(ByVal Coef1 As Single, ByVal Coef2 As Single,
                              ByVal Coef3 As Single, ByVal Coef4 As Single,
-                             ByVal PmembMax As Single, ByVal V60 As Single) As Inertie
+                             ByVal PmembMax As Single, ByVal V60 As Single) As ModBibliothequeService.Inertie
 
             Dim X1, X2 As Single
             Dim A3, A2, A1, A0 As Single
-            Dim Solution As solution3D
+            Dim Solution As ModBibliothequeService.Solution3D
 
             A3 = Coef4
             A2 = Coef3
@@ -664,7 +666,7 @@ Namespace Services
         ' Calcul de la pression de membrane maximum
         '*********************************************
         Public Function PresMembMax(ByVal Coef1 As Single, ByVal Coef2 As Single,
-                             ByVal Coef3 As Single, ByVal Coef4 As Single) As Inertie
+                             ByVal Coef3 As Single, ByVal Coef4 As Single) As ModBibliothequeService.Inertie
             ' Recherche la pression Pmax correspondant à l'expansion maximum de la sonde (850cm3)
 
             Dim L As Integer
@@ -733,20 +735,20 @@ Namespace Services
         ' Fonction de calcul du Rayon maximum sonde G
         ' ***************************************************
         Public Function RMembMaxSondeG(ByVal Vext0 As Single, ByVal dV As Single, ByVal Lt As Single, ByVal Lmes As Single,
-                             ByVal Rext0 As Single, ByVal Ep As Single) As Solution
+                             ByVal Rext0 As Single, ByVal Ep As Single) As ModBibliothequeService.Solution
             Dim Coef0, Coef1, Coef2, Vint0, R0p As Single
-            Dim Resol As Solution
+            Dim Resol As ModBibliothequeService.Solution
 
             ' Correction du rayon R0
-            R0p = Math.Sqrt(Vext0 / (Pi * Lmes))
+            R0p = Math.Sqrt(Vext0 / (PI * Lmes))
 
             ' Calcul du Volume Interne de la sonde
-            Vint0 = Vext0 - Pi * Ep * (2 * R0p - Ep) * Lmes
+            Vint0 = Vext0 - PI * Ep * (2 * R0p - Ep) * Lmes
 
             ' Calcul des coefficients de l'équation du second degré
-            Coef2 = Pi * ((Lmes ^ 5) / (5 * (Lt ^ 4)) - 2 * (Lmes ^ 3) / (3 * (Lt ^ 2)) + Lmes)
-            Coef1 = Pi * (-2 * R0p * (Lmes ^ 5) / (5 * (Lt ^ 4)) + 2 * (Lmes ^ 3) / (3 * (Lt ^ 2)) * (R0p + Ep) - 2 * Lmes * Ep)
-            Coef0 = Pi * (R0p ^ 2 * (Lmes ^ 5) / (5 * (Lt ^ 4)) - 2 * R0p * Ep * (Lmes ^ 3) / (3 * (Lt ^ 2)) + (Ep ^ 2) * Lmes)
+            Coef2 = PI * ((Lmes ^ 5) / (5 * (Lt ^ 4)) - 2 * (Lmes ^ 3) / (3 * (Lt ^ 2)) + Lmes)
+            Coef1 = PI * (-2 * R0p * (Lmes ^ 5) / (5 * (Lt ^ 4)) + 2 * (Lmes ^ 3) / (3 * (Lt ^ 2)) * (R0p + Ep) - 2 * Lmes * Ep)
+            Coef0 = PI * (R0p ^ 2 * (Lmes ^ 5) / (5 * (Lt ^ 4)) - 2 * R0p * Ep * (Lmes ^ 3) / (3 * (Lt ^ 2)) + (Ep ^ 2) * Lmes)
             Coef0 = Coef0 - Vint0 - dV
 
             ' Résolution de l'équation du second degré
@@ -764,7 +766,7 @@ Namespace Services
         ' Function de calcul du Rayon moyen sur la cellule de mesure de la  sonde Tube Fendu
         ' ****************************************************************************************
         Public Function RayonMoyenSondeG(ByVal Rext0 As Single, ByVal RMax As Single, ByVal Lt As Single, ByVal Lmes As Single,
-                                     ByVal PrRext0 As Single, ByVal PrRmax As Single, ByVal PrLmes As Single, ByVal PrLt As Single) As ValeurPression
+                                     ByVal PrRext0 As Single, ByVal PrRmax As Single, ByVal PrLmes As Single, ByVal PrLt As Single) As ModBibliothequeService.ValeurPression
             Dim Rayon, dRext0, dRmax, dLmes, dLt As Single
 
             Rayon = (Rext0 - RMax) * Lmes ^ 2 / (3 * Lt ^ 2) + RMax

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using GaiaPressBlazorWebAPP.Models;
 using GaiaPressBlazorWebAPP.Services;
 using GaiaPressBlazorWebAPP.Interfaces;
-using GaiaPressCoreV17.Data;
+using GaiaPressShared.Data;
 using GaiaPressCoreV17.Models;
 
 namespace GaiaPressBlazorWebAPP.Components.Pages;
@@ -17,7 +17,7 @@ public partial class ProbePage
     private string ClassePrecision = "C";
     private double PrecisionPression;
     private double PrecisionVolume;
-    private Essai_Forage? essaiBD;
+    private EssaiForage? essaiBD;
     private string? MessageErreur, MessageSucces;
     private bool ModeModif = false;
 

@@ -1,4 +1,6 @@
 Imports System.Math
+Imports GaiaPressShared.Services.ModBibliothequeService
+
 
 Namespace Services
     Module ModMoyVar

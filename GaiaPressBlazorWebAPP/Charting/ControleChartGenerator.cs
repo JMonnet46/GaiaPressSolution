@@ -1,6 +1,8 @@
 ﻿using GaiaPressBlazorWebAPP.Components.Test;
 using GaiaPressCoreV17.Models;
 using GaiaPressCoreV17.Services;
+using GaiaPressShared.Models;
+using GaiaPressShared.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +15,7 @@ namespace GaiaPressBlazorWebAPP.Charting
     public class ControleChartGenerator
     {
         // PropriÃ©tÃ© pour stocker l'Test courant
-        public Essai_Forage CurrentTest { get; set; }
+        public EssaiForage CurrentTest { get; set; }
 
         /// <summary>
         /// GÃ©nÃ¨re des donnÃ©es pour un graphique Pression/Volume

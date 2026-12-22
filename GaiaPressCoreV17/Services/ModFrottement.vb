@@ -1,5 +1,8 @@
 Imports GaiaPressCoreV17.Services
 Imports GaiaPressCoreV17.Models
+Imports GaiaPressShared.Services.ModBibliothequeService
+Imports GaiaPressShared.Models
+
 
 Module ModFrottement
 
@@ -98,7 +101,7 @@ Module ModFrottement
 
 
 
-    Public Function ModuleFrotte(ByVal Pfexp As Single, Essai As Essai_Forage) As Cisaillement
+    Public Function ModuleFrotte(ByVal Pfexp As Single, Essai As EssaiForage) As Cisaillement
 
         Dim i, J, k As Integer
         Dim X() As Single

@@ -12,7 +12,7 @@ namespace GaiaPressBlazorWebAPP.Charting
     /// </summary>
     public class ResultatChartGenerator
     {        // Exemple : Générer des données pour un graphique Pression/Volume
-        public Dictionary<string, List<double>> GeneratePressureVolumeChart(Essai_Forage Test)
+        public Dictionary<string, List<double>> GeneratePressureVolumeChart(EssaiForage Test)
         {
             var data = new Dictionary<string, List<double>>();
 
@@ -32,7 +32,7 @@ namespace GaiaPressBlazorWebAPP.Charting
         }
 
         // Exemple : Générer des données pour une courbe de fluage
-        public (double[] xValues, double[] yValues) GenerateCreepCurve(Essai_Forage Test)
+        public (double[] xValues, double[] yValues) GenerateCreepCurve(EssaiForage Test)
         {
             var xValues = new double[] { 0, 1, 2, 3, 4, 5 };
             var yValues = new double[] {
@@ -48,7 +48,7 @@ namespace GaiaPressBlazorWebAPP.Charting
         }
 
         // Exemple : Générer des données pour un graphique de limite hyperbolique
-        public (double[] xValues, double[] yValues) GenerateHyperbolicLimitChart(Essai_Forage Test)
+        public (double[] xValues, double[] yValues) GenerateHyperbolicLimitChart(EssaiForage Test)
         {
             var xValues = new double[] { 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 };
             var yValues = new double[xValues.Length];

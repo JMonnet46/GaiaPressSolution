@@ -59,7 +59,7 @@ namespace GaiaPressShared.Controllers
         /// Ajoute un essai de résistance.
         /// </summary>
         [HttpPost]
-        public async Task<IActionResult> AddEssaiResistance(Essai_Resistance essai)
+        public async Task<IActionResult> AddEssaiResistance(EssaiResistance essai)
         {
             try
             {
@@ -76,7 +76,7 @@ namespace GaiaPressShared.Controllers
         /// Met à jour un essai de résistance.
         /// </summary>
         [HttpPut("{refEssai}")]
-        public async Task<IActionResult> UpDateEssaiResistance(string refEssai, Essai_Resistance essai)
+        public async Task<IActionResult> UpDateEssaiResistance(string refEssai, EssaiResistance essai)
         {
             try
             {

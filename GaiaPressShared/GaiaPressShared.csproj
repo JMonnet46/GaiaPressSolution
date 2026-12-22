@@ -100,15 +100,15 @@
     <Compile Include="Services\MesuresExpansionService.cs" />
     <Compile Include="Services\MesuresResistanceService.cs" />
     <Compile Include="Services\ModBibliothequeService.cs" />
-    <Compile Include="Services\ModRegPolynome.cs" />
+    <Compile Include="Utils\ModRegPolynome.cs" />
     <Compile Include="Services\PdfService.cs" />
     <Compile Include="Services\TestService.cs" />
     <Compile Include="Services\SolService.cs" />
     <Compile Include="Services\SondeService.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Services\ModRegresLine.cs" />
-    <None Include="Services\ModStatProba.cs" />
+    <None Include="Utils\ModRegresLine.cs" />
+    <None Include="Utils\ModStatProba.cs" />
   </ItemGroup>
 
 </Project>
