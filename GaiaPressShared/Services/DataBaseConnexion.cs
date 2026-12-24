@@ -1,5 +1,5 @@
 ﻿// GaiaPressShared/Services/DatabaseConnection.cs
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 
 namespace GaiaPressShared.Services
 {

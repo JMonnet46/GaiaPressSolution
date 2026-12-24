@@ -1,17 +1,17 @@
 ﻿@page "/Forage"
 @page "/Forage/{RefChantier?}"
 @using GaiaPressCoreV17.Services
-@using GaiaPressCoreV17.Models
 @using GaiaPressBlazorWebAPP.Components.Forage
-@using GaiaPressBlazorWebAPP.Services
-@using ForageModel = GaiaPressCoreV17.Models.UnForage
-@using GaiaPressBlazorWebAPP.Interfaces
+@using GaiaPressShared.Services
+@using GaiaPressShared.Interfaces
+@using GaiaPressShared.Models
+@using ForageModel = GaiaPressShared.Models.UnForage
 @implements IDisposable
 
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
 @inject LocalizationService Loc
-@inject GaiaPressBlazorWebAPP.Interfaces.IForageService ForageService
+@inject using GaiaPressShared.Interfaces;.IForageService ForageService
 @inject ChantierState ChantierState
 
 <PageTitle>@Loc["Forage"]</PageTitle>

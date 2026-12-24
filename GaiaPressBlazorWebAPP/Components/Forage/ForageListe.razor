@@ -1,12 +1,12 @@
 ﻿@* Components/Forage/ForageListe.razor *@
 @page "/ForageListe/{RefChantier?}"
-@using GaiaPressBlazorWebAPP.Interfaces
+@using GaiaPressShared.Interfaces;
 @using GaiaPressCoreV17.Models
 @using GaiaPressCoreV17.Services
 @using ForageModel = GaiaPressCoreV17.Models.UnForage
 @inject NavigationManager Navigation
 @inject LocalizationService Loc
-@inject GaiaPressBlazorWebAPP.Interfaces.IForageService ForageService
+@inject using GaiaPressShared.Interfaces;.IForageService ForageService
 @inject ChantierState ChantierState
 @inject IJSRuntime JSRuntime
 

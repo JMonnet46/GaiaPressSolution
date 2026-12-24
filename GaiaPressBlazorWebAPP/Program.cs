@@ -1,7 +1,7 @@
 ﻿using Azure.Extensions.AspNetCore.Configuration.Secrets;
 using Azure.Identity;
-using GaiaPressBlazorWebAPP.Services;
-using GaiaPressBlazorWebAPP.Interfaces;
+using GaiaPressShared.Services;
+using GaiaPressShared.Interfaces;
 using GaiaPressShared.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;

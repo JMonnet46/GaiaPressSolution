@@ -1,4 +1,5 @@
 ﻿using GaiaPressShared.Services;
+using GaiaPressShared.Models;
 using GaiaPressShared.Interfaces;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;

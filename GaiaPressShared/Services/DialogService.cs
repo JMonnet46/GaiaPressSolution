@@ -1,4 +1,5 @@
 ﻿using Microsoft.JSInterop;
+using Microsoft.Data.SqlClient;
 
 namespace GaiaPressShared.Services
 {

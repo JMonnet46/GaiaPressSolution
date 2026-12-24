@@ -1,9 +1,10 @@
-﻿using GaiaPressShared.Utils;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using GaiaPressShared.Services;
+using GaiaPressShared.Utils;
+using System.Linq;
 
 namespace GaiaPressShared.Models;
 
@@ -358,24 +359,21 @@ public class EssaiResistance
             Pe = (float)Math.Round(Pression, 0);
     }
 
-
     public void CalculeCoef()
     {
-        var mesX = GetPressions().ToList();
-        var mesY = GetVolumes().ToList();
-
-        var (coefs, r2) = ModPolynome.RegPolynome(mesX, mesY, 3);
-
-        A0 = (float)Math.Round(coefs[0], 7);
-        A1 = (float)Math.Round(coefs[1], 7);
-        A2 = (float)Math.Round(coefs[2], 7);
-        A3 = (float)Math.Round(coefs[3], 7);
-
+        var (coefficients, r2) = ModPolynome.RegPolynome(GetPressions().ToList(), GetVolumes().ToList(), 3);
+        if (coefficients != null && coefficients.Length >= 4)
+        {
+            A0 = (float)Math.Round(coefficients[0], 7);
+            A1 = (float)Math.Round(coefficients[1], 7);
+            A2 = (float)Math.Round(coefficients[2], 7);
+            A3 = (float)Math.Round(coefficients[3], 7);
+        }
         MySonde.MaResistance = this;
         IHaveBeenModified();
     }
 
-    public float[] GetPressions()
+    private float[] GetPressions()
     {
         var pressures = new float[MesuresResistanceDb.Count];
         for (int i = 0; i < MesuresResistanceDb.Count; i++)
@@ -383,7 +381,7 @@ public class EssaiResistance
         return pressures;
     }
 
-    public float[] GetVolumes()
+    private float[] GetVolumes()
     {
         var volumes = new float[MesuresResistanceDb.Count];
         for (int i = 0; i < MesuresResistanceDb.Count; i++)

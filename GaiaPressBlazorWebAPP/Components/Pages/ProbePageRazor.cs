@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.EntityFrameworkCore;
-using GaiaPressBlazorWebAPP.Models;
-using GaiaPressBlazorWebAPP.Services;
-using GaiaPressBlazorWebAPP.Interfaces;
+using GaiaPressShared.Models;
+using GaiaPressShared.Services;
+using GaiaPressShared.Interfaces;
 using GaiaPressShared.Data;
 using GaiaPressCoreV17.Models;
 
